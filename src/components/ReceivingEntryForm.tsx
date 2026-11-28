@@ -13,7 +13,7 @@
  * derives the mode again and rejects a payload that doesn't match).
  */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useSupabase } from "@/components/InstantProvider";
 import { YouName } from "@/components/access/People";
@@ -39,7 +39,15 @@ const fmtDraftTime = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" });
 
 type RawMaterial = { id: string; name: string; unit: string; quantity_on_hand: number };
-export type ReceivingSupplier = { id: string; name: string; is_pinned: boolean; listed_for: boolean };
+export type ReceivingSupplier = { id: string; name: string; is_pinned: boolean; listed_for: boolean; is_preferred?: boolean };
+type ListedMaterial = { id: string; name: string; unit: string; is_preferred: boolean };
+
+/** Suppliers listed for a material: pinned first, then preferred, then alphabetical. */
+export function sortListedSuppliers<T extends { name: string; is_pinned: boolean; is_preferred?: boolean }>(list: readonly T[]): T[] {
+  return [...list].sort(
+    (a, b) => Number(b.is_pinned) - Number(a.is_pinned) || Number(!!b.is_preferred) - Number(!!a.is_preferred) || a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }),
+  );
+}
 
 type PendingFile = {
   localId: string;
@@ -90,7 +98,12 @@ type DraftValues = {
   notes: string;
 };
 
-/** Searchable supplier dropdown: pinned first, a "Listed" chip, and "Add new supplier" for Procurement users. */
+/**
+ * Searchable supplier dropdown with "Add new supplier" for Procurement
+ * users. The full list is pinned first with a "Listed" chip; the list
+ * filtered to a material is pinned, then preferred (with a "Preferred"
+ * chip), then alphabetical.
+ */
 export function SupplierPicker({
   suppliers,
   value,
@@ -98,6 +111,9 @@ export function SupplierPicker({
   canAdd,
   onAddNew,
   error,
+  filtered = false,
+  selectedName,
+  below,
 }: {
   suppliers: readonly ReceivingSupplier[];
   value: string;
@@ -105,13 +121,17 @@ export function SupplierPicker({
   canAdd: boolean;
   onAddNew: () => void;
   error?: string | null;
+  filtered?: boolean;
+  /** The chosen supplier's name when it isn't in the shown list. */
+  selectedName?: string | null;
+  below?: ReactNode;
 }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
-  const sorted = useMemo(() => sortSuppliersForPicker(suppliers), [suppliers]);
+  const sorted = useMemo(() => (filtered ? sortListedSuppliers(suppliers) : sortSuppliersForPicker(suppliers)), [suppliers, filtered]);
   const q = search.trim().toLowerCase();
   const shown = q ? sorted.filter((s) => s.name.toLowerCase().includes(q)) : sorted;
-  const selected = suppliers.find((s) => s.id === value) ?? null;
+  const selectedLabel = suppliers.find((s) => s.id === value)?.name ?? (value ? selectedName ?? null : null);
   return (
     <div data-testid="supplier-picker">
       <label className={labelClassName} htmlFor="receiving-supplier-search">
@@ -125,7 +145,7 @@ export function SupplierPicker({
         className={`${inputClassName} flex items-center justify-between text-left`}
         data-testid="supplier-button"
       >
-        <span>{selected ? selected.name : "Choose a supplier…"}</span>
+        <span>{selectedLabel ?? "Choose a supplier…"}</span>
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
@@ -153,7 +173,9 @@ export function SupplierPicker({
                   data-testid="supplier-option"
                 >
                   <span>{s.name}</span>
-                  {s.listed_for && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-black">Listed</span>}
+                  {filtered
+                    ? s.is_preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-black">Preferred</span>
+                    : s.listed_for && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-black">Listed</span>}
                 </button>
               </li>
             ))}
@@ -169,6 +191,7 @@ export function SupplierPicker({
           </div>
         </div>
       )}
+      {below}
       {error && (
         <p className="mt-1 text-[11px] text-red-700" role="alert">
           {error}
@@ -356,6 +379,42 @@ export function ReceivingEntryForm({
   // only updates the list; the chosen supplier stays.
   const listMaterialId = addingNewMaterial ? "" : rawMaterialId;
   const [supplierListTick, setSupplierListTick] = useState(0);
+
+  // Dropdowns filtered by each other through the Procurement listings.
+  // "Show all" lasts until the other field changes.
+  const [listedSuppliers, setListedSuppliers] = useState<{ key: string; rows: ReceivingSupplier[] } | null>(null);
+  const [listedMaterials, setListedMaterials] = useState<{ key: string; rows: ListedMaterial[] } | null>(null);
+  const [showAllSuppliersFor, setShowAllSuppliersFor] = useState<string | null>(null);
+  const [showAllMaterialsFor, setShowAllMaterialsFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (!userId || correctsEntryId || !listMaterialId) return;
+    let cancelled = false;
+    const key = listMaterialId;
+    supabase
+      .rpc("receiving_suppliers_for_material", { p_raw_material_id: key })
+      .then(({ data, error }: { data: Array<Omit<ReceivingSupplier, "listed_for">> | null; error: unknown }) => {
+        if (cancelled) return;
+        // If the lookup fails, the full list is shown (as before).
+        setListedSuppliers(error ? null : { key, rows: (data ?? []).map((r) => ({ ...r, is_preferred: !!r.is_preferred, listed_for: true })) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, correctsEntryId, listMaterialId, supabase, supplierListTick]);
+  useEffect(() => {
+    if (!userId || correctsEntryId || !supplierId) return;
+    let cancelled = false;
+    const key = supplierId;
+    supabase
+      .rpc("receiving_materials_for_supplier", { p_supplier_id: key })
+      .then(({ data, error }: { data: ListedMaterial[] | null; error: unknown }) => {
+        if (cancelled) return;
+        setListedMaterials(error ? null : { key, rows: (data ?? []).map((r) => ({ ...r, is_preferred: !!r.is_preferred })) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, correctsEntryId, supplierId, supabase]);
   useEffect(() => {
     if (!userId || correctsEntryId) return;
     let cancelled = false;
@@ -431,11 +490,24 @@ export function ReceivingEntryForm({
     return unitIsMass ? convertGramsTo(effectiveUnit, n) : n;
   }, [quantityText, mode, unitIsMass, effectiveUnit]);
 
+  // Supplier list: filtered to the chosen material's listings unless "Show all suppliers".
+  const suppliersFiltered = !!listMaterialId && listedSuppliers?.key === listMaterialId && showAllSuppliersFor !== listMaterialId;
+  const shownSuppliers = suppliersFiltered ? listedSuppliers!.rows : suppliers;
+  const chosenSupplierName = suppliers.find((s) => s.id === supplierId)?.name ?? listedSuppliers?.rows.find((s) => s.id === supplierId)?.name ?? null;
+  // Material list: filtered to the chosen supplier's listings unless "Show all ingredients".
+  const materialsFiltered = !!supplierId && !addingNewMaterial && listedMaterials?.key === supplierId && showAllMaterialsFor !== supplierId;
+  const listedMaterialIds = useMemo(() => new Map((listedMaterials?.rows ?? []).map((m) => [m.id, m.is_preferred])), [listedMaterials]);
   const filteredRawMaterials = useMemo(() => {
     const q = rawMaterialSearch.trim().toLowerCase();
-    if (!q) return rawMaterials;
-    return rawMaterials.filter((m) => m.name.toLowerCase().includes(q));
-  }, [rawMaterials, rawMaterialSearch]);
+    let list = materialsFiltered ? rawMaterials.filter((m) => listedMaterialIds.has(m.id)) : rawMaterials;
+    if (q) list = list.filter((m) => m.name.toLowerCase().includes(q));
+    // Keep the chosen material in the list (never cleared) even when it isn't listed.
+    const chosen = rawMaterials.find((m) => m.id === rawMaterialId);
+    if (chosen && !list.some((m) => m.id === chosen.id)) list = [chosen, ...list];
+    return list;
+  }, [rawMaterials, rawMaterialSearch, materialsFiltered, listedMaterialIds, rawMaterialId]);
+  const materialNotListed = materialsFiltered && !!rawMaterialId && !listedMaterialIds.has(rawMaterialId);
+  const supplierNotListed = suppliersFiltered && !!supplierId && !listedSuppliers!.rows.some((s) => s.id === supplierId);
 
   const materialDisplayName = addingNewMaterial ? newMaterialName.trim() || "the new material" : selectedMaterial?.name ?? original?.rawMaterialName ?? "—";
   const materialCurrentOnHand = addingNewMaterial ? 0 : selectedMaterial?.quantity_on_hand ?? 0;
@@ -794,9 +866,24 @@ export function ReceivingEntryForm({
                 {filteredRawMaterials.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} ({m.unit}) — {m.quantity_on_hand} on hand
+                    {materialsFiltered && listedMaterialIds.get(m.id) ? " · Preferred" : ""}
+                    {materialsFiltered && !listedMaterialIds.has(m.id) ? " · Not listed" : ""}
                   </option>
                 ))}
               </select>
+              {materialsFiltered && (
+                <p className="text-[11px] text-black" data-testid="materials-filter-line">
+                  {listedMaterials!.rows.length === 0 ? "No ingredients are listed for this supplier yet. " : `Showing ingredients listed for ${chosenSupplierName ?? "this supplier"}. `}
+                  <button type="button" onClick={() => setShowAllMaterialsFor(supplierId)} className="text-emerald-700 underline">
+                    Show all ingredients
+                  </button>
+                </p>
+              )}
+              {materialNotListed && (
+                <p className="text-[11px] text-amber-800" data-testid="material-not-listed">
+                  Not listed for {chosenSupplierName ?? "this supplier"}
+                </p>
+              )}
               <button type="button" onClick={() => setAddingNewMaterial(true)} className="text-xs text-emerald-700 underline">
                 + New raw material
               </button>
@@ -811,7 +898,7 @@ export function ReceivingEntryForm({
           </div>
         ) : (
           <SupplierPicker
-            suppliers={suppliers}
+            suppliers={shownSuppliers}
             value={supplierId}
             onChange={(id) => {
               setSupplierId(id);
@@ -820,6 +907,33 @@ export function ReceivingEntryForm({
             canAdd={canProcurement}
             onAddNew={() => setAddingSupplier(true)}
             error={suppliersError}
+            filtered={suppliersFiltered}
+            selectedName={chosenSupplierName}
+            below={
+              <>
+                {suppliersFiltered && (
+                  <p className="mt-1 text-[11px] text-black" data-testid="suppliers-filter-line">
+                    {listedSuppliers!.rows.length === 0 ? "No suppliers are listed for this ingredient yet. " : `Showing suppliers listed for ${selectedMaterial?.name ?? "this ingredient"}. `}
+                    <button type="button" onClick={() => setShowAllSuppliersFor(listMaterialId)} className="text-emerald-700 underline">
+                      Show all suppliers
+                    </button>
+                    {listedSuppliers!.rows.length === 0 && canProcurement && (
+                      <>
+                        {" "}
+                        <FeatureLink feature="inventory.purchase_orders" href="/inventory/procurement" className="text-emerald-700 underline">
+                          Open Procurement
+                        </FeatureLink>
+                      </>
+                    )}
+                  </p>
+                )}
+                {supplierNotListed && (
+                  <p className="mt-1 text-[11px] text-amber-800" data-testid="supplier-not-listed">
+                    Not listed for {selectedMaterial?.name ?? "this ingredient"}
+                  </p>
+                )}
+              </>
+            }
           />
         )}
 

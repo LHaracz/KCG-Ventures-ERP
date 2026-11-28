@@ -19,7 +19,7 @@ import { Dialog, btn, btnPrimary, errorBox, fmtDate, infoBox, input, warnBox } f
 const touch = "min-h-11";
 
 // --- Menu, popover, toast ------------------------------------------------------------------------------
-export type MenuItem = { label: string; onSelect: () => void; disabled?: boolean; hint?: string };
+export type MenuItem = { label: string; onSelect: () => void; disabled?: boolean; hint?: string; danger?: boolean };
 
 /** A button that opens a menu. Arrow keys move, Escape closes and focus returns to the button. */
 export function MenuButton({ label, items, ariaLabel, className = btn }: { label: ReactNode; items: MenuItem[]; ariaLabel?: string; className?: string }) {
@@ -73,7 +73,7 @@ export function MenuButton({ label, items, ariaLabel, className = btn }: { label
                 close();
                 it.onSelect();
               }}
-              className="block w-full px-3 py-2 text-left text-sm text-black hover:bg-zinc-100 focus:bg-zinc-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className={`block w-full px-3 py-2 text-left text-sm ${it.danger ? "text-red-700" : "text-black"} hover:bg-zinc-100 focus:bg-zinc-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50`}
             >
               {it.label}
             </button>

@@ -222,3 +222,72 @@ describe("supplier dropdown", () => {
     expect(host.textContent).toContain("Ask someone with Procurement access to add a missing supplier.");
   });
 });
+
+describe("dropdowns filtered by each other", () => {
+  // Listings: Jar A ← Supplier A (preferred), Supplier Z; Ingredient A ← Supplier A; Amazon (pinned) sells Jar A.
+  const listed: Array<{ m: string; s: string; preferred: boolean }> = [
+    { m: "mB", s: "sA", preferred: true },
+    { m: "mB", s: "sZ", preferred: false },
+    { m: "mB", s: "sAm", preferred: false },
+    { m: "mA", s: "sA", preferred: true },
+  ];
+  const useListings = (rows = listed) =>
+    fakeSupabase.rpc.mockImplementation(async (name: string, args: Record<string, string | null>) => {
+      if (name === "list_suppliers_for_receiving") return { data: suppliers.map((s) => ({ ...s, listed_for: rows.some((l) => l.m === args.p_raw_material_id && l.s === s.id) })), error: null };
+      if (name === "coa_policy_for") return { data: listings[`${args.p_raw_material_id}|${args.p_supplier_id}`] ?? null, error: null };
+      if (name === "receiving_suppliers_for_material")
+        return { data: rows.filter((l) => l.m === args.p_raw_material_id).map((l) => ({ ...suppliers.find((s) => s.id === l.s)!, is_preferred: l.preferred })), error: null };
+      if (name === "receiving_materials_for_supplier")
+        return { data: rows.filter((l) => l.s === args.p_supplier_id).map((l) => ({ ...materials.find((m) => m.id === l.m)!, is_preferred: l.preferred })), error: null };
+      return { data: null, error: { message: "unknown rpc" } };
+    });
+  const supplierOptions = async () => {
+    if (!host.querySelector('[data-testid="supplier-option"]')) await click(host.querySelector('[data-testid="supplier-button"]'));
+    return [...host.querySelectorAll('[data-testid="supplier-option"]')].map((o) => o.textContent);
+  };
+  const materialOptions = () => [...host.querySelectorAll<HTMLOptionElement>('select[aria-label="Raw material"] option')].map((o) => o.textContent);
+
+  it("choosing a material filters suppliers: pinned, then preferred, then alphabetical; nothing is auto-selected", async () => {
+    useListings();
+    await render();
+    await chooseMaterial("mB");
+    expect(await supplierOptions()).toEqual(["Amazon", "Supplier APreferred", "Supplier Z"]);
+    expect(host.querySelector('[data-testid="suppliers-filter-line"]')?.textContent).toContain("Showing suppliers listed for Jar A.");
+    expect(host.querySelector('[data-testid="supplier-button"]')?.textContent).toContain("Choose a supplier…");
+    await click(byText(/^Show all suppliers$/));
+    expect(await supplierOptions()).toEqual(["AmazonListed", "Supplier AListed", "Supplier ZListed"]);
+  });
+
+  it("choosing a supplier first filters ingredients; Show all ingredients restores the list", async () => {
+    useListings();
+    await render();
+    await chooseSupplier("Supplier Z");
+    expect(materialOptions()).toEqual(["Select…", "Jar A (pcs) — 10 on hand"]);
+    expect(host.querySelector('[data-testid="materials-filter-line"]')?.textContent).toContain("Showing ingredients listed for Supplier Z.");
+    expect(host.querySelector<HTMLSelectElement>('select[aria-label="Raw material"]')!.value).toBe("");
+    await click(byText(/^Show all ingredients$/));
+    expect(materialOptions()).toHaveLength(3);
+  });
+
+  it("a material with no listings shows the message with Show all suppliers and the Procurement link", async () => {
+    useListings([]);
+    await render();
+    await chooseMaterial("mA");
+    const line = host.querySelector('[data-testid="suppliers-filter-line"]')!;
+    expect(line.textContent).toContain("No suppliers are listed for this ingredient yet.");
+    expect(line.textContent).toContain("Show all suppliers");
+    expect(line.querySelector('a[href="/inventory/procurement"]')).toBeTruthy();
+  });
+
+  it("changing the material keeps the chosen supplier with a Not listed note", async () => {
+    useListings();
+    await render();
+    await chooseMaterial("mB");
+    await chooseSupplier("Supplier Z");
+    await click(byText(/^Show all ingredients$/));
+    await chooseMaterial("mA");
+    expect(host.querySelector('[data-testid="supplier-button"]')?.textContent).toContain("Supplier Z");
+    expect(host.querySelector('[data-testid="supplier-not-listed"]')?.textContent).toBe("Not listed for Ingredient A");
+    expect(host.querySelector('[data-testid="policy-line"]')?.textContent).toContain("No COA policy set for this supplier and ingredient.");
+  });
+});

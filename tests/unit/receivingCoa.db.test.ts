@@ -99,7 +99,7 @@ describe("schema", () => {
       { name: "AMAZON", contact_name: "Contact A", website_url: null, is_pinned: true },
       { name: "Supplier D", contact_name: null, website_url: null, is_pinned: false },
     ]);
-  });
+   }, 30000); // a second database takes a few seconds to start
 });
 
 describe("submit_receiving_entry", () => {

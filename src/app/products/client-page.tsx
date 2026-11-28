@@ -1,9 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
 import { logSupabaseMutationError } from "@/lib/supabaseMutationDebug";
+import { useUrlParams } from "@/components/growth/useUrlParams";
+import { businessCounts, businessFromParam, businessOf, filterProductsByBusiness, matchesWordsInAnyOrder, type Business } from "@/lib/listFilters";
 
 type ProductForm = {
   id?: string;
@@ -31,7 +33,25 @@ type BomForm = {
 };
 
 export default function ProductsPage() {
+  return (
+    <Suspense fallback={<p className="p-6 text-xs text-black">Loading…</p>}>
+      <ProductsPageInner />
+    </Suspense>
+  );
+}
+
+const BUSINESS_TABS: Array<{ key: Business; label: string }> = [
+  { key: "all", label: "All" },
+  { key: "botaniqals", label: "BotanIQals" },
+  { key: "minileaf", label: "MiniLeaf" },
+];
+
+function ProductsPageInner() {
   const { user, supabase } = useSupabase();
+  // Business switch (?business=) and product search, above the Products list.
+  const url = useUrlParams();
+  const business = businessFromParam(url.get("business"));
+  const [productSearch, setProductSearch] = useState("");
   const [products, setProducts] = useState<any[]>([]);
   const [microgreens, setMicrogreens] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
@@ -125,7 +145,19 @@ export default function ProductsPage() {
       setIsLoading(false);
     };
     load();
-  }, [user, supabase]);
+    // Loads once per signed-in user (a tab regaining focus never reloads it).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, supabase]);
+
+  const counts = useMemo(() => businessCounts(products), [products]);
+  const visibleProducts = useMemo(
+    () => filterProductsByBusiness(products, business).filter((p) => matchesWordsInAnyOrder(p.name, productSearch)),
+    [products, business, productSearch],
+  );
+  const clearProductFilters = () => {
+    setProductSearch("");
+    url.set({ business: null });
+  };
 
   const productVariants = selectedProductId
     ? variants.filter((v: any) => v.product_id === selectedProductId)
@@ -857,14 +889,58 @@ export default function ProductsPage() {
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-4">
             <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+              <h2 className="mb-2 text-sm font-semibold text-black">
                 Products
               </h2>
+              <div className="mb-2 space-y-2" data-testid="product-filters">
+                <div className="inline-flex rounded-md border border-zinc-300" role="group" aria-label="Business">
+                  {BUSINESS_TABS.map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      aria-pressed={business === t.key}
+                      onClick={() => url.set({ business: t.key === "all" ? null : t.key })}
+                      className={`px-3 py-1.5 text-xs text-black ${business === t.key ? "bg-emerald-100 font-semibold" : "bg-white hover:bg-zinc-50"}`}
+                    >
+                      {t.label} ({counts[t.key]})
+                    </button>
+                  ))}
+                </div>
+                <div className="relative">
+                  <input
+                    value={productSearch}
+                    onChange={(e) => setProductSearch(e.target.value)}
+                    placeholder="Search products"
+                    aria-label="Search products"
+                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 pr-8 text-xs text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  />
+                  {productSearch && (
+                    <button type="button" onClick={() => setProductSearch("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 px-1 text-xs text-black">
+                      ✕
+                    </button>
+                  )}
+                </div>
+                <p className="text-[11px] text-black" data-testid="product-count">
+                  Showing {visibleProducts.length} of {products.length}
+                </p>
+                {selectedProduct && !visibleProducts.some((p) => p.id === selectedProduct.id) && (
+                  <p className="text-[11px] text-black" data-testid="filtered-out-note">
+                    This product is not in the current filter.
+                  </p>
+                )}
+              </div>
               <div className="max-h-64 space-y-2 overflow-y-auto">
                 {isLoading ? (
                   <p className="text-xs text-black">Loading products…</p>
+                ) : products.length && !visibleProducts.length ? (
+                  <p className="text-xs text-black" data-testid="no-products-match">
+                    No products match.{" "}
+                    <button type="button" onClick={clearProductFilters} className="text-emerald-700 underline">
+                      Clear filters
+                    </button>
+                  </p>
                 ) : products.length ? (
-                  products.map((p: any) => {
+                  visibleProducts.map((p: any) => {
                     const mg = microgreens.find(
                       (m: any) => m.id === p.microgreen
                     );
@@ -880,8 +956,13 @@ export default function ProductsPage() {
                         }`}
                       >
                         <div>
-                          <div className="text-xs font-medium text-zinc-900">
+                          <div className="text-xs font-medium text-black">
                             {p.name}
+                            {business === "all" && (
+                              <span className="ml-2 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-black ring-1 ring-zinc-300" data-testid="business-label">
+                                {businessOf(p) === "minileaf" ? "MiniLeaf" : "BotanIQals"}
+                              </span>
+                            )}
                           </div>
                           <div className="text-[11px] text-black">
                             {mg?.name ?? "Unlinked"}
