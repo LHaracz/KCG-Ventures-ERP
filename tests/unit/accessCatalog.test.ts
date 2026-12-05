@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Feature catalog, sidebar, page and API decisions, the route registry check,
 // and the password policy. Invented data only.
-import { legacyPreview, legacySections, plain, plainLeaf, withMarketingSales } from "./helpers/sidebarMoves";
+import { legacyEmployees, legacyPreview, legacySections, legacyTop, withMarketingSales } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -88,16 +88,16 @@ describe("sidebar", () => {
   it("an Admin sees exactly today's sidebar plus Employees (with the later Marketing & Sales regrouping)", () => {
     const sb = buildSidebar(summary([], true));
     const expected = withMarketingSales(SIDEBAR_BEFORE.sections);
-    expect(plain(sb.top)).toEqual(SIDEBAR_BEFORE.top);
+    expect(legacyTop(sb)).toEqual(SIDEBAR_BEFORE.top);
     expect(legacySections(sb)).toEqual(expected);
-    expect(plainLeaf(sb.employees)).toEqual({ href: "/employees", label: "Employees" });
+    expect(legacyEmployees(sb)).toEqual({ href: "/employees", label: "Employees" });
     expect(legacySections({ groups: ALL_GROUPS })).toEqual(expected);
   });
 
   it("Warehouse Operations: no Production group, no MiniLeaf, sees COAs, no Notification Settings or Employees", () => {
     const sb = buildSidebar(summary(roleFeatures.warehouse));
-    expect(sb.top.map((i) => i.label)).toEqual(["Dashboard", "Schedule", "Alerts"]);
-    expect(sb.employees).toBeNull();
+    expect(legacyTop(sb).map((i) => i.label)).toEqual(["Dashboard", "Schedule", "Alerts"]);
+    expect(legacyEmployees(sb)).toBeNull();
     expect(legacySections(sb).map((s) => s.title)).toEqual(["BotanIQals"]);
     const groups = legacySections(sb)[0].categories!;
     expect(groups.map((g) => g.title)).toEqual(["Inventory", "Fulfillment", "Compliance"]);
@@ -126,8 +126,8 @@ describe("sidebar", () => {
   });
 
   it("deactivated or unknown people get no sidebar items", () => {
-    expect(buildSidebar(summary(roleFeatures.warehouse, false, false))).toEqual({ top: [], employees: null, groups: [] });
-    expect(buildSidebar(null)).toEqual({ top: [], employees: null, groups: [] });
+    expect(buildSidebar(summary(roleFeatures.warehouse, false, false))).toEqual({ top: [], groups: [] });
+    expect(buildSidebar(null)).toEqual({ top: [], groups: [] });
   });
 
   it("role preview lists what a role would show", () => {

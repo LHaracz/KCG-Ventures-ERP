@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronRight, Settings } from "lucide-react";
 import { useSupabase } from "@/components/InstantProvider";
 import { useAccess } from "@/components/access/AccessProvider";
@@ -10,20 +10,13 @@ import { NavIcon } from "@/components/navIcons";
 import {
   activeGroupKey,
   navItemActive,
-  type NavBadgeKey,
   type NavCategory,
   type NavGroup,
   type NavLeaf,
   type Sidebar,
 } from "@/lib/access/catalog";
-import {
-  NAV_BADGES,
-  NAV_BADGES_REFRESH_EVENT,
-  badgeAccessibleName,
-  badgeText,
-  type NavBadgeCounts,
-  type NavBadgeTone,
-} from "@/lib/navBadges";
+import { badgeAccessibleName, type NavBadgeCounts } from "@/lib/navBadges";
+import { BadgePills, sidebarHasBadges, useNavBadgeCounts } from "@/components/navBadgesClient";
 
 export type { NavCategory, NavGroup, NavLeaf };
 
@@ -44,7 +37,6 @@ function clampSidebarWidth(width: number): number {
 const GROUPS_STORAGE_KEY = "kcg-erp-sidebar-groups";
 /** Below this sidebar width, a row with a red (flagged) pill drops its neutral pill. */
 const NARROW_SIDEBAR_WIDTH = 230;
-const BADGE_POLL_MS = 60_000;
 
 function readStoredGroups(): Record<string, boolean> {
   try {
@@ -93,83 +85,6 @@ function useGroupState(groups: NavGroup[], pathname: string | null) {
     if (key === nav.opened) setNav({ ...nav, opened: null });
   };
   return { isOpen, toggle };
-}
-
-/** Badge counts: loaded with the page, on navigation, when the tab regains focus, every 60s while visible. */
-function useNavBadgeCounts(enabled: boolean, pathname: string | null): NavBadgeCounts {
-  const { supabase } = useSupabase();
-  const [counts, setCounts] = useState<NavBadgeCounts>({});
-  const inFlight = useRef(false);
-
-  const load = useCallback(async () => {
-    if (!enabled || inFlight.current) return;
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    inFlight.current = true;
-    try {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      const res = await fetch("/api/nav/badges", {
-        cache: "no-store",
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (!res.ok) return; // keep the previous numbers
-      const body = (await res.json()) as { ok?: boolean; counts?: NavBadgeCounts };
-      if (body.ok && body.counts) setCounts(body.counts);
-    } catch {
-      // Network or parse failure: keep the previous numbers.
-    } finally {
-      inFlight.current = false;
-    }
-  }, [enabled, supabase]);
-
-  useEffect(() => {
-    void load();
-  }, [load, pathname]);
-
-  useEffect(() => {
-    if (!enabled) return;
-    const onVisible = () => {
-      if (document.visibilityState === "visible") void load();
-    };
-    const onFocus = () => void load();
-    const onRefresh = () => void load();
-    window.addEventListener("focus", onFocus);
-    document.addEventListener("visibilitychange", onVisible);
-    window.addEventListener(NAV_BADGES_REFRESH_EVENT, onRefresh);
-    const timer = window.setInterval(() => void load(), BADGE_POLL_MS);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener(NAV_BADGES_REFRESH_EVENT, onRefresh);
-      window.clearInterval(timer);
-    };
-  }, [enabled, load]);
-
-  return enabled ? counts : {};
-}
-
-function BadgePills({ keys, counts, narrow }: { keys: NavBadgeKey[]; counts: NavBadgeCounts; narrow: boolean }) {
-  const shown = keys
-    .map((k) => ({ key: k, text: badgeText(counts[k]), tone: NAV_BADGES[k].tone }))
-    .filter((b): b is { key: NavBadgeKey; text: string; tone: NavBadgeTone } => !!b.text);
-  // At narrow widths, a row with a red pill keeps only the red one.
-  const visible = narrow && shown.some((b) => b.tone === "danger") ? shown.filter((b) => b.tone === "danger") : shown;
-  if (!visible.length) return null;
-  return (
-    <span className="ml-auto flex shrink-0 items-center gap-1" aria-hidden="true">
-      {visible.map((b) => (
-        <span
-          key={b.key}
-          data-badge={b.key}
-          className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
-            b.tone === "danger" ? "bg-red-600 text-white" : "bg-pill-neutral text-pill-neutral-fg"
-          }`}
-        >
-          {b.text}
-        </span>
-      ))}
-    </span>
-  );
 }
 
 function NavLink({
@@ -334,15 +249,6 @@ function NavMenu({
           narrow={narrow}
         />
       ))}
-      {sidebar.employees && (
-        <NavLink
-          item={sidebar.employees}
-          active={navItemActive(sidebar.employees.href, pathname)}
-          onClick={onNavigate}
-          counts={counts}
-          narrow={narrow}
-        />
-      )}
       {groups.length > 0 && (
         <div className="space-y-1 pt-2">
           {groups.map((group) => (
@@ -433,7 +339,7 @@ export function Navigation() {
   const sidebar = user && me?.active ? me.sidebar : null;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
-  const hasBadges = !!sidebar && [...sidebar.top, ...sidebar.groups.flatMap((g) => g.items)].some((it) => it.badges?.length);
+  const hasBadges = !!sidebar && sidebarHasBadges(sidebar.groups, sidebar.top);
   const counts = useNavBadgeCounts(hasBadges, pathname);
 
   // Read the persisted width only on the client after mount, so the initial

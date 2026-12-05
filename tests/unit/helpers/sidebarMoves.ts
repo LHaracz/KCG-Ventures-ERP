@@ -4,6 +4,8 @@
  * BotanIQals group "Marketing & Sales" holds Launch Pipeline, Prospecting,
  * Marketing Hub, Retail, Sales Data and Sales Stats (in that order).
  */
+import { ADMIN_GROUP_ITEMS, TOP_ITEMS } from "@/lib/access/catalog";
+
 type Leaf = { href: string; label: string };
 export type Section = { title: string; items?: Leaf[]; categories?: Array<{ title: string; items: Leaf[] }> };
 
@@ -42,27 +44,49 @@ export const plainLeaf = (item: NewLeaf | null): Leaf | null => (item ? { href: 
 
 export function legacySections(sb: { groups: readonly NewGroup[] }): Section[] {
   const out: Section[] = [];
-  const botaniqals = sb.groups.filter((g) => g.key !== "microgreens").map((g) => ({ title: g.title, items: plain(g.items) }));
+  const botaniqals = sb.groups
+    .filter((g) => g.key !== "microgreens" && g.key !== "admin")
+    .map((g) => ({ title: g.title, items: plain(g.items) }));
   if (botaniqals.length) out.push({ title: "BotanIQals", categories: botaniqals });
   const micro = sb.groups.find((g) => g.key === "microgreens");
   if (micro) out.push({ title: "MiniLeaf", items: plain(micro.items) });
   return out;
 }
 
+/**
+ * Admin group: Schedule, Alerts and Notification Settings were the top items
+ * after Dashboard, and Employees sat on its own below them.
+ */
+const adminItems = (sb: { groups: readonly NewGroup[] }) => sb.groups.find((g) => g.key === "admin")?.items ?? [];
+export const legacyTop = (sb: { top: readonly NewLeaf[]; groups: readonly NewGroup[] }): Leaf[] =>
+  plain([...sb.top, ...adminItems(sb).filter((i) => i.href !== "/employees")]);
+export const legacyEmployees = (sb: { groups: readonly NewGroup[] }): Leaf | null =>
+  plainLeaf(adminItems(sb).find((i) => i.href === "/employees") ?? null);
+/** The config items in the older shape (top items, and the Employees item). */
+export const legacyTopDefs = () => [...TOP_ITEMS, ...ADMIN_GROUP_ITEMS.filter((i) => i.href !== "/employees")].map(withoutIcon);
+export const legacyEmployeesDef = () => withoutIcon(ADMIN_GROUP_ITEMS.find((i) => i.href === "/employees")!);
+
 /** A whole sidebar in the older recorded shape. */
-export function legacySidebar(sb: { top: readonly NewLeaf[]; employees: NewLeaf | null; groups: readonly NewGroup[] }) {
-  return { top: plain(sb.top), employees: plainLeaf(sb.employees), sections: legacySections(sb) };
+export function legacySidebar(sb: { top: readonly NewLeaf[]; groups: readonly NewGroup[] }) {
+  return { top: legacyTop(sb), employees: legacyEmployees(sb), sections: legacySections(sb) };
 }
 
-/** The older role-preview label ("BotanIQals › Group › Page" / "MiniLeaf › Page") for a new one ("Group › Page"). */
+/**
+ * The older role-preview labels ("BotanIQals › Group › Page" / "MiniLeaf ›
+ * Page") for new ones ("Group › Page"). The Admin group was not in the
+ * preview before (its pages were top items), so it is left out.
+ */
 export function legacyPreview(labels: string[]): string[] {
-  return labels.map((l) => (l.startsWith("Microgreens › ") ? `MiniLeaf › ${l.slice("Microgreens › ".length)}` : `BotanIQals › ${l}`));
+  return labels
+    .filter((l) => !l.startsWith("Admin › "))
+    .map((l) => (l.startsWith("Microgreens › ") ? `MiniLeaf › ${l.slice("Microgreens › ".length)}` : `BotanIQals › ${l}`));
 }
 
 /** A config item as recorded before icons and badges were added. */
-export function withoutIcon<T extends { icon?: unknown; badges?: unknown }>(item: T): Omit<T, "icon" | "badges"> {
+export function withoutIcon<T extends { icon?: unknown; badges?: unknown; description?: unknown }>(item: T): Omit<T, "icon" | "badges" | "description"> {
   const copy: Record<string, unknown> = { ...item };
   delete copy.icon;
   delete copy.badges;
-  return copy as Omit<T, "icon" | "badges">;
+  delete copy.description;
+  return copy as Omit<T, "icon" | "badges" | "description">;
 }

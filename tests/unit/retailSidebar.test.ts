@@ -2,7 +2,7 @@
 // sidebar change is "Retail" as the last item in Fulfillment, for Admins.
 // Every other category and item stays as recorded before the Retail build,
 // for every role. Invented people and example.test addresses only.
-import { legacyPreview, legacySections, withMarketingSales, withoutIcon } from "./helpers/sidebarMoves";
+import { legacyEmployees, legacyEmployeesDef, legacyPreview, legacySections, legacyTopDefs, withMarketingSales } from "./helpers/sidebarMoves";
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -10,11 +10,9 @@ import {
   ADMIN_ONLY_NOTE,
   ALL_GROUPS,
   API_RULES,
-  EMPLOYEES_ITEM,
   FEATURES,
   FEATURE_KEYS,
   PAGE_RULES,
-  TOP_ITEMS,
   apiRule,
   buildSidebar,
   navItemActive,
@@ -103,8 +101,8 @@ describe("Retail in the sidebar", () => {
     expect(legacySections(admin)).toEqual(expected);
     const group = legacySections(admin)[0].categories!.find((c) => c.title === "Marketing & Sales")!;
     expect(group.items).toContainEqual(RETAIL);
-    expect(TOP_ITEMS.map(withoutIcon)).toEqual(BEFORE.top);
-    expect(withoutIcon(EMPLOYEES_ITEM)).toEqual(BEFORE.employees);
+    expect(legacyTopDefs()).toEqual(BEFORE.top);
+    expect(legacyEmployeesDef()).toEqual(BEFORE.employees);
   });
 
   it("non-admins never see Retail, and keep exactly their old sidebar", () => {
@@ -131,7 +129,7 @@ describe("Retail in the sidebar", () => {
     // A non-admin with every feature sees every item except the Admin-only ones.
     const all = buildSidebar(nonAdmin([...FEATURE_KEYS]));
     expect(JSON.stringify(legacySections(all))).toBe(JSON.stringify(before).replace(/,\{"href":"\/fulfillment\/retail","label":"Retail"\}/, ""));
-    expect(all.employees).toBeNull();
+    expect(legacyEmployees(all)).toBeNull();
   });
 
   it("someone with the old Fulfillment features keeps them (Sales Data and Sales Stats now under Marketing & Sales), without Retail", () => {

@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isFlaggedAwaitingPick, isOnPickList, isPastPickingNotFulfilled, isReadyToShip, queueCounts, type QueueOrder } from "@/lib/orderQueues";
 import { badgeAccessibleName, badgeCountsFor, badgeText } from "@/lib/navBadges";
 import { welcomeTitle } from "@/lib/welcomeTitle";
-import { ALL_GROUPS, buildSidebar, type AccessSummary } from "@/lib/access/catalog";
+import { ALL_GROUPS, GROUP_ORDER, buildSidebar, type AccessSummary } from "@/lib/access/catalog";
 
 const o = (status: string, isFlagged = false): QueueOrder & { id: string } => ({ id: `${status}-${isFlagged}-${Math.random()}`, status, isFlagged });
 
@@ -79,23 +79,47 @@ describe("welcome title", () => {
   });
 });
 
-describe("sidebar visibility", () => {
+describe("group order and sidebar visibility (shared by the sidebar and the Dashboard cards)", () => {
   const sb = (features: string[], isAdmin = false): ReturnType<typeof buildSidebar> =>
     buildSidebar({ active: true, isAdmin, features: new Set(features) } as AccessSummary);
-  it("only the items a user's features allow; empty groups (Microgreens too) are hidden", () => {
-    const s = sb(["fulfillment.pick_list", "compliance.sops"]);
-    expect(s.groups.map((g) => [g.title, g.items.map((i) => i.label)])).toEqual([
-      ["Fulfillment", ["Pick List"]],
-      ["Compliance", ["SOPs"]],
-    ]);
-    expect(s.groups.some((g) => g.key === "microgreens")).toBe(false);
-    expect(sb(["minileaf.yield_logging"]).groups).toEqual([{ key: "microgreens", title: "Microgreens", icon: "Sprout", items: [{ href: "/yield", label: "Yield Logging", icon: "Scale" }] }]);
-  });
-  it("Admins see every group, Microgreens last, no business headers", () => {
+  const shape = (s: ReturnType<typeof buildSidebar>) => s.groups.map((g) => [g.title, g.items.map((i) => i.label)]);
+
+  it("one group order, Admin last; Admins see all seven groups and Dashboard alone on top", () => {
+    expect(GROUP_ORDER).toEqual(["production", "inventory", "fulfillment", "compliance", "marketing_sales", "microgreens", "admin"]);
     const s = sb([], true);
-    expect(s.groups.map((g) => g.title)).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens"]);
+    expect(s.top.map((i) => i.label)).toEqual(["Dashboard"]);
+    expect(s.groups.map((g) => g.title)).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens", "Admin"]);
+    expect(s.groups.at(-1)!.items.map((i) => i.label)).toEqual(["Schedule", "Alerts", "Notification Settings", "Employees"]);
     expect(s.groups).toEqual(ALL_GROUPS);
     expect(s.groups.some((g) => g.title === "BotanIQals" || g.title === "MiniLeaf")).toBe(false);
+  });
+
+  it("an employee with no features sees Dashboard and the Admin group with only Schedule and Alerts", () => {
+    const s = sb([]);
+    expect(s.top.map((i) => i.label)).toEqual(["Dashboard"]);
+    expect(shape(s)).toEqual([["Admin", ["Schedule", "Alerts"]]]);
+  });
+
+  it("only the items a user's features allow; empty groups (Microgreens too) are hidden", () => {
+    expect(shape(sb(["fulfillment.pick_list", "compliance.sops"]))).toEqual([
+      ["Fulfillment", ["Pick List"]],
+      ["Compliance", ["SOPs"]],
+      ["Admin", ["Schedule", "Alerts"]],
+    ]);
+    expect(sb(["minileaf.yield_logging"]).groups[0]).toMatchObject({ key: "microgreens", title: "Microgreens", items: [{ href: "/yield", label: "Yield Logging" }] });
+    expect(sb(["compliance.sops"]).groups.some((g) => g.key === "microgreens")).toBe(false);
+  });
+
+  it("inactive or unknown people see nothing", () => {
+    expect(buildSidebar({ active: false, isAdmin: true, features: new Set() })).toEqual({ top: [], groups: [] });
+    expect(buildSidebar(null)).toEqual({ top: [], groups: [] });
+  });
+
+  it("every page has an icon and a one-line description", () => {
+    for (const it of [...sb([], true).top, ...ALL_GROUPS.flatMap((g) => g.items)]) {
+      expect(it.icon, it.href).toBeTruthy();
+      expect(it.description.length, it.href).toBeGreaterThan(5);
+    }
   });
 });
 

@@ -4,7 +4,7 @@
 // feature (Admin-only for the avoid list and the Raw Materials names), no new
 // pages, the sidebar exactly as recorded before the build, and "Marketing
 // Hub" staying highlighted.
-import { legacySections } from "./helpers/sidebarMoves";
+import { legacyEmployees, legacySections, legacyTop } from "./helpers/sidebarMoves";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -80,8 +80,8 @@ describe("sidebar", () => {
   it("is exactly as recorded before this build (Admin)", () => {
     const s = buildSidebar(admin);
     const flat = {
-      top: s.top.map((i) => i.href),
-      employees: s.employees?.href ?? null,
+      top: legacyTop(s).map((i) => i.href),
+      employees: legacyEmployees(s)?.href ?? null,
       sections: legacySections(s).map((sec) => ({
         title: sec.title,
         categories: (sec.categories ?? []).map((c) => ({ title: c.title, items: c.items.map((i) => `${i.href}|${i.label}`) })),

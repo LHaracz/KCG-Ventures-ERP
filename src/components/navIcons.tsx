@@ -33,6 +33,7 @@ import {
   Sprout,
   Store,
   Truck,
+  UserCog,
   Users,
   Warehouse,
   type LucideIcon,
@@ -72,6 +73,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   Leaf,
   Scale,
   Gauge,
+  UserCog,
 };
 
 export function NavIcon({ name, size = 18, className }: { name: NavIconName; size?: number; className?: string }) {

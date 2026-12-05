@@ -15,18 +15,11 @@ import {
 } from "@/lib/feasibility";
 import { FlaggedOrdersCard } from "@/components/fulfillment/FlaggedOrdersCard";
 import { useAccess } from "@/components/access/AccessProvider";
+import { CategoryCards } from "@/components/dashboard/CategoryCards";
 import { welcomeTitle } from "@/lib/welcomeTitle";
-import type { FeatureKey, NavCategory } from "@/lib/access/catalog";
 
 const ACTIVE_STATUSES = ["draft", "planned"];
 
-// Each widget belongs to a feature; it is neither fetched nor rendered for
-// someone without it.
-const MINILEAF_CARDS: Array<{ href: string; title: string; description: string; feature: FeatureKey }> = [
-  { href: "/microgreens", title: "Microgreens Guide", description: "Manage microgreen parameters for planning and logging.", feature: "minileaf.guide" },
-  { href: "/yield", title: "Yield Logging", description: "Log fresh and dried yields per tray and microgreen.", feature: "minileaf.yield_logging" },
-  { href: "/microgreen-optimization", title: "Microgreen Optimization", description: "Optimize mixes and container counts across active products.", feature: "minileaf.optimization" },
-];
 
 export default function Home() {
   const { user, isLoading, supabase } = useSupabase();
@@ -37,10 +30,8 @@ export default function Home() {
   // Marketing & Sales cards: never fetched or rendered without their feature.
   const canLaunches = has("growth.launches");
   const canProspecting = has("growth.prospecting");
-  const miniLeafCards = MINILEAF_CARDS.filter((c) => has(c.feature));
-  // The BotanIQals dropdowns mirror the signed-in employee's own sidebar
-  // groups (all of them except Microgreens, which were the MiniLeaf pages).
-  const botaniqalsCategories: NavCategory[] = (me?.sidebar.groups ?? []).filter((g) => g.key !== "microgreens");
+  // The category cards are the signed-in employee's own sidebar groups.
+  const groups = me?.sidebar.groups ?? [];
 
   const [cycles, setCycles] = useState<any[]>([]);
   const [targets, setTargets] = useState<any[]>([]);
@@ -187,74 +178,9 @@ export default function Home() {
           </section>
         )}
 
-        {(miniLeafCards.length > 0 || botaniqalsCategories.length > 0) && (
-          <section className="grid gap-6 lg:grid-cols-2">
-            {miniLeafCards.length > 0 && (
-              <BusinessColumn title="MiniLeaf" cards={miniLeafCards.map(({ href, title, description }) => ({ href, title, description }))} />
-            )}
-            {botaniqalsCategories.length > 0 && (
-              <div>
-                <h2 className="mb-3 text-sm font-semibold text-fg-1 underline decoration-line-strong underline-offset-4">
-                  BotanIQals
-                </h2>
-                <div className="space-y-3">
-                  {botaniqalsCategories.map((category) => (
-                    <CategoryDropdown key={category.title} category={category} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-        )}
+        <CategoryCards groups={groups} />
       </div>
     </AuthGuard>
-  );
-}
-
-// Mirrors the sidebar's collapsible BotanIQals categories (Production /
-// Inventory / Fulfillment) as a stack of dropdowns: click a category to
-// reveal the same pages as buttons, instead of one long flat card list.
-function CategoryDropdown({ category }: { category: NavCategory }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="rounded-lg border border-line bg-surface shadow-sm">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-fg-1"
-      >
-        <span>{category.title}</span>
-        <svg
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-fg-subtle transition-transform ${
-            isOpen ? "rotate-90" : ""
-          }`}
-        >
-          <path
-            fillRule="evenodd"
-            d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
-            clipRule="evenodd"
-          />
-        </svg>
-      </button>
-      {isOpen && (
-        <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
-          {category.items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:border-emerald-500 hover:bg-surface-muted"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -332,46 +258,5 @@ function ActiveCyclesTable({
         </div>
       )}
     </section>
-  );
-}
-
-function BusinessColumn({
-  title,
-  cards,
-}: {
-  title: string;
-  cards: { href: string; title: string; description: string }[];
-}) {
-  return (
-    <div>
-      <h2 className="mb-3 text-sm font-semibold text-fg-1 underline decoration-line-strong underline-offset-4">
-        {title}
-      </h2>
-      <div className="space-y-3">
-        {cards.map((card) => (
-          <ShortcutCard key={card.href} {...card} />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ShortcutCard({
-  href,
-  title,
-  description,
-}: {
-  href: string;
-  title: string;
-  description: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="flex flex-col rounded-lg border border-line bg-surface p-4 text-left shadow-sm transition hover:border-emerald-500 hover:shadow-md"
-    >
-      <span className="mb-1 text-sm font-semibold text-fg-1">{title}</span>
-      <span className="text-xs text-fg-muted">{description}</span>
-    </Link>
   );
 }

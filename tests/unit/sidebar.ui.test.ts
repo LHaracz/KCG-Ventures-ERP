@@ -90,7 +90,7 @@ describe("sidebar structure", () => {
     expect(aside().textContent).not.toContain("BotanIQals");
     expect(aside().textContent).not.toContain("MiniLeaf");
     const titles = [...aside().querySelectorAll("[data-nav-group] > button")].map((b) => b.textContent);
-    expect(titles).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens"]);
+    expect(titles).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens", "Admin"]);
     await act(async () => groupButton("microgreens").click());
     expect([...groupEl("microgreens")!.querySelectorAll("a")].map((a) => a.textContent)).toEqual([
       "Microgreens Guide",
@@ -102,7 +102,7 @@ describe("sidebar structure", () => {
   it("the current page's group is open and the others are closed; the choice is remembered", async () => {
     await render();
     expect(groupButton("fulfillment").getAttribute("aria-expanded")).toBe("true");
-    for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens"]) {
+    for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens", "admin"]) {
       expect(groupButton(key).getAttribute("aria-expanded")).toBe("false");
     }
     expect(link("/fulfillments/pick-list")!.getAttribute("aria-current")).toBe("page");
@@ -122,9 +122,9 @@ describe("sidebar structure", () => {
 
   it("every item has an icon and a visible label", async () => {
     await render();
-    for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens"]) await act(async () => groupButton(key).click());
+    for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens", "admin"]) await act(async () => groupButton(key).click());
     const links = [...aside().querySelectorAll<HTMLAnchorElement>("nav a")];
-    expect(links.length).toBe(27); // 4 top + Employees + 22 group pages
+    expect(links.length).toBe(27); // Dashboard + 26 group pages
     for (const a of links) {
       const icon = a.querySelector("svg[data-icon]");
       expect(icon, a.href).not.toBeNull();
@@ -132,6 +132,31 @@ describe("sidebar structure", () => {
       expect(a.querySelector("span")!.textContent!.trim().length).toBeGreaterThan(0);
     }
     expect(link("/")!.textContent).toBe("Dashboard");
+  });
+});
+
+describe("Admin group", () => {
+  it("Dashboard is alone at the top; Schedule, Alerts, Notification Settings and Employees are in Admin, in that order", async () => {
+    env.pathname = "/schedule";
+    await render();
+    const nav = aside().querySelector("nav")!;
+    const topLinks = [...nav.children].filter((el) => el.tagName === "A").map((a) => a.textContent);
+    expect(topLinks).toEqual(["Dashboard"]);
+    expect(groupButton("admin").getAttribute("aria-expanded")).toBe("true"); // the current page's group
+    expect([...groupEl("admin")!.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Schedule", "/schedule"],
+      ["Alerts", "/notifications"],
+      ["Notification Settings", "/settings/notifications"],
+      ["Employees", "/employees"],
+    ]);
+  });
+
+  it("an employee without Admin sees only Schedule and Alerts there", async () => {
+    env.me = { ...adminMe(), isAdmin: false, sidebar: buildSidebar({ active: true, isAdmin: false, features: new Set() }) };
+    env.pathname = "/notifications";
+    await render();
+    expect([...aside().querySelectorAll("[data-nav-group] > button")].map((b) => b.textContent)).toEqual(["Admin"]);
+    expect([...groupEl("admin")!.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Schedule", "Alerts"]);
   });
 });
 

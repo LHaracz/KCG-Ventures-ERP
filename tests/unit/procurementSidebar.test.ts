@@ -2,15 +2,13 @@
 // change is Inventory › "Purchase Orders" becoming "Procurement" in the same
 // position; everything else must match the structure recorded before this
 // build. Invented people and example.test addresses only.
-import { legacySections, withMarketingSales, withoutIcon } from "./helpers/sidebarMoves";
+import { legacyEmployeesDef, legacySections, legacyTopDefs, withMarketingSales } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi } from "vitest";
 import {
   ALL_GROUPS,
   API_RULES,
-  EMPLOYEES_ITEM,
   FEATURES,
   PAGE_RULES,
-  TOP_ITEMS,
   allows,
   apiRule,
   buildSidebar,
@@ -90,8 +88,8 @@ describe("sidebar", () => {
   });
 
   it("top items and the Employees item are unchanged", () => {
-    expect(TOP_ITEMS.map(withoutIcon)).toEqual(BEFORE.top);
-    expect(withoutIcon(EMPLOYEES_ITEM)).toEqual(BEFORE.employees);
+    expect(legacyTopDefs()).toEqual(BEFORE.top);
+    expect(legacyEmployeesDef()).toEqual(BEFORE.employees);
   });
 
   it("Procurement shows for exactly the people who saw Purchase Orders", () => {

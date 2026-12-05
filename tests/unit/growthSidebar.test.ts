@@ -4,18 +4,16 @@
 // Data, Sales Stats and Retail moved out of Fulfillment. URLs, feature keys,
 // rules and role assignments of the moved pages don't change. Invented people
 // and example.test addresses only.
-import { legacyPreview, legacySections, plain, plainLeaf, type Section as NavSection } from "./helpers/sidebarMoves";
+import { type Section as NavSection, legacyEmployees, legacyPreview, legacySections, legacyTop, legacyTopDefs } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi } from "vitest";
 import {
   ADMIN_ONLY_NOTE,
   ALL_GROUPS,
   API_RULES,
-  EMPLOYEES_ITEM,
   FEATURES,
   FEATURE_GROUPS,
   FEATURE_KEYS,
   PAGE_RULES,
-  TOP_ITEMS,
   buildSidebar,
   navItemActive,
   previewSidebarLabels,
@@ -121,8 +119,8 @@ describe("sidebar regrouping", () => {
     const after = leaves(legacySections({ groups: ALL_GROUPS }));
     for (const item of leaves(BEFORE)) expect(after, item.label).toContainEqual(item);
     expect(after.length).toBe(leaves(BEFORE).length + 3);
-    expect(plain(admin.top)).toEqual(TOP_ITEMS.map(({ href, label }) => ({ href, label })));
-    expect(plainLeaf(admin.employees)).toEqual({ href: EMPLOYEES_ITEM.href, label: EMPLOYEES_ITEM.label });
+    expect(legacyTop(admin)).toEqual(legacyTopDefs().map(({ href, label }) => ({ href, label })));
+    expect(legacyEmployees(admin)).toEqual({ href: "/employees", label: "Employees" });
     expect(legacySections(admin)[0].categories!.at(-1)!.title).toBe("Marketing & Sales");
   });
 

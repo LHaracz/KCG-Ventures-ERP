@@ -502,47 +502,65 @@ export type NavIconName =
   | "Sprout"
   | "Leaf"
   | "Scale"
-  | "Gauge";
+  | "Gauge"
+  | "UserCog";
 
 /** Count badges an item can show (what each counts: src/lib/navBadges.ts). */
 export type NavBadgeKey = "pickList" | "readyToShip" | "flagged";
 
-export type NavLeaf = { href: string; label: string; icon: NavIconName; badges?: NavBadgeKey[] };
+/** A page in the sidebar (and on the Dashboard's cards): its one-line description shows on the Dashboard. */
+export type NavLeaf = { href: string; label: string; icon: NavIconName; description: string; badges?: NavBadgeKey[] };
 /** A sidebar group (also what the Dashboard's dropdowns list). */
 export type NavCategory = { title: string; items: NavLeaf[] };
 export type NavGroup = NavCategory & { key: NavGroupKey; icon: NavIconName };
 
 type NavItemDef = NavLeaf & { feature?: FeatureKey; admin?: boolean };
 
-/** Top items. Dashboard, Schedule and Alerts are for everyone; Notification Settings is Admin only. */
-export const TOP_ITEMS: NavItemDef[] = [
-  { href: "/", label: "Dashboard", icon: "LayoutDashboard" },
-  { href: "/schedule", label: "Schedule", icon: "CalendarDays" },
-  { href: "/notifications", label: "Alerts", icon: "Bell" },
-  { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", admin: true },
-];
-
-/** Admin only, directly below the top items. */
-export const EMPLOYEES_ITEM: NavItemDef = { href: "/employees", label: "Employees", icon: "Users", admin: true };
-
-/** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */
-export type NavGroupKey = "production" | "inventory" | "fulfillment" | "compliance" | "marketing_sales" | "microgreens";
+/** Top item: Dashboard, alone above the groups (everyone signed in). */
+export const TOP_ITEMS: NavItemDef[] = [{ href: "/", label: "Dashboard", icon: "LayoutDashboard", description: "Your overview." }];
 
 /**
- * The sidebar groups, in order. The former BotanIQals groups are top-level
- * groups; Microgreens (last) holds the former MiniLeaf pages.
+ * The Admin group's pages. Schedule and Alerts are for every active
+ * employee (no feature key); Notification Settings and Employees are Admin
+ * only. These rules are unchanged from when they sat at the top.
  */
-const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; items: NavItemDef[] }> = [
+export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
+  { href: "/schedule", label: "Schedule", icon: "CalendarDays", description: "The production schedule calendar." },
+  { href: "/notifications", label: "Alerts", icon: "Bell", description: "Your alerts and notifications." },
+  { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", description: "Who gets which alerts.", admin: true },
+  { href: "/employees", label: "Employees", icon: "Users", description: "Employee accounts, roles and access.", admin: true },
+];
+
+/** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */
+export type NavGroupKey = "production" | "inventory" | "fulfillment" | "compliance" | "marketing_sales" | "microgreens" | "admin";
+
+/** The order of the groups in the sidebar and on the Dashboard. Moving a group is a one-line change here. */
+export const GROUP_ORDER: readonly NavGroupKey[] = [
+  "production",
+  "inventory",
+  "fulfillment",
+  "compliance",
+  "marketing_sales",
+  "microgreens",
+  "admin",
+];
+
+/**
+ * The sidebar groups (their order is GROUP_ORDER). The former BotanIQals
+ * groups; Microgreens holds the former MiniLeaf pages; Admin holds the
+ * pages that used to sit at the top.
+ */
+const GROUP_LIST: Array<{ key: NavGroupKey; title: string; icon: NavIconName; items: NavItemDef[] }> = [
   {
     key: "production",
     title: "Production",
     icon: "Factory",
     items: [
-      { href: "/calibration", label: "Freeze Dryer Calibration", icon: "Snowflake", feature: "production.calibration" },
-      { href: "/products", label: "Products & BOM", icon: "ListTree", feature: "production.products_bom" },
-      { href: "/formulation", label: "Formulation", icon: "FlaskConical", feature: "production.formulation" },
-      { href: "/cycles", label: "Production Cycles & Planner", icon: "CalendarClock", feature: "production.planner" },
-      { href: "/production-optimization", label: "Production Optimization", icon: "SlidersHorizontal", feature: "production.optimization" },
+      { href: "/calibration", label: "Freeze Dryer Calibration", icon: "Snowflake", description: "Freeze dryer calibration settings and profiles.", feature: "production.calibration" },
+      { href: "/products", label: "Products & BOM", icon: "ListTree", description: "Products, variants and bills of materials.", feature: "production.products_bom" },
+      { href: "/formulation", label: "Formulation", icon: "FlaskConical", description: "Formulas, versions, test batches and margins.", feature: "production.formulation" },
+      { href: "/cycles", label: "Production Cycles & Planner", icon: "CalendarClock", description: "Production cycles, plans and summaries.", feature: "production.planner" },
+      { href: "/production-optimization", label: "Production Optimization", icon: "SlidersHorizontal", description: "Recommended production quantities and ingredient capacity.", feature: "production.optimization" },
     ],
   },
   {
@@ -550,9 +568,9 @@ const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; it
     title: "Inventory",
     icon: "Package",
     items: [
-      { href: "/finished-products-inventory", label: "Finished Products Inventory", icon: "Warehouse", feature: "inventory.finished_products" },
-      { href: "/inventory", label: "Raw Materials", icon: "Boxes", feature: "inventory.raw_materials" },
-      { href: "/inventory/procurement", label: "Procurement", icon: "ShoppingCart", feature: "inventory.purchase_orders" },
+      { href: "/finished-products-inventory", label: "Finished Products Inventory", icon: "Warehouse", description: "Batches, box counts and transaction history.", feature: "inventory.finished_products" },
+      { href: "/inventory", label: "Raw Materials", icon: "Boxes", description: "Raw materials on hand, receiving and adjustments.", feature: "inventory.raw_materials" },
+      { href: "/inventory/procurement", label: "Procurement", icon: "ShoppingCart", description: "Stock alerts, suppliers and purchase orders.", feature: "inventory.purchase_orders" },
     ],
   },
   {
@@ -560,8 +578,8 @@ const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; it
     title: "Fulfillment",
     icon: "Truck",
     items: [
-      { href: "/fulfillments", label: "Fulfillments", icon: "PackageOpen", feature: "fulfillment.orders", badges: ["readyToShip", "flagged"] },
-      { href: "/fulfillments/pick-list", label: "Pick List", icon: "ClipboardList", feature: "fulfillment.pick_list", badges: ["pickList"] },
+      { href: "/fulfillments", label: "Fulfillments", icon: "PackageOpen", description: "Orders, shipping labels and flags.", feature: "fulfillment.orders", badges: ["readyToShip", "flagged"] },
+      { href: "/fulfillments/pick-list", label: "Pick List", icon: "ClipboardList", description: "Pick orders into staging boxes.", feature: "fulfillment.pick_list", badges: ["pickList"] },
     ],
   },
   {
@@ -569,9 +587,9 @@ const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; it
     title: "Compliance",
     icon: "ShieldCheck",
     items: [
-      { href: "/compliance/sops", label: "SOPs", icon: "FileText", feature: "compliance.sops" },
-      { href: "/compliance/logs", label: "Logs", icon: "ScrollText", feature: "compliance.logs" },
-      { href: "/compliance/coas", label: "COAs", icon: "BadgeCheck", feature: "compliance.coas" },
+      { href: "/compliance/sops", label: "SOPs", icon: "FileText", description: "Standard operating procedures.", feature: "compliance.sops" },
+      { href: "/compliance/logs", label: "Logs", icon: "ScrollText", description: "Compliance logs, entries and reviews.", feature: "compliance.logs" },
+      { href: "/compliance/coas", label: "COAs", icon: "BadgeCheck", description: "Certificates of analysis.", feature: "compliance.coas" },
     ],
   },
   {
@@ -581,36 +599,45 @@ const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; it
     title: "Marketing & Sales",
     icon: "Megaphone",
     items: [
-      { href: "/growth/launches", label: "Launch Pipeline", icon: "Rocket", feature: "growth.launches" },
-      { href: "/growth/prospecting", label: "Prospecting", icon: "MapPinned", feature: "growth.prospecting" },
-      { href: "/growth/marketing", label: "Marketing Hub", icon: "Megaphone", feature: "growth.marketing" },
+      { href: "/growth/launches", label: "Launch Pipeline", icon: "Rocket", description: "New product launches and their checklists.", feature: "growth.launches" },
+      { href: "/growth/prospecting", label: "Prospecting", icon: "MapPinned", description: "Store leads, visits, trips and follow-ups.", feature: "growth.prospecting" },
+      { href: "/growth/marketing", label: "Marketing Hub", icon: "Megaphone", description: "Marketing profiles, claims, assets and the content calendar.", feature: "growth.marketing" },
       // Admin only, never assignable.
-      { href: "/fulfillment/retail", label: "Retail", icon: "Store", admin: true },
-      { href: "/sales-data", label: "Sales Data", icon: "Database", feature: "fulfillment.sales_data" },
-      { href: "/stats", label: "Sales Stats", icon: "ChartColumn", feature: "fulfillment.stats" },
+      { href: "/fulfillment/retail", label: "Retail", icon: "Store", description: "Retailers, line sheets and invoices.", admin: true },
+      { href: "/sales-data", label: "Sales Data", icon: "Database", description: "Sales imports and variant mapping.", feature: "fulfillment.sales_data" },
+      { href: "/stats", label: "Sales Stats", icon: "ChartColumn", description: "Sales statistics and charts.", feature: "fulfillment.stats" },
     ],
   },
   {
-    // The former MiniLeaf section (a flat list, no sub-groups), last.
+    // The former MiniLeaf section (a flat list, no sub-groups).
     key: "microgreens",
     title: "Microgreens",
     icon: "Sprout",
     items: [
-      { href: "/microgreens", label: "Microgreens Guide", icon: "Leaf", feature: "minileaf.guide" },
-      { href: "/yield", label: "Yield Logging", icon: "Scale", feature: "minileaf.yield_logging" },
-      { href: "/microgreen-optimization", label: "Microgreens Optimization", icon: "Gauge", feature: "minileaf.optimization" },
+      { href: "/microgreens", label: "Microgreens Guide", icon: "Leaf", description: "Manage microgreen parameters for planning and logging.", feature: "minileaf.guide" },
+      { href: "/yield", label: "Yield Logging", icon: "Scale", description: "Log fresh and dried yields per tray and microgreen.", feature: "minileaf.yield_logging" },
+      { href: "/microgreen-optimization", label: "Microgreens Optimization", icon: "Gauge", description: "Optimize mixes and container counts across active products.", feature: "minileaf.optimization" },
     ],
   },
+  { key: "admin", title: "Admin", icon: "UserCog", items: ADMIN_GROUP_ITEMS },
 ];
 
-const strip = ({ href, label, icon, badges }: NavItemDef): NavLeaf => ({ href, label, icon, ...(badges ? { badges } : {}) });
+const GROUP_DEFS = GROUP_ORDER.map((key) => GROUP_LIST.find((g) => g.key === key)!);
+
+const strip = ({ href, label, icon, description, badges }: NavItemDef): NavLeaf => ({
+  href,
+  label,
+  icon,
+  description,
+  ...(badges ? { badges } : {}),
+});
 const itemAllowed = (it: NavItemDef, access: AccessSummary | null) =>
   it.admin ? !!access?.active && access.isAdmin : it.feature ? hasFeature(access, it.feature) : !!access?.active;
 
 /** The full sidebar groups (what an Admin sees), without filtering. */
 export const ALL_GROUPS: NavGroup[] = GROUP_DEFS.map((g) => ({ key: g.key, title: g.title, icon: g.icon, items: g.items.map(strip) }));
 
-export type Sidebar = { top: NavLeaf[]; employees: NavLeaf | null; groups: NavGroup[] };
+export type Sidebar = { top: NavLeaf[]; groups: NavGroup[] };
 
 /**
  * The sidebar for an access summary: the items the user may open, and a
@@ -618,14 +645,13 @@ export type Sidebar = { top: NavLeaf[]; employees: NavLeaf | null; groups: NavGr
  */
 export function buildSidebar(access: AccessSummary | null): Sidebar {
   const top = TOP_ITEMS.filter((it) => itemAllowed(it, access)).map(strip);
-  const employees = itemAllowed(EMPLOYEES_ITEM, access) ? strip(EMPLOYEES_ITEM) : null;
   const groups = GROUP_DEFS.map((g) => ({
     key: g.key,
     title: g.title,
     icon: g.icon,
     items: g.items.filter((it) => itemAllowed(it, access)).map(strip),
   })).filter((g) => g.items.length > 0);
-  return { top, employees, groups };
+  return { top, groups };
 }
 
 /** The group holding the current page, if any. */
