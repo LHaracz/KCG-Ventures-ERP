@@ -15,6 +15,7 @@ const env = vi.hoisted(() => ({
   setParams: vi.fn(),
   push: vi.fn(),
   tables: {} as Record<string, Array<Record<string, unknown>>>,
+  rpc: {} as Record<string, unknown[]>,
   writes: [] as Array<{ table: string; op: string; payload?: unknown; eq?: [string, unknown] }>,
 }));
 
@@ -57,7 +58,7 @@ function builder(table: string) {
   b.then = (resolve: (v: unknown) => void) => resolve(result());
   return b;
 }
-const fakeSupabase = { from: (t: string) => builder(t) };
+const fakeSupabase = { from: (t: string) => builder(t), rpc: async (name: string) => ({ data: env.rpc[name] ?? [], error: null }) };
 vi.mock("@/components/InstantProvider", () => ({ useSupabase: () => ({ user: { id: "u1" }, supabase: fakeSupabase, isLoading: false }) }));
 vi.mock("@/components/AuthGuard", () => ({ AuthGuard: ({ children }: { children: unknown }) => children }));
 vi.mock("@/components/growth/useUrlParams", () => ({
@@ -96,6 +97,7 @@ beforeEach(() => {
   env.setParams.mockReset();
   env.push.mockReset();
   env.writes = [];
+  env.rpc = {};
   env.tables = {
     inventory_items: [{ id: "jar10", name: "Jar 10", unit: "pcs", cost_per_unit: 0.3838, quantity_on_hand: 5, par_level: null, last_count_date: null }, ...items(3)],
     inventory_adjustments: [{ id: "a1", inventory_item: "i1", adjustment_type: "usage", quantity_delta: -2, note: "A very long note that must be shown in full without being cut off at all", created_at: "2026-11-20T15:00:00Z" }],
@@ -139,13 +141,13 @@ const openActions = async (name: string) => click(host.querySelector(`[aria-labe
 describe("Raw Materials table", () => {
   it("columns in order, formatting, natural sort", async () => {
     await render();
-    expect([...host.querySelectorAll('[data-testid="items-table"] th')].map((th) => th.textContent)).toEqual(["Name", "QOH", "Cost per unit", "Par level", "Last count", "Actions"]);
+    expect([...host.querySelectorAll('[data-testid="items-table"] th')].map((th) => th.textContent)).toEqual(["Name", "QOH", "On order", "Cost per unit", "Par level", "Last count", "Actions"]);
     expect(names()).toEqual(["Ingredient 1", "Ingredient 2", "Ingredient 3", "Jar 10"]);
     const first = [...host.querySelectorAll('[data-testid="item-row"]')[0].querySelectorAll("td")].map((td) => td.textContent);
-    expect(first.slice(0, 5)).toEqual(["Ingredient 1", "14,902 g", "0.002381 / g", "500 g", expect.any(String)]);
-    expect([...host.querySelectorAll('[data-testid="item-row"]')[1].querySelectorAll("td")][3].textContent).toBe("—");
-    expect([...host.querySelectorAll('[data-testid="item-row"]')[1].querySelectorAll("td")][4].textContent).toBe("Never");
-    expect([...host.querySelectorAll('[data-testid="item-row"]')[3].querySelectorAll("td")][2].textContent).toBe("0.3838 / pcs");
+    expect(first.slice(0, 6)).toEqual(["Ingredient 1", "14,902 g", "—", "0.002381 / g", "500 g", expect.any(String)]);
+    expect([...host.querySelectorAll('[data-testid="item-row"]')[1].querySelectorAll("td")][4].textContent).toBe("—");
+    expect([...host.querySelectorAll('[data-testid="item-row"]')[1].querySelectorAll("td")][5].textContent).toBe("Never");
+    expect([...host.querySelectorAll('[data-testid="item-row"]')[3].querySelectorAll("td")][3].textContent).toBe("0.3838 / pcs");
   });
 
   it("50 per page with controls; search narrows, resets to page 1; page and search come back from the address", async () => {
@@ -270,5 +272,74 @@ describe("Raw Materials table", () => {
     expect([...host.querySelectorAll('[data-testid="adjustments-table"] th')].map((t) => t.textContent)).toEqual(["Date and time", "Item", "Type", "Delta", "Note"]);
     expect(host.querySelector('[data-testid="adjustment-note"]')?.textContent).toBe("A very long note that must be shown in full without being cut off at all");
     expect(host.querySelector('[data-testid="adjustment-note"]')?.className).toContain("whitespace-pre-wrap");
+  });
+});
+
+describe("On order and below par", () => {
+  const tracked = (o: Record<string, unknown>) => ({
+    line_id: `l${Math.random()}`,
+    po_id: "po1",
+    po_number: "BQ-2026-001",
+    supplier_name: "Vendor One",
+    po_date: "2026-11-02",
+    po_status: "open",
+    raw_material_id: "i1",
+    quantity_ordered: 1,
+    quantity_received: 0.25,
+    unit: "kg",
+    ...o,
+  });
+  beforeEach(() => {
+    env.tables.inventory_items = [
+      { id: "i1", name: "Ingredient 1", unit: "g", cost_per_unit: 1, quantity_on_hand: 100, par_level: 500, last_count_date: null },
+      { id: "i2", name: "Ingredient 2", unit: "g", cost_per_unit: 1, quantity_on_hand: 100, par_level: 1000, last_count_date: null },
+      { id: "i3", name: "Ingredient 3", unit: "g", cost_per_unit: 1, quantity_on_hand: 100, par_level: null, last_count_date: null },
+    ];
+    env.rpc.po_lines_for_raw_materials = [tracked({}), tracked({ po_number: "BQ-2026-000", po_status: "received", quantity_received: 1, po_date: "2026-11-09", supplier_name: "Vendor Two" })];
+  });
+
+  it("On order shows the remaining quantity in the material's unit and opens a popover with the lines and Last ordered", async () => {
+    await render();
+    const btn = host.querySelector<HTMLButtonElement>('[data-testid="item-row"] [data-testid="on-order-button"]')!;
+    expect(btn.textContent).toBe("750 g");
+    await click(btn);
+    const panel = host.querySelector('[data-testid="on-order-panel"]')!;
+    expect(panel.textContent).toContain("PO #BQ-2026-001");
+    expect(panel.textContent).toContain("0.75 kg remaining");
+    expect(panel.querySelector("a")?.getAttribute("href")).toBe("/inventory/purchase-orders/po1");
+    expect(panel.textContent).toMatch(/Last ordered .* from Vendor Two/);
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    expect(host.querySelector('[data-testid="on-order-panel"]')).toBeNull();
+  });
+
+  it("tags: below par but enough on order vs reorder needed; no par is ignored", async () => {
+    await render();
+    const tags = [...host.querySelectorAll('[data-testid="item-row"]')].map((r) => r.querySelector("[data-par-state]")?.getAttribute("data-par-state") ?? null);
+    expect(tags).toEqual(["below_par_on_order", "reorder", null]);
+  });
+
+  it("the Below par chip shows the count, filters, and is kept in the address", async () => {
+    await render();
+    const chip = byText(/^Below par \(2\)$/)!;
+    await click(chip);
+    expect(env.setParams).toHaveBeenLastCalledWith({ par: "below", page: null });
+    await rerender();
+    expect(names()).toEqual(["Ingredient 1", "Ingredient 2"]);
+    expect(byText(/^Below par/)!.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Edit shows Last ordered read-only", async () => {
+    await render();
+    await openActions("Ingredient 1");
+    await click(byText(/^Edit$/));
+    expect(host.querySelector('[data-testid="last-ordered"]')?.textContent).toMatch(/Last ordered .* from Vendor Two/);
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
+    await flush();
+  });
+
+  it("without tracked lines everything still renders", async () => {
+    env.rpc.po_lines_for_raw_materials = [];
+    await render();
+    expect(host.querySelector('[data-testid="on-order-button"]')?.textContent).toBe("—");
   });
 });

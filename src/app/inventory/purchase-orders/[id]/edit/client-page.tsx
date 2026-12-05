@@ -6,7 +6,8 @@ import Link from "next/link";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
 import { PurchaseOrderForm } from "@/components/PurchaseOrderForm";
-import { fetchPurchaseOrderWithLines, type PurchaseOrderWithLines } from "@/lib/purchaseOrders";
+import { fetchPurchaseOrderWithLines, fetchReceivedByLine, type PurchaseOrderWithLines } from "@/lib/purchaseOrders";
+import { linesLocked } from "@/lib/poTracking";
 
 export default function EditPurchaseOrderPage() {
   const { user, supabase } = useSupabase();
@@ -16,6 +17,7 @@ export default function EditPurchaseOrderPage() {
   const [po, setPo] = useState<PurchaseOrderWithLines | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -29,6 +31,8 @@ export default function EditPurchaseOrderPage() {
         } else if (data.deleted_at) {
           setLoadError("This purchase order has been deleted. Restore it before editing.");
         } else {
+          const received = await fetchReceivedByLine(supabase, data.po_lines.map((l) => l.id));
+          setLocked(linesLocked(data.status, [...received.values()].some((q) => q !== 0)));
           setPo(data);
         }
       } catch (err: any) {
@@ -56,7 +60,7 @@ export default function EditPurchaseOrderPage() {
             {loadError}
           </p>
         ) : po ? (
-          <PurchaseOrderForm mode="edit" poId={po.id} initialPo={po} />
+          <PurchaseOrderForm mode="edit" poId={po.id} initialPo={po} linesLocked={locked} />
         ) : null}
       </div>
     </AuthGuard>

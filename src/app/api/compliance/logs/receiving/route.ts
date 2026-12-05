@@ -65,6 +65,8 @@ type SubmitReceivingRequestBody = {
   files?: ReceivingFilePayload[];
   correctsEntryId?: string | null;
   correctionReason?: string | null;
+  /** "Against purchase order" (optional). The database records the PO receipt in the same transaction. */
+  poLineId?: string | null;
 };
 
 function badRequest(message: string) {
@@ -268,6 +270,8 @@ export async function POST(request: Request) {
       coa_received: mode === "full" ? body.coaReceived : null,
       notes: body.notes?.trim() || null,
       files: verifiedFiles,
+      // Only when chosen, so an unlinked receipt sends exactly the same payload as before.
+      ...(body.poLineId && !body.correctsEntryId ? { po_line_id: body.poLineId } : {}),
     };
 
     const { data, error } = await supabaseAdmin.rpc("submit_receiving_entry", { payload });

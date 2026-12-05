@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
 import { formatDate } from "@/lib/date";
+import { ReorderSection } from "@/components/alerts/ReorderSection";
 
 type NotificationRow = {
   id: string;
@@ -91,6 +92,9 @@ export default function NotificationsPage() {
           ) : null}
         </header>
 
+        <ReorderSection />
+
+        <h2 className="text-sm font-semibold text-fg-1">Notifications</h2>
         {loading ? (
           <p className="text-sm text-fg">Loading…</p>
         ) : error ? (

@@ -69,6 +69,8 @@ export type PoLine = {
   unit: string;
   unit_price: number;
   line_total: number;
+  /** Optional link to a raw material (po_receiving_link.sql). */
+  raw_material_id?: string | null;
 };
 
 export type PurchaseOrder = {
@@ -126,6 +128,11 @@ export type PurchaseOrder = {
   created_at: string;
   updated_at: string;
   created_by_account: string | null;
+
+  /** open, partially_received, received, cancelled, legacy (see poTracking.ts). */
+  status?: string;
+  status_note?: string | null;
+  status_changed_at?: string | null;
 };
 
 export type PurchaseOrderWithLines = PurchaseOrder & { po_lines: PoLine[] };
@@ -138,7 +145,7 @@ export const PO_COLUMNS =
   "prepared_by_name, authorized_by_name, authorized_by_title, buyer_phone, buyer_email, " +
   "shipping_cost, tax_exempt, tax_rate_percent, subtotal, tax_amount, total, " +
   "special_instructions, terms_text, notes_to_vendor, internal_notes, " +
-  "deleted_at, last_downloaded_at, created_at, updated_at, created_by_account";
+  "deleted_at, last_downloaded_at, created_at, updated_at, created_by_account, status, status_note, status_changed_at";
 
 /** List rows, newest first. includeDeleted=false (the default) hides soft-deleted POs. */
 export async function fetchPurchaseOrders(supabase: any, opts: { includeDeleted?: boolean } = {}): Promise<PurchaseOrder[]> {
@@ -152,7 +159,7 @@ export async function fetchPurchaseOrders(supabase: any, opts: { includeDeleted?
 export async function fetchPurchaseOrderWithLines(supabase: any, id: string): Promise<PurchaseOrderWithLines | null> {
   const { data, error } = await supabase
     .from("purchase_orders")
-    .select(`${PO_COLUMNS}, po_lines(id, po_id, line_number, item_number, description, quantity, unit, unit_price, line_total)`)
+    .select(`${PO_COLUMNS}, po_lines(id, po_id, line_number, item_number, description, quantity, unit, unit_price, line_total, raw_material_id)`)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -178,6 +185,8 @@ export type PoLineInput = {
   quantity: string;
   unit: string;
   unit_price: string;
+  /** Optional raw material; blank or missing = a free-text line. */
+  raw_material_id?: string;
 };
 
 export type PoFormPayload = {
@@ -294,3 +303,38 @@ export function triggerBrowserDownload(blob: Blob, filename: string) {
 export const PAYMENT_TERMS_OPTIONS = ["Net 30", "Net 60", "Due on receipt", "50% deposit, balance on delivery", "Prepaid"];
 export const SHIPPING_METHOD_OPTIONS = ["Vendor-arranged ground", "Buyer-arranged pickup", "Expedited / air", "LTL freight", "Local delivery"];
 export const FREIGHT_TERMS_OPTIONS = ["Prepaid and added to invoice", "Prepaid and allowed (FOB destination)", "Collect (FOB origin)", "Third-party billed"];
+
+/** The same Supabase client the helpers above take. */
+type PoClient = Parameters<typeof fetchPurchaseOrders>[0];
+
+/** Received quantity per line, from po_line_receipt_totals (Purchase Orders feature). */
+export async function fetchReceivedByLine(supabase: PoClient, lineIds: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  if (!lineIds.length) return out;
+  const { data, error } = await supabase.from("po_line_receipt_totals").select("po_line_id, quantity_received").in("po_line_id", lineIds);
+  if (error) throw new Error(error.message);
+  for (const r of (data ?? []) as { po_line_id: string; quantity_received: number | string }[]) out.set(r.po_line_id, Number(r.quantity_received) || 0);
+  return out;
+}
+
+/** Record receipt from the PO page. Quantity in the line's unit; a negative quantity is a correction and needs a note. */
+export async function recordPoReceipt(
+  supabase: PoClient,
+  args: { lineId: string; quantity: number; note: string; receivedAt: string | null },
+): Promise<void> {
+  const { error } = await supabase.rpc("record_po_receipt", {
+    p_line_id: args.lineId,
+    p_quantity: args.quantity,
+    p_receiving_log_id: null,
+    p_note: args.note.trim() || null,
+    p_unit: null,
+    p_received_at: args.receivedAt,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** Mark as received or Cancel. The note is required. */
+export async function setPoStatus(supabase: PoClient, poId: string, status: "received" | "cancelled", note: string): Promise<void> {
+  const { error } = await supabase.rpc("set_po_status", { p_po_id: poId, p_status: status, p_note: note.trim() });
+  if (error) throw new Error(error.message);
+}

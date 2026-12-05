@@ -107,7 +107,7 @@ describe("buildPoPrefill", () => {
     expect(p.lines).toEqual([
       { item_number: "", description: "Organic thing, 25 kg", quantity: "25", unit: "kg", unit_price: "" },
       { item_number: "", description: "Material 2", quantity: "0.75", unit: "lb", unit_price: "" },
-      { item_number: "", description: "Material 3", quantity: "8", unit: "mL", unit_price: "" },
+      { item_number: "", description: "Material 3", quantity: "8", unit: "mL", unit_price: "", raw_material_id: "3" },
     ]);
   });
 

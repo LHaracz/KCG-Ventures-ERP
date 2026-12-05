@@ -38,6 +38,19 @@ const fakeSupabase = vi.hoisted(() => ({
     return c;
   },
   auth: { getSession: async () => ({ data: { session: null } }) },
+  rpc: vi.fn(async (name: string) =>
+    name === "po_lines_for_raw_materials"
+      ? {
+          data: [
+            // 0.2 kg left of Ingredient B: 300 g + 200 g = 500 g → 50 units, so Jar A (50) and B tie.
+            { line_id: "l1", po_id: "po1", po_number: "BQ-2026-001", supplier_name: "Vendor One", po_date: "2026-11-02", po_status: "partially_received", raw_material_id: "b", quantity_ordered: 0.5, quantity_received: 0.3, unit: "kg" },
+            // Cancelled: ignored.
+            { line_id: "l2", po_id: "po2", po_number: "BQ-2026-002", supplier_name: "Vendor One", po_date: "2026-11-03", po_status: "cancelled", raw_material_id: "j", quantity_ordered: 100, quantity_received: 0, unit: "each" },
+          ],
+          error: null,
+        }
+      : { data: null, error: { message: "unknown rpc" } },
+  ),
 }));
 const fakeUser = vi.hoisted(() => ({ id: "u1" }));
 vi.mock("@/components/InstantProvider", () => ({ useSupabase: () => ({ user: fakeUser, supabase: fakeSupabase, isLoading: false }) }));
@@ -179,5 +192,26 @@ describe("Ingredient calculator", () => {
     const reset = [...host.querySelectorAll("button")].find((b) => b.textContent === "Use current on hand")!;
     await act(async () => reset.click());
     expect(amount.value).toBe("1000");
+  });
+});
+
+describe("Include incoming purchase orders", () => {
+  it("is off by default (no PO query); ticking it adds what's left on open POs", async () => {
+    fakeSupabase.rpc.mockClear();
+    env.params = { view: "capacity" };
+    await render();
+    const box = host.querySelector<HTMLInputElement>('[data-testid="include-incoming"]')!;
+    expect(box.checked).toBe(false);
+    expect(host.querySelector("#include-incoming-hint")!.textContent).toBe("Counts remaining quantity on open POs");
+    await pick("Product", "p1");
+    expect(fakeSupabase.rpc).not.toHaveBeenCalled();
+    await act(async () => box.click());
+    await flush();
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith("po_lines_for_raw_materials");
+    expect(host.querySelector('[data-testid="capacity-summary"]')!.textContent).toContain(
+      "Can make up to 50 more units with current stock and open purchase orders.",
+    );
+    await act(async () => box.click());
+    expect(host.querySelector('[data-testid="capacity-summary"]')!.textContent).toContain("Can make up to 30 more units with current stock.");
   });
 });

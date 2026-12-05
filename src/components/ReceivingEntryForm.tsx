@@ -22,6 +22,7 @@ import { isMassUnit, convertGramsTo } from "@/lib/massUnits";
 import { FeatureLink } from "@/components/access/FeatureLink";
 import { useAccess } from "@/components/access/AccessProvider";
 import { coaPolicyLabel, receivingModeFor, sortSuppliersForPicker, validSimpleQuantity, type EntryMode } from "@/lib/receivingMode";
+import { AgainstPurchaseOrderField, quantityInLineUnit, type ReceivingPoLine } from "@/components/purchaseOrders/AgainstPurchaseOrderField";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
 import { createSupplierApi } from "@/lib/procurement/client";
 import { EMPTY_SUPPLIER } from "@/lib/procurement/validation";
@@ -96,6 +97,8 @@ type DraftValues = {
   identityVerified: boolean | null;
   coaReceived: boolean | null;
   notes: string;
+  /** "Against purchase order": a PO line id, or "" (none). Older drafts have no key. */
+  poLineId?: string;
 };
 
 /**
@@ -300,6 +303,7 @@ export function ReceivingEntryForm({
   const [identityVerified, setIdentityVerified] = useState<boolean | null>(null);
   const [coaReceived, setCoaReceived] = useState<boolean | null>(null);
   const [notes, setNotes] = useState("");
+  const [poLineId, setPoLineId] = useState("");
 
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
 
@@ -447,6 +451,28 @@ export function ReceivingEntryForm({
     };
   }, [pairKey, supabase]);
 
+  // "Against purchase order": open PO lines for the chosen material (never pre-selected).
+  const poLinesKey = !correctsEntryId && !addingNewMaterial && rawMaterialId ? rawMaterialId : null;
+  const [poLines, setPoLines] = useState<{ key: string; rows: ReceivingPoLine[] } | null>(null);
+  useEffect(() => {
+    if (!userId || !poLinesKey) return;
+    let alive = true;
+    const key = poLinesKey;
+    supabase.rpc("po_lines_for_receiving", { p_raw_material_id: key }).then(({ data, error }: { data: ReceivingPoLine[] | null; error: unknown }) => {
+      if (!alive) return;
+      // Fails soft: no list, no field (receiving works as before).
+      setPoLines({ key, rows: error ? [] : (data ?? []) });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [userId, poLinesKey, supabase]);
+  const shownPoLines = poLinesKey && poLines?.key === poLinesKey ? poLines.rows : null;
+  useEffect(() => {
+    // A chosen line that isn't open for this material any more is cleared.
+    if (poLineId && (!poLinesKey || (shownPoLines && !shownPoLines.some((l) => l.line_id === poLineId)))) setPoLineId("");
+  }, [poLineId, poLinesKey, shownPoLines]);
+
   const selectedMaterial = useMemo(() => rawMaterials.find((m) => m.id === rawMaterialId) ?? null, [rawMaterials, rawMaterialId]);
   const effectiveUnit = addingNewMaterial ? newMaterialUnit.trim() || "g" : selectedMaterial?.unit ?? original?.rawMaterialUnit ?? "";
 
@@ -535,6 +561,7 @@ export function ReceivingEntryForm({
     identityVerified,
     coaReceived,
     notes,
+    poLineId,
   };
   const draftJson = JSON.stringify({ ...draftValues, performedAt: "" });
   useEffect(() => {
@@ -569,6 +596,7 @@ export function ReceivingEntryForm({
       setIdentityVerified(d.identityVerified ?? null);
       setCoaReceived(d.coaReceived ?? null);
       setNotes(d.notes ?? "");
+      setPoLineId(correctsEntryId ? "" : d.poLineId ?? "");
     },
   });
   const discardDraft = () => {
@@ -593,6 +621,7 @@ export function ReceivingEntryForm({
       setIdentityVerified(d.identityVerified);
       setCoaReceived(d.coaReceived);
       setNotes(d.notes);
+      setPoLineId(d.poLineId ?? "");
       setPendingFiles([]);
     }
   };
@@ -665,6 +694,11 @@ export function ReceivingEntryForm({
       setSubmitError("A correction reason is required.");
       return;
     }
+    const chosenPoLine = poLineId ? shownPoLines?.find((l) => l.line_id === poLineId) ?? null : null;
+    if (chosenPoLine && quantityInLineUnit(quantityAdded, effectiveUnit, chosenPoLine) == null) {
+      setSubmitError(`${effectiveUnit || "This unit"} can't be converted to the purchase order line's unit (${chosenPoLine.unit}). Choose None or another order.`);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -724,6 +758,8 @@ export function ReceivingEntryForm({
         notes: notes.trim() || null,
         correctsEntryId: correctsEntryId || null,
         correctionReason: correctsEntryId ? correctionReason.trim() : null,
+        // Only sent when chosen: a blank field leaves the request exactly as before.
+        ...(!correctsEntryId && poLineId ? { poLineId } : {}),
       };
       const body =
         mode === "full"
@@ -1129,6 +1165,10 @@ export function ReceivingEntryForm({
               </div>
             )}
           </div>
+        )}
+
+        {mode && !correctsEntryId && (
+          <AgainstPurchaseOrderField lines={shownPoLines} value={poLineId} onChange={setPoLineId} quantity={quantityAdded} materialUnit={effectiveUnit} />
         )}
 
         {submitError && (

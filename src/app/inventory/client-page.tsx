@@ -8,6 +8,10 @@
  * open in popups; Recent adjustments is listed below. The inventory logic
  * (adjustment rows, on-hand and "Last count" updates, item validation,
  * delete) is the same as before, only moved into the popups.
+ *
+ * On order (remaining on open purchase order lines), the below-par tag and
+ * the "Below par" filter (?par=below) use src/lib/poTracking.ts, the same
+ * rule as the Alerts page Reorder section and the Alerts badge.
  */
 
 import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -20,6 +24,9 @@ import { MenuButton, useToast } from "@/components/growth/LibraryCaptions";
 import { ConfirmDialog, Dialog } from "@/components/procurement/ProcurementForms";
 import { matchesWordsInAnyOrder, naturalCompare, pageNumbers, paginate } from "@/lib/listFilters";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
+import { isBelowPar, onOrderByMaterial, onOrderFor, parState, type TrackedLine } from "@/lib/poTracking";
+import { OnOrderPopover, lastOrderedText } from "@/components/purchaseOrders/OnOrderPopover";
+import { ParTag } from "@/components/purchaseOrders/ParTag";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- inventory rows are untyped Supabase rows, as before */
 
@@ -81,6 +88,7 @@ function RawMaterialsPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toastNode, toast] = useToast();
+  const [trackedLines, setTrackedLines] = useState<TrackedLine[]>([]);
 
   // Search (debounced into the address) and page.
   const urlQ = url.get("q");
@@ -97,6 +105,7 @@ function RawMaterialsPage() {
   }, [search, setUrl]);
   const q = urlQ;
   const pageParam = Number(url.get("page", "1")) || 1;
+  const belowParOnly = url.get("par") === "below";
 
   // Loads once per signed-in user (a tab regaining focus never reloads it).
   useEffect(() => {
@@ -110,13 +119,30 @@ function RawMaterialsPage() {
       setItems(itemData || []);
       setAdjustments(adjData || []);
       setIsLoading(false);
+      // Open purchase order lines: fails soft (On order shows nothing, the table still works).
+      try {
+        const { data, error } = await supabase.rpc("po_lines_for_raw_materials");
+        setTrackedLines(error ? [] : ((data ?? []) as TrackedLine[]));
+      } catch {
+        setTrackedLines([]);
+      }
     };
     load();
   }, [userId, supabase]);
 
+  const onOrder = useMemo(() => onOrderByMaterial(trackedLines, items.map((it: any) => ({ id: it.id, unit: it.unit }))), [trackedLines, items]);
+  const parOf = (it: any) => parState(it.quantity_on_hand, it.par_level, onOrderFor(onOrder, it.id).quantity);
+  const belowParCount = useMemo(
+    () => items.filter((it: any) => isBelowPar(parState(it.quantity_on_hand, it.par_level, onOrderFor(onOrder, it.id).quantity))).length,
+    [items, onOrder],
+  );
   const filtered = useMemo(
-    () => items.filter((it) => matchesWordsInAnyOrder(it.name, q)).sort((a, b) => naturalCompare(String(a.name), String(b.name))),
-    [items, q],
+    () =>
+      items
+        .filter((it) => matchesWordsInAnyOrder(it.name, q))
+        .filter((it) => !belowParOnly || isBelowPar(parState(it.quantity_on_hand, it.par_level, onOrderFor(onOrder, it.id).quantity)))
+        .sort((a, b) => naturalCompare(String(a.name), String(b.name))),
+    [items, q, belowParOnly, onOrder],
   );
   const pg = paginate(filtered.length, pageParam, PAGE_SIZE);
   const rows = filtered.slice(pg.from, pg.to);
@@ -201,6 +227,25 @@ function RawMaterialsPage() {
             </button>
           )}
         </div>
+        <div className="flex items-center gap-1" role="group" aria-label="Filter by par level" data-testid="par-filter">
+          {[
+            { key: null, label: "All" },
+            { key: "below", label: `Below par (${belowParCount})` },
+          ].map((chip) => {
+            const active = (chip.key === "below") === belowParOnly;
+            return (
+              <button
+                key={chip.label}
+                type="button"
+                aria-pressed={active}
+                onClick={() => url.set({ par: chip.key, page: null })}
+                className={`rounded-full border px-3 py-1 text-xs font-medium ${active ? "border-emerald-700 bg-emerald-700 text-white" : "border-line-strong bg-surface text-fg hover:bg-surface-muted"}`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
         {!isLoading && filtered.length > 0 && (
           <p className="text-xs text-fg" data-testid="showing">
             Showing {pg.from + 1} to {pg.to} of {filtered.length}
@@ -214,6 +259,13 @@ function RawMaterialsPage() {
           <p className="p-4 text-xs text-fg">Loading items…</p>
         ) : items.length === 0 ? (
           <p className="p-4 text-xs text-fg">No inventory items yet. Add your first material to start tracking usage and cycle counts.</p>
+        ) : filtered.length === 0 && belowParOnly && !q ? (
+          <p className="p-4 text-sm text-fg" data-testid="no-below-par">
+            Nothing is below par.{" "}
+            <button type="button" onClick={() => url.set({ par: null, page: null })} className="text-success-700 underline">
+              Show all
+            </button>
+          </p>
         ) : filtered.length === 0 ? (
           <p className="p-4 text-sm text-fg" data-testid="no-match">
             No raw materials match &ldquo;{q}&rdquo;.{" "}
@@ -226,8 +278,8 @@ function RawMaterialsPage() {
             <table className="min-w-full border-collapse text-left" data-testid="items-table">
               <thead>
                 <tr className="text-[11px] text-fg">
-                  {["Name", "QOH", "Cost per unit", "Par level", "Last count", "Actions"].map((h, i) => (
-                    <th key={h} className={`sticky top-0 z-10 border-b border-line bg-surface-muted px-3 py-2 font-semibold ${i === 0 ? "left-0 z-20" : ""} ${i === 5 ? "text-right" : ""}`}>
+                  {["Name", "QOH", "On order", "Cost per unit", "Par level", "Last count", "Actions"].map((h, i) => (
+                    <th key={h} className={`sticky top-0 z-10 border-b border-line bg-surface-muted px-3 py-2 font-semibold ${i === 0 ? "left-0 z-20" : ""} ${i === 6 ? "text-right" : ""}`}>
                       {h === "Actions" ? <span>Actions</span> : h}
                     </th>
                   ))}
@@ -239,6 +291,13 @@ function RawMaterialsPage() {
                     <td className="sticky left-0 bg-surface px-3 py-2 font-medium">{it.name}</td>
                     <td className="whitespace-nowrap px-3 py-2">
                       {fmtQty(it.quantity_on_hand)} {it.unit}
+                      {(() => {
+                        const st = parOf(it).state;
+                        return st ? <ParTag state={st} /> : null;
+                      })()}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2">
+                      <OnOrderPopover name={it.name} unit={it.unit} onOrder={onOrderFor(onOrder, it.id)} />
                     </td>
                     <td className="whitespace-nowrap px-3 py-2">
                       {`${it.cost_per_unit} / ${it.unit}`}
@@ -351,6 +410,7 @@ function RawMaterialsPage() {
           key={editing.id ?? "new"}
           initial={editing}
           items={items}
+          lastOrdered={editing.id ? lastOrderedText(onOrderFor(onOrder, editing.id)) : null}
           onClose={() => setEditing(null)}
           onSaved={async (name) => {
             try {
@@ -573,7 +633,20 @@ export function AdjustmentDialog({ item, onClose, onSaved }: { item: any; onClos
 }
 
 /** New or edit inventory item (the same fields and validation as before). */
-export function ItemDialog({ initial, items, onClose, onSaved }: { initial: ItemForm; items: any[]; onClose: () => void; onSaved: (name: string) => void | Promise<void> }) {
+export function ItemDialog({
+  initial,
+  items,
+  onClose,
+  onSaved,
+  lastOrdered = null,
+}: {
+  initial: ItemForm;
+  items: any[];
+  onClose: () => void;
+  onSaved: (name: string) => void | Promise<void>;
+  /** Read-only "Last ordered {date} from {supplier}" (Edit only). */
+  lastOrdered?: string | null;
+}) {
   const { user, supabase } = useSupabase();
   const [editing, setEditing] = useState<ItemForm>(initial);
   const [itemError, setItemError] = useState<string | null>(null);
@@ -669,6 +742,11 @@ export function ItemDialog({ initial, items, onClose, onSaved }: { initial: Item
             <input id="item-par" type="number" value={editing.par_level} onChange={num("par_level")} className={inputClass} />
           </div>
         </div>
+        {lastOrdered ? (
+          <p className="text-xs text-fg-muted" data-testid="last-ordered">
+            {lastOrdered}
+          </p>
+        ) : null}
         {itemError && (
           <p className="text-xs text-danger-700" role="alert">
             {itemError}

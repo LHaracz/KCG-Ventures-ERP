@@ -9,6 +9,7 @@
  * stays blank and the PO form's own "unit price must be greater than 0"
  * rule still applies before saving.
  */
+import { convertQty } from "@/lib/ingredientCapacity";
 import type { PoLineInput } from "@/lib/purchaseOrders";
 import { suggestedQuantity } from "./stockAlert";
 import { priceForPoLine } from "./price";
@@ -131,6 +132,8 @@ export function buildPoPrefill(
       quantity: quantity !== undefined ? quantity : qty ? qty.toFixed() : "",
       unit: mapped.unit,
       unit_price: "",
+      // Linked to the raw material when the PO unit converts to its unit (receiving and On order then track it).
+      ...(material.id && convertQty(1, mapped.unit, material.unit) != null ? { raw_material_id: material.id } : {}),
     };
   });
 

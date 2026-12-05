@@ -14,6 +14,8 @@ import {
   formatMoney,
   type PurchaseOrder,
 } from "@/lib/purchaseOrders";
+import { PO_STATUSES, PO_STATUS_LABELS, poStatusOf } from "@/lib/poTracking";
+import { PoStatusChip } from "@/components/purchaseOrders/PoStatusChip";
 
 const PAGE_SIZE = 20;
 
@@ -81,6 +83,7 @@ export default function PurchaseOrdersListPage() {
 
   const [search, setSearch] = useState("");
   const [businessFilter, setBusinessFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [showDeleted, setShowDeleted] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -129,12 +132,13 @@ export default function PurchaseOrdersListPage() {
       if (!showDeleted && po.deleted_at) return false;
       if (showDeleted && !po.deleted_at) return false;
       if (businessFilter !== "all" && po.company_profile_id !== businessFilter) return false;
+      if (statusFilter !== "all" && poStatusOf(po.status) !== statusFilter) return false;
       if (q && !po.po_number.toLowerCase().includes(q) && !po.vendor_name.toLowerCase().includes(q) && !(po.reference_number ?? "").toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [orders, search, businessFilter, showDeleted]);
+  }, [orders, search, businessFilter, statusFilter, showDeleted]);
 
   const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -236,6 +240,27 @@ export default function PurchaseOrdersListPage() {
                 ))}
               </select>
             </div>
+            <div>
+              <label htmlFor="po-status-filter" className="mb-1 block text-xs font-medium text-fg-2">
+                Status
+              </label>
+              <select
+                id="po-status-filter"
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
+              >
+                <option value="all">All statuses</option>
+                {PO_STATUSES.map((st) => (
+                  <option key={st} value={st}>
+                    {PO_STATUS_LABELS[st]}
+                  </option>
+                ))}
+              </select>
+            </div>
             <label className="flex items-center gap-1.5 pb-1.5 text-xs text-fg">
               <input
                 type="checkbox"
@@ -266,6 +291,7 @@ export default function PurchaseOrdersListPage() {
                       <th className="px-3 py-2 font-medium">PO #</th>
                       <th className="px-3 py-2 font-medium">Business</th>
                       <th className="px-3 py-2 font-medium">Vendor</th>
+                      <th className="px-3 py-2 font-medium">Status</th>
                       <th className="px-3 py-2 font-medium">Order date</th>
                       <th className="px-3 py-2 font-medium">Needed by</th>
                       <th className="px-3 py-2 font-medium">Total</th>
@@ -298,6 +324,9 @@ export default function PurchaseOrdersListPage() {
                         </td>
                         <td className="px-3 py-2 text-fg-3">{po.company_snapshot.display_name}</td>
                         <td className="px-3 py-2 text-fg-3">{po.vendor_name}</td>
+                        <td className="px-3 py-2">
+                          <PoStatusChip status={po.status} />
+                        </td>
                         <td className="px-3 py-2 text-fg-3">{formatDate(po.order_date)}</td>
                         <td className="px-3 py-2 text-fg-3">{formatDate(po.needed_by_date)}</td>
                         <td className="px-3 py-2 text-fg-3">{formatMoney(po.total)}</td>

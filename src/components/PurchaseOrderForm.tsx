@@ -26,6 +26,9 @@ import {
 } from "@/lib/purchaseOrders";
 import { EmployeeNameField, YouName } from "@/components/access/People";
 import { applyPrefillToDraft, type PoPrefill } from "@/lib/procurement/poPrefill";
+import { RawMaterialPicker, type PickerMaterial } from "@/components/purchaseOrders/RawMaterialPicker";
+import { LINES_LOCKED_NOTE, allowedUnitsFor } from "@/lib/poTracking";
+import { convertQty } from "@/lib/ingredientCapacity";
 
 const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -168,6 +171,7 @@ function draftFromExistingPo(po: PurchaseOrderWithLines): Draft {
             quantity: String(l.quantity),
             unit: l.unit,
             unit_price: String(l.unit_price),
+            raw_material_id: l.raw_material_id ?? "",
           }))
         : [{ ...EMPTY_PO_LINE }],
     refresh_company_snapshot: false,
@@ -341,6 +345,7 @@ export function PurchaseOrderForm({
   initialPo,
   duplicateFromPo,
   prefill,
+  linesLocked = false,
 }: {
   mode: "create" | "edit";
   poId?: string;
@@ -348,6 +353,8 @@ export function PurchaseOrderForm({
   duplicateFromPo?: PurchaseOrderWithLines | null;
   /** From Procurement (built on the server from ids). Nothing is saved until the user saves. */
   prefill?: PoPrefill | null;
+  /** Edit only: the PO has receipts or is closed, so line fields can't change (header edits still save). */
+  linesLocked?: boolean;
 }) {
   const router = useRouter();
   const { supabase } = useSupabase();
@@ -357,6 +364,24 @@ export function PurchaseOrderForm({
   const [pendingProfileSwitch, setPendingProfileSwitch] = useState<CompanyProfile | null>(null);
   const [saving, setSaving] = useState<"save" | "save-download" | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // Raw material choices for the optional per-line link. Fails soft: no list, no picker.
+  const [materials, setMaterials] = useState<PickerMaterial[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc("raw_materials_for_po");
+        if (!error && alive) setMaterials((data ?? []) as PickerMaterial[]);
+      } catch {
+        // Leave the list empty.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [supabase]);
+  const materialById = useMemo(() => new Map(materials.map((m) => [m.id, m])), [materials]);
 
   useEffect(() => {
     (async () => {
@@ -424,9 +449,29 @@ export function PurchaseOrderForm({
   const updateLine = (index: number, patch: Partial<PoLineInput>) => {
     setDraft((d) => (d ? { ...d, lines: d.lines.map((l, i) => (i === index ? { ...l, ...patch } : l)) } : d));
   };
+  const pickMaterial = (index: number, m: PickerMaterial | null) => {
+    if (!m) {
+      updateLine(index, { raw_material_id: "" });
+      return;
+    }
+    setDraft((d) => {
+      if (!d) return d;
+      return {
+        ...d,
+        lines: d.lines.map((l, i) => {
+          if (i !== index) return l;
+          const allowed = allowedUnitsFor(m.unit);
+          const keepUnit = allowed.some((u) => u.toLowerCase() === l.unit.trim().toLowerCase());
+          return { ...l, raw_material_id: m.id, description: m.name, unit: keepUnit ? l.unit : (m.unit ?? l.unit) };
+        }),
+      };
+    });
+  };
   const addLine = () => setDraft((d) => (d && d.lines.length < 100 ? { ...d, lines: [...d.lines, { ...EMPTY_PO_LINE }] } : d));
   const removeLine = (index: number) =>
     setDraft((d) => (d && d.lines.length > 1 ? { ...d, lines: d.lines.filter((_, i) => i !== index) } : d));
+
+  const linkedUnits = (id: string | undefined) => (id ? allowedUnitsFor(materialById.get(id)?.unit) : []);
 
   const updateShipTo = (patch: Partial<ShipTo>) => setDraft((d) => (d ? { ...d, ship_to: { ...d.ship_to, ...patch } } : d));
 
@@ -458,6 +503,10 @@ export function PurchaseOrderForm({
       const line = d.lines[i];
       if (!line.description.trim()) return `Line ${i + 1}: description is required.`;
       if (!line.unit.trim()) return `Line ${i + 1}: unit is required.`;
+      const linked = line.raw_material_id ? materialById.get(line.raw_material_id) : undefined;
+      if (linked && convertQty(1, line.unit, linked.unit) == null) {
+        return `Line ${i + 1}: the unit "${line.unit.trim()}" can't be converted to ${linked.name}'s unit "${linked.unit ?? ""}".`;
+      }
       const qty = Number(line.quantity);
       if (!Number.isFinite(qty) || qty <= 0) return `Line ${i + 1}: quantity must be greater than 0.`;
       const price = Number(line.unit_price);
@@ -732,17 +781,23 @@ export function PurchaseOrderForm({
           <button
             type="button"
             onClick={addLine}
-            disabled={draft.lines.length >= 100}
+            disabled={linesLocked || draft.lines.length >= 100}
             className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg-3 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
           >
             + Add line
           </button>
         </div>
+        {linesLocked ? (
+          <p className="mt-2 rounded-md border border-line bg-surface-muted p-2 text-xs text-fg-2" data-testid="po-lines-locked">
+            {LINES_LOCKED_NOTE}
+          </p>
+        ) : null}
         <div className="mt-3 overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-xs">
             <thead className="bg-surface-muted text-[11px] text-fg-subtle">
               <tr>
                 <th className="px-2 py-1 font-medium">Item #</th>
+                {materials.length > 0 ? <th className="px-2 py-1 font-medium">Raw material (optional)</th> : null}
                 <th className="px-2 py-1 font-medium">Description</th>
                 <th className="px-2 py-1 font-medium">Qty</th>
                 <th className="px-2 py-1 font-medium">Unit</th>
@@ -759,25 +814,55 @@ export function PurchaseOrderForm({
                 return (
                   <tr key={i} className="border-b border-line-soft">
                     <td className="px-2 py-1">
-                      <input value={line.item_number} onChange={(e) => updateLine(i, { item_number: e.target.value })} className={`${inputClassName} w-24`} />
+                      <input disabled={linesLocked} value={line.item_number} onChange={(e) => updateLine(i, { item_number: e.target.value })} className={`${inputClassName} w-24`} />
                     </td>
+                    {materials.length > 0 ? (
+                      <td className="px-2 py-1 min-w-[160px]">
+                        <RawMaterialPicker
+                          materials={materials}
+                          value={line.raw_material_id ?? ""}
+                          onChange={(m) => pickMaterial(i, m)}
+                          disabled={linesLocked}
+                          lineNumber={i + 1}
+                          className={inputClassName}
+                        />
+                      </td>
+                    ) : null}
                     <td className="px-2 py-1 min-w-[180px]">
-                      <input value={line.description} onChange={(e) => updateLine(i, { description: e.target.value })} className={inputClassName} />
+                      <input disabled={linesLocked} value={line.description} onChange={(e) => updateLine(i, { description: e.target.value })} className={inputClassName} />
                     </td>
                     <td className="px-2 py-1">
                       <input
                         type="number"
+                        disabled={linesLocked}
                         value={line.quantity}
                         onChange={(e) => updateLine(i, { quantity: e.target.value })}
                         className={`${inputClassName} w-20`}
                       />
                     </td>
                     <td className="px-2 py-1">
-                      <input value={line.unit} onChange={(e) => updateLine(i, { unit: e.target.value })} className={`${inputClassName} w-20`} placeholder="ea, lb…" />
+                      {linkedUnits(line.raw_material_id).length > 0 ? (
+                        <select
+                          disabled={linesLocked}
+                          value={line.unit}
+                          onChange={(e) => updateLine(i, { unit: e.target.value })}
+                          aria-label={`Line ${i + 1} unit`}
+                          className={`${inputClassName} w-20`}
+                        >
+                          {[...new Set([...(linkedUnits(line.raw_material_id).includes(line.unit) ? [] : [line.unit]), ...linkedUnits(line.raw_material_id)])].map((u) => (
+                            <option key={u} value={u}>
+                              {u}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input disabled={linesLocked} value={line.unit} onChange={(e) => updateLine(i, { unit: e.target.value })} className={`${inputClassName} w-20`} placeholder="ea, lb…" />
+                      )}
                     </td>
                     <td className="px-2 py-1">
                       <input
                         type="number"
+                        disabled={linesLocked}
                         value={line.unit_price}
                         onChange={(e) => updateLine(i, { unit_price: e.target.value })}
                         className={`${inputClassName} w-24`}
@@ -788,7 +873,7 @@ export function PurchaseOrderForm({
                       <button
                         type="button"
                         onClick={() => removeLine(i)}
-                        disabled={draft.lines.length <= 1}
+                        disabled={linesLocked || draft.lines.length <= 1}
                         className="text-danger-600 hover:text-danger-800 disabled:cursor-not-allowed disabled:opacity-70"
                         aria-label="Remove line"
                       >

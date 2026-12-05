@@ -71,6 +71,7 @@ export async function POST(request: Request) {
         quantity: line.quantity,
         unit: line.unit,
         unit_price: line.unit_price,
+        raw_material_id: line.raw_material_id || null,
       })),
     };
 

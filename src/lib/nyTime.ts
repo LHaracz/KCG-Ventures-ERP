@@ -26,3 +26,19 @@ export function formatNyDateTime(v: string | Date | null | undefined): string {
     ? d.toLocaleString("en-US", { timeZone: NY_TIME_ZONE, month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })
     : "";
 }
+
+/** Today's date in New York, as YYYY-MM-DD. */
+export function nyToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: NY_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** Noon New York time on a YYYY-MM-DD date, as an ISO string with the right offset (EST or EDT). */
+export function nyNoonIso(date: string): string {
+  const probe = new Date(`${date}T17:00:00Z`);
+  const name =
+    new Intl.DateTimeFormat("en-US", { timeZone: NY_TIME_ZONE, timeZoneName: "shortOffset" }).formatToParts(probe).find((p) => p.type === "timeZoneName")?.value ??
+    "GMT-5";
+  const m = name.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  const offset = m ? `${m[1]}${m[2].padStart(2, "0")}:${m[3] ?? "00"}` : "-05:00";
+  return `${date}T12:00:00${offset}`;
+}

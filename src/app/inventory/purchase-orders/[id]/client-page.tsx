@@ -14,8 +14,13 @@ import {
   fetchPurchaseOrderPdfBlob,
   triggerBrowserDownload,
   formatMoney,
+  fetchReceivedByLine,
+  recordPoReceipt,
+  setPoStatus,
   type PurchaseOrderWithLines,
 } from "@/lib/purchaseOrders";
+import { PoReceivingSection } from "@/components/purchaseOrders/PoReceivingSection";
+import { PoStatusChip } from "@/components/purchaseOrders/PoStatusChip";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
@@ -48,6 +53,7 @@ export default function PurchaseOrderDetailPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState<"preview" | "download" | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [received, setReceived] = useState<Map<string, number>>(new Map());
 
   const load = async () => {
     setLoading(true);
@@ -55,7 +61,15 @@ export default function PurchaseOrderDetailPage() {
     try {
       const data = await fetchPurchaseOrderWithLines(supabase, id);
       if (!data) setLoadError("Purchase order not found.");
-      else setPo(data);
+      else {
+        setPo(data);
+        // Receipts are read separately so a failure there never hides the PO.
+        try {
+          setReceived(await fetchReceivedByLine(supabase, data.po_lines.map((l) => l.id)));
+        } catch {
+          setReceived(new Map());
+        }
+      }
     } catch (err: any) {
       setLoadError(err.message || "Failed to load this purchase order.");
     } finally {
@@ -178,6 +192,9 @@ export default function PurchaseOrderDetailPage() {
             <h1 className="text-2xl font-semibold text-fg-1">
               {po.po_number}
               {po.deleted_at && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">Deleted</span>}
+              <span className="ml-2 align-middle">
+                <PoStatusChip status={po.status} />
+              </span>
             </h1>
             <p className="text-sm text-fg">
               {snapshot.display_name} → {po.vendor_name}
@@ -348,6 +365,25 @@ export default function PurchaseOrderDetailPage() {
             </div>
           </div>
         </section>
+
+        <PoReceivingSection
+          status={po.status}
+          statusNote={po.status_note}
+          statusChangedAt={po.status_changed_at}
+          lines={po.po_lines}
+          received={received}
+          deleted={!!po.deleted_at}
+          actions={{
+            recordReceipt: async (args) => {
+              await recordPoReceipt(supabase, args);
+              await load();
+            },
+            setStatus: async (status, note) => {
+              await setPoStatus(supabase, po.id, status, note);
+              await load();
+            },
+          }}
+        />
 
         {(po.special_instructions || po.terms_text || po.notes_to_vendor || po.internal_notes) && (
           <section className="space-y-3 rounded-md border border-line bg-surface p-4">

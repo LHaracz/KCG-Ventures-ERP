@@ -506,7 +506,14 @@ export type NavIconName =
   | "UserCog";
 
 /** Count badges an item can show (what each counts: src/lib/navBadges.ts). */
-export type NavBadgeKey = "pickList" | "readyToShip" | "flagged";
+export type NavBadgeKey = "pickList" | "readyToShip" | "flagged" | "reorder";
+/** Which features show each sidebar badge (any one of them). The counts themselves are in src/lib/navBadges.ts. */
+export const NAV_BADGE_FEATURES: Record<NavBadgeKey, readonly FeatureKey[]> = {
+  pickList: ["fulfillment.pick_list"],
+  readyToShip: ["fulfillment.orders"],
+  flagged: ["fulfillment.orders"],
+  reorder: ["inventory.raw_materials", "inventory.purchase_orders"],
+};
 
 /** A page in the sidebar (and on the Dashboard's cards): its one-line description shows on the Dashboard. */
 export type NavLeaf = { href: string; label: string; icon: NavIconName; description: string; badges?: NavBadgeKey[] };
@@ -526,7 +533,7 @@ export const TOP_ITEMS: NavItemDef[] = [{ href: "/", label: "Dashboard", icon: "
  */
 export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
   { href: "/schedule", label: "Schedule", icon: "CalendarDays", description: "The production schedule calendar." },
-  { href: "/notifications", label: "Alerts", icon: "Bell", description: "Your alerts and notifications." },
+  { href: "/notifications", label: "Alerts", icon: "Bell", description: "Your alerts and notifications.", badges: ["reorder"] },
   { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", description: "Who gets which alerts.", admin: true },
   { href: "/employees", label: "Employees", icon: "Users", description: "Employee accounts, roles and access.", admin: true },
 ];
@@ -644,12 +651,21 @@ export type Sidebar = { top: NavLeaf[]; groups: NavGroup[] };
  * group only when at least one of its items is shown (Microgreens included).
  */
 export function buildSidebar(access: AccessSummary | null): Sidebar {
-  const top = TOP_ITEMS.filter((it) => itemAllowed(it, access)).map(strip);
+  // An item keeps only the badges the person may see (Alerts' reorder count needs Raw Materials or Procurement).
+  const leaf = (it: NavItemDef): NavLeaf => {
+    const l = strip(it);
+    if (!l.badges) return l;
+    const badges = l.badges.filter((k) => hasAnyFeature(access, NAV_BADGE_FEATURES[k]));
+    const { badges: _drop, ...rest } = l;
+    void _drop;
+    return badges.length ? { ...rest, badges } : rest;
+  };
+  const top = TOP_ITEMS.filter((it) => itemAllowed(it, access)).map(leaf);
   const groups = GROUP_DEFS.map((g) => ({
     key: g.key,
     title: g.title,
     icon: g.icon,
-    items: g.items.filter((it) => itemAllowed(it, access)).map(strip),
+    items: g.items.filter((it) => itemAllowed(it, access)).map(leaf),
   })).filter((g) => g.items.length > 0);
   return { top, groups };
 }

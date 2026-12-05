@@ -17,12 +17,18 @@ import {
   type IngredientRow,
 } from "@/lib/ingredientCapacity";
 import { matchesWordsInAnyOrder } from "@/lib/listFilters";
+import { onOrderByMaterial, onOrderFor, type TrackedLine } from "@/lib/poTracking";
 
 /**
  * Ingredient capacity (Optimization tab): for a product, how many more
  * units each ingredient allows with current stock and which one is the
  * bottleneck; and how many units any amount of an ingredient can make.
  * Read-only; loads fresh data every time it is opened.
+ *
+ * "Include incoming purchase orders" (off by default) adds what's left on
+ * open purchase order lines to on hand (same numbers as Raw Materials' On
+ * order). A material whose on-order total can't be converted counts as
+ * unknown, so the result is still marked incomplete rather than guessed.
  */
 
 type RunRow = { run_at: string; results: Array<{ productId: string; dailyDemandRate?: number }> | null };
@@ -84,6 +90,24 @@ export function IngredientCapacityView() {
   const [itemSearch, setItemSearch] = useState("");
   const [itemId, setItemId] = useState("");
   const [amount, setAmount] = useState("");
+  const [includeIncoming, setIncludeIncoming] = useState(false);
+  const [incoming, setIncoming] = useState<TrackedLine[] | null>(null);
+  const [incomingError, setIncomingError] = useState<string | null>(null);
+
+  // Open PO lines are only read once the box is ticked.
+  useEffect(() => {
+    if (!includeIncoming || incoming !== null) return;
+    let cancelled = false;
+    (async () => {
+      const { data, error: e } = await supabase.rpc("po_lines_for_raw_materials");
+      if (cancelled) return;
+      if (e) setIncomingError(e.message);
+      setIncoming(e ? [] : ((data ?? []) as TrackedLine[]));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [includeIncoming, incoming, supabase]);
 
   useEffect(() => {
     if (!userId) return;
@@ -111,7 +135,15 @@ export function IngredientCapacityView() {
     };
   }, [userId, supabase]);
 
-  const itemsById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
+  const effectiveItems = useMemo(() => {
+    if (!includeIncoming || !incoming) return items;
+    const onOrder = onOrderByMaterial(incoming, items);
+    return items.map((i) => {
+      const o = onOrderFor(onOrder, i.id).quantity;
+      return { ...i, quantity_on_hand: o == null || i.quantity_on_hand == null ? null : Number(i.quantity_on_hand) + o };
+    });
+  }, [items, includeIncoming, incoming]);
+  const itemsById = useMemo(() => new Map(effectiveItems.map((i) => [i.id, i])), [effectiveItems]);
   const sortedProducts = useMemo(() => [...products].sort((a, b) => a.name.localeCompare(b.name)), [products]);
   const hasBom = useMemo(() => {
     const set = new Set<string>();
@@ -155,9 +187,32 @@ export function IngredientCapacityView() {
       )}
 
       <section className={card} aria-labelledby="by-product-heading">
-        <h2 id="by-product-heading" className="mb-3 text-sm font-semibold text-fg-1">
-          By product
-        </h2>
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <h2 id="by-product-heading" className="text-sm font-semibold text-fg-1">
+            By product
+          </h2>
+          <label className="flex items-start gap-2 text-xs text-fg">
+            <input
+              type="checkbox"
+              checked={includeIncoming}
+              onChange={(e) => setIncludeIncoming(e.target.checked)}
+              aria-describedby="include-incoming-hint"
+              className="mt-0.5 h-3.5 w-3.5"
+              data-testid="include-incoming"
+            />
+            <span>
+              <span className="block font-medium">Include incoming purchase orders</span>
+              <span id="include-incoming-hint" className="block text-[11px] text-fg-muted">
+                Counts remaining quantity on open POs
+              </span>
+            </span>
+          </label>
+        </div>
+        {includeIncoming && incomingError && (
+          <p className="mb-2 text-xs text-danger-700" role="alert">
+            Couldn&apos;t load open purchase orders: {incomingError}
+          </p>
+        )}
         {sortedProducts.length === 0 ? (
           <p className="text-xs text-fg">No BotanIQals products yet.</p>
         ) : (
@@ -197,7 +252,8 @@ export function IngredientCapacityView() {
                     <p>Can&apos;t calculate how many units can be made: no ingredient has usable stock data.</p>
                   ) : (
                     <p className="text-sm">
-                      Can make up to <strong>{formatUnits(cap.maxUnits)}</strong> more units with current stock.
+                      Can make up to <strong>{formatUnits(cap.maxUnits)}</strong> more units with current stock
+                      {includeIncoming ? " and open purchase orders" : ""}.
                       {cap.bottlenecks.length > 0 && <> Limited by {joinNames(cap.bottlenecks.map((b) => b.name))}.</>}
                       {cover != null && lastRun && (
                         <>

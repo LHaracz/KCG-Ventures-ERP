@@ -152,7 +152,8 @@ describe("PO prefill", () => {
     expect(r.prefill).toMatchObject({ vendor_name: "Supplier A", vendor_city: "Testville", payment_terms: "Net 30", warnings: [] });
     expect(r.prefill.lines).toEqual([
       { item_number: "", description: "Item One 25 kg", quantity: "25", unit: "kg", unit_price: "" },
-      { item_number: "", description: "Material Two", quantity: "0.5", unit: "tote", unit_price: "" },
+      // Linked to the raw material: "tote" is its own unit (Kilograms → kg doesn't convert, so line one stays unlinked).
+      { item_number: "", description: "Material Two", quantity: "0.5", unit: "tote", unit_price: "", raw_material_id: m2 },
     ]);
     const prefillText = JSON.stringify(r.prefill);
     for (const secret of ["Card on file", "Order before noon", "Bulk tier", "/p/1"]) expect(prefillText).not.toContain(secret);

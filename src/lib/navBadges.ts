@@ -5,25 +5,34 @@
  * reads to screen readers. Adding a badge later is one entry here plus the
  * key on the item.
  */
-import type { FeatureKey, NavBadgeKey } from "@/lib/access/catalog";
+import { NAV_BADGE_FEATURES, type FeatureKey, type NavBadgeKey } from "@/lib/access/catalog";
 import { queueCounts, type QueueOrder } from "@/lib/orderQueues";
 
 export type { NavBadgeKey };
 export type NavBadgeTone = "neutral" | "danger";
 export type NavBadgeCounts = Partial<Record<NavBadgeKey, number>>;
 
-export const NAV_BADGES: Record<NavBadgeKey, { feature: FeatureKey; tone: NavBadgeTone; describe: string }> = {
-  pickList: { feature: "fulfillment.pick_list", tone: "neutral", describe: "waiting to be picked" },
-  readyToShip: { feature: "fulfillment.orders", tone: "neutral", describe: "ready to ship" },
-  flagged: { feature: "fulfillment.orders", tone: "danger", describe: "flagged" },
+/** `features`: the caller needs any one of them. `source`: what the count is read from. */
+export const NAV_BADGES: Record<NavBadgeKey, { features: readonly FeatureKey[]; source: "orders" | "reorder"; tone: NavBadgeTone; describe: string }> = {
+  pickList: { features: NAV_BADGE_FEATURES.pickList, source: "orders", tone: "neutral", describe: "waiting to be picked" },
+  readyToShip: { features: NAV_BADGE_FEATURES.readyToShip, source: "orders", tone: "neutral", describe: "ready to ship" },
+  flagged: { features: NAV_BADGE_FEATURES.flagged, source: "orders", tone: "danger", describe: "flagged" },
+  // Raw materials below par that need a reorder (src/lib/poTracking.ts, the Alerts page Reorder section's rule).
+  reorder: { features: NAV_BADGE_FEATURES.reorder, source: "reorder", tone: "neutral", describe: "to reorder" },
 };
 
-/** The counts for the badges whose feature the caller holds (the rest are left out). */
+export const badgeAllowed = (key: NavBadgeKey, holds: (feature: FeatureKey) => boolean) => NAV_BADGES[key].features.some(holds);
+
+/** Whether the caller holds any badge read from this source (so the route only reads what it needs). */
+export const wantsSource = (source: "orders" | "reorder", holds: (feature: FeatureKey) => boolean) =>
+  (Object.keys(NAV_BADGES) as NavBadgeKey[]).some((k) => NAV_BADGES[k].source === source && badgeAllowed(k, holds));
+
+/** The order counts for the badges whose feature the caller holds (the rest are left out). */
 export function badgeCountsFor(orders: QueueOrder[], holds: (feature: FeatureKey) => boolean): NavBadgeCounts {
   const all = queueCounts(orders);
   const out: NavBadgeCounts = {};
-  for (const key of Object.keys(NAV_BADGES) as NavBadgeKey[]) {
-    if (holds(NAV_BADGES[key].feature)) out[key] = all[key];
+  for (const key of ["pickList", "readyToShip", "flagged"] as const) {
+    if (badgeAllowed(key, holds)) out[key] = all[key];
   }
   return out;
 }
