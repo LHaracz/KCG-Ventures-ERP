@@ -22,6 +22,7 @@ import {
 import { FeatureLink } from "@/components/access/FeatureLink";
 import { MarginStrip } from "@/components/formulation/MarginStrip";
 import { computeFormulaCostDetail, sellPrices } from "@/lib/formulaMargin";
+import { formatUnits, productCapacity, type CapacityItem } from "@/lib/ingredientCapacity";
 
 type EditableLine = {
   id?: string;
@@ -103,7 +104,7 @@ export default function FormulationDetailPage() {
         .select("*")
         .eq("formulation_product_id", formulationProductId)
         .order("version_number", { ascending: false }),
-      supabase.from("inventory_items").select("id, name, unit, cost_per_unit"),
+      supabase.from("inventory_items").select("id, name, unit, cost_per_unit, quantity_on_hand"),
     ]);
     if (fpRes.error || formulationsRes.error || itemsRes.error) {
       setLoadError([fpRes.error?.message, formulationsRes.error?.message, itemsRes.error?.message].filter(Boolean).join(" | "));
@@ -235,6 +236,27 @@ export default function FormulationDetailPage() {
     [selected, editLines, selectedLines, items],
   );
   const margin = useMemo(() => computeMargin(cost, assumedSalePrice), [cost, assumedSalePrice]);
+  // The ingredient(s) that limit production with current stock (ties: all).
+  const bottleneck = useMemo(() => {
+    const lines = selected?.status === "draft" ? editLines : selected ? linesByFormulationId[selected.id] || [] : [];
+    const cap = productCapacity(
+      "formula",
+      lines.map((l) => ({ product: "formula", line_type: l.line_type, inventory_item: l.raw_material_id || null, qty_per_unit: l.qty_per_unit })),
+      new Map(items.map((i) => [i.id, i as unknown as CapacityItem])),
+    );
+    return { ids: new Set(cap.bottlenecks.map((b) => b.itemId)), units: cap.maxUnits };
+  }, [selected, editLines, linesByFormulationId, items]);
+  const bottleneckBadge = (itemId: string) =>
+    bottleneck.ids.has(itemId) && bottleneck.units != null ? (
+      <span
+        className="ml-1.5 inline-block rounded bg-amber-200 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-fg"
+        title={`Limits production to ${formatUnits(bottleneck.units)} units with current stock.`}
+        data-testid="formula-bottleneck-badge"
+      >
+        Bottleneck
+        <span className="sr-only">: limits production to {formatUnits(bottleneck.units)} units with current stock.</span>
+      </span>
+    ) : null;
   const costDetail = useMemo(
     () =>
       computeFormulaCostDetail(
@@ -325,7 +347,7 @@ export default function FormulationDetailPage() {
           last_count_date: null,
           user_id: user.id,
         })
-        .select("id, name, unit, cost_per_unit")
+        .select("id, name, unit, cost_per_unit, quantity_on_hand")
         .single();
       if (error) throw error;
       setItems((prev) => [...prev, data as InventoryItemLite].sort((a, b) => a.name.localeCompare(b.name)));
@@ -717,25 +739,28 @@ export default function FormulationDetailPage() {
                                 <option value="inventory_item">Ingredient</option>
                                 <option value="packaging">Packaging</option>
                               </select>
-                              <select
-                                value={line.raw_material_id}
-                                onChange={(e) => {
-                                  if (e.target.value === "__new__") {
-                                    openNewItemModal(idx);
-                                    return;
-                                  }
-                                  updateEditLine(idx, { raw_material_id: e.target.value });
-                                }}
-                                className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
-                              >
-                                <option value="">Select raw material…</option>
-                                {items.map((i) => (
-                                  <option key={i.id} value={i.id}>
-                                    {i.name} ({i.unit})
-                                  </option>
-                                ))}
-                                <option value="__new__">+ New raw material…</option>
-                              </select>
+                              <div className="flex min-w-0 items-center">
+                                <select
+                                  value={line.raw_material_id}
+                                  onChange={(e) => {
+                                    if (e.target.value === "__new__") {
+                                      openNewItemModal(idx);
+                                      return;
+                                    }
+                                    updateEditLine(idx, { raw_material_id: e.target.value });
+                                  }}
+                                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
+                                >
+                                  <option value="">Select raw material…</option>
+                                  {items.map((i) => (
+                                    <option key={i.id} value={i.id}>
+                                      {i.name} ({i.unit})
+                                    </option>
+                                  ))}
+                                  <option value="__new__">+ New raw material…</option>
+                                </select>
+                                {bottleneckBadge(line.raw_material_id)}
+                              </div>
                               <input
                                 type="number"
                                 step="0.0001"
@@ -825,7 +850,10 @@ export default function FormulationDetailPage() {
                           const item = items.find((i) => i.id === l.raw_material_id);
                           return (
                             <tr key={l.id} className="border-b text-[11px] text-fg">
-                              <td className="px-2 py-1">{item?.name ?? "Unknown material"}</td>
+                              <td className="px-2 py-1">
+                                {item?.name ?? "Unknown material"}
+                                {bottleneckBadge(l.raw_material_id)}
+                              </td>
                               <td className="px-2 py-1">{l.line_type === "packaging" ? "Packaging" : "Ingredient"}</td>
                               <td className="px-2 py-1">{l.qty_per_unit}</td>
                               <td className="px-2 py-1">{item?.unit ?? "—"}</td>

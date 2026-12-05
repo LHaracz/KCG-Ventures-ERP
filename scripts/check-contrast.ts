@@ -129,6 +129,8 @@ const PAIRS: Pair[] = [
   chip("Notice: black on sky-50", "#000000", "tw:sky-50"),
   chip("Chip: black on violet-100", "#000000", "tw:violet-100"),
   chip("Chip: red-700 on amber-200", "tw:red-700", "tw:amber-200"),
+  chip("Bottleneck row: green link on amber-50", "tw:emerald-700", "tw:amber-50"),
+  chip("Bottleneck row: red link on amber-50", "tw:red-700", "tw:amber-50"),
   { label: "Disabled green button (white on green, 70% opacity) on surface", fg: "#ffffff", bg: "tw:emerald-700", kind: "disabled", fixed: false, opacity: 0.7, over: "surface" },
   { label: "Disabled dark button (70% opacity) on surface", fg: "#ffffff", bg: "inverse", kind: "disabled", opacity: 0.7, over: "surface" },
   { label: "Disabled secondary button text (70% opacity)", fg: "fg", bg: "surface", kind: "disabled", opacity: 0.7, over: "surface" },

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
+import { useUrlParams } from "@/components/growth/useUrlParams";
+import { IngredientCapacityView } from "@/components/optimization/IngredientCapacityView";
 import { useSupabase } from "@/components/InstantProvider";
 import { formatDate } from "@/lib/date";
 import { preloadInventoryCache } from "@/lib/finishedGoodsInventory";
@@ -81,7 +83,64 @@ function ChevronIcon({ open }: { open: boolean }) {
   );
 }
 
+type OptimizationView = "plan" | "capacity";
+
+/**
+ * Optimization tab: Production plan (the optimizer, unchanged, default) or
+ * Ingredient capacity (read-only). The choice is kept in ?view=.
+ */
 export default function ProductionOptimizationPage() {
+  return (
+    <Suspense fallback={null}>
+      <OptimizationViews />
+    </Suspense>
+  );
+}
+
+function OptimizationViews() {
+  const url = useUrlParams();
+  const view: OptimizationView = url.get("view") === "capacity" ? "capacity" : "plan";
+  const option = (value: OptimizationView, label: string) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={view === value}
+      onClick={() => url.set({ view: value })}
+      className={`rounded-md px-3 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+        view === value ? "bg-emerald-700 text-white" : "text-fg hover:bg-surface-strong"
+      }`}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <AuthGuard>
+      <div className="mx-auto max-w-6xl space-y-4">
+        <div role="radiogroup" aria-label="Optimization view" className="inline-flex gap-1 rounded-lg border border-line-strong bg-surface p-1" data-testid="optimization-view-switch">
+          {option("plan", "Production plan")}
+          {option("capacity", "Ingredient capacity")}
+        </div>
+        {view === "capacity" ? (
+          <>
+            <section>
+              <h1 className="mb-1 text-2xl font-semibold text-fg-1">BotanIQals Optimization</h1>
+              <p className="text-sm text-fg">
+                How many more units each ingredient allows with current stock, and which ingredient is the bottleneck.
+                Numbers assume each product is made alone.
+              </p>
+            </section>
+            <IngredientCapacityView />
+          </>
+        ) : (
+          <ProductionPlanView />
+        )}
+      </div>
+    </AuthGuard>
+  );
+}
+
+/** The production-plan optimizer (the original page content, unchanged). */
+function ProductionPlanView() {
   const { user, supabase } = useSupabase();
 
   const [products, setProducts] = useState<ProductRow[]>([]);
