@@ -42,11 +42,19 @@ type NewGroup = { key: string; title: string; items: NewLeaf[] };
 export const plain = (items: readonly NewLeaf[]): Leaf[] => items.map(({ href, label }) => ({ href, label }));
 export const plainLeaf = (item: NewLeaf | null): Leaf | null => (item ? { href: item.href, label: item.label } : null);
 
+/**
+ * Pages added after these recordings, left out so the older tests keep
+ * checking that nothing else moved. Each has its own test:
+ * Lot Traceability (Compliance, after COAs): tests/unit/expiryTrace.test.ts.
+ */
+export const ADDED_LATER = new Set(["/compliance/lot-traceability"]);
+
 export function legacySections(sb: { groups: readonly NewGroup[] }): Section[] {
   const out: Section[] = [];
   const botaniqals = sb.groups
     .filter((g) => g.key !== "microgreens" && g.key !== "admin")
-    .map((g) => ({ title: g.title, items: plain(g.items) }));
+    .map((g) => ({ title: g.title, items: plain(g.items.filter((i) => !ADDED_LATER.has(i.href))) }))
+    .filter((g) => g.items.length > 0);
   if (botaniqals.length) out.push({ title: "BotanIQals", categories: botaniqals });
   const micro = sb.groups.find((g) => g.key === "microgreens");
   if (micro) out.push({ title: "MiniLeaf", items: plain(micro.items) });

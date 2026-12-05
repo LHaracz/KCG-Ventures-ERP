@@ -61,6 +61,8 @@ export async function createBatchDb(opts: { beforeMigration?: (pg: PGlite) => Pr
   if (opts.beforeMigration) await opts.beforeMigration(pg);
   await pg.exec(sql("finished_goods_batches.sql"));
   await pg.exec(sql("label_void_any_stage.sql"));
+  // Display-only column added by lot_expiry_traceability.sql (the batch plan reads it).
+  await pg.exec(`alter table finished_goods_batches add column if not exists expiration_date date;`);
   return { pg, client };
 }
 

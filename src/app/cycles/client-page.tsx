@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { IngredientLotsUsed, type LotRowInput } from "@/components/production/IngredientLotsUsed";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/AuthGuard";
 import { formatDate } from "@/lib/date";
@@ -68,6 +69,9 @@ type BatchConfirmState = {
   error: string | null;
 };
 
+/** "Ingredient lots used" in the confirm dialog (rows to record with the batches). */
+type LotsState = { rows: LotRowInput[]; error: string | null };
+
 type DeleteConfirmState = {
   cycleId: string;
   cycleLabel: string;
@@ -122,6 +126,9 @@ export default function CyclesPage() {
   const [deletingCycleId, setDeletingCycleId] = useState<string | null>(null);
 
   const [batchConfirm, setBatchConfirm] = useState<BatchConfirmState | null>(null);
+  const [lotsUsed, setLotsUsed] = useState<LotsState>({ rows: [], error: null });
+  const onLotsChange = useCallback((rows: LotRowInput[], error: string | null) => setLotsUsed({ rows, error }), []);
+  const confirmLines = useMemo(() => (batchConfirm?.lines ?? []).map((l) => ({ productId: l.productId, productName: l.productName })), [batchConfirm?.lines]);
 
   const [actionsFor, setActionsFor] = useState<{ cycle: any; tab: TabKey } | null>(null);
 
@@ -451,6 +458,7 @@ export default function CyclesPage() {
   const handleCompleteProduction = async (
     cycle: any,
     actualQtyByProductId: Record<string, number>,
+    lotRows: LotRowInput[] = [],
   ) => {
     if (!user) return;
     setError(null);
@@ -499,7 +507,8 @@ export default function CyclesPage() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ cycleId: cycle.id, actualQtyByProductId }),
+          // Lots are only sent when recorded; without them the completion is exactly as before.
+          body: JSON.stringify({ cycleId: cycle.id, actualQtyByProductId, ...(lotRows.length ? { ingredientLots: lotRows } : {}) }),
         });
         const payload = (await response.json()) as {
           error?: string;
@@ -671,9 +680,11 @@ export default function CyclesPage() {
 
   const confirmBatches = async () => {
     if (!batchConfirm) return;
+    if (lotsUsed.error) return;
     const { cycle, actualQtyByProductId } = batchConfirm;
+    const rows = lotsUsed.rows.filter((r) => (actualQtyByProductId[r.product_id] ?? 0) > 0);
     setBatchConfirm(null);
-    await handleCompleteProduction(cycle, actualQtyByProductId);
+    await handleCompleteProduction(cycle, actualQtyByProductId, rows);
   };
 
   const openDeleteConfirm = (cycle: any) => {
@@ -1356,7 +1367,7 @@ export default function CyclesPage() {
               role="dialog"
               aria-modal="true"
               aria-label="Confirm batches"
-              className="w-full max-w-md rounded-md border border-line bg-surface p-4 text-fg"
+              className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-line bg-surface p-4 text-fg"
               onClick={(e) => e.stopPropagation()}
             >
               <h2 className="text-sm font-semibold text-fg">Create these batches?</h2>
@@ -1375,6 +1386,14 @@ export default function CyclesPage() {
                 </ul>
               )}
               {batchConfirm.error && <p className="mt-2 text-xs text-danger-700">{batchConfirm.error} The codes will be assigned when you confirm.</p>}
+              {batchConfirm.lines.length > 0 ? (
+                <IngredientLotsUsed supabase={supabase} lines={confirmLines} bomLines={bomLines} items={items} onChange={onLotsChange} />
+              ) : null}
+              {lotsUsed.error ? (
+                <p className="mt-2 text-xs text-danger-700" role="alert">
+                  {lotsUsed.error}
+                </p>
+              ) : null}
               <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-fg ring-1 ring-amber-300">
                 Completed productions cannot be reopened. Fix quantity mistakes with a batch count.
               </p>

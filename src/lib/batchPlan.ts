@@ -27,6 +27,8 @@ export type BatchRow = {
   source: "production" | "opening_seed" | "manual";
   depletedAt: string | null;
   note: string | null;
+  /** Display only (lot_expiry_traceability.sql); never used by the allocation. */
+  expirationDate: string | null;
 };
 
 export type TrackedProduct = { productId: string; name: string; onHandQty: number; batchTracked: boolean; updatedAt: string | null };
@@ -43,7 +45,7 @@ const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
 export async function loadBatchState(db: Db, opts: { includeDepleted?: boolean } = {}) {
   let batchQuery = db
     .from("finished_goods_batches")
-    .select("id, batch_code, product_id, production_cycle_id, submitted_at, initial_qty, remaining_qty, status, needs_count, source, depleted_at, note");
+    .select("id, batch_code, product_id, production_cycle_id, submitted_at, initial_qty, remaining_qty, status, needs_count, source, depleted_at, note, expiration_date");
   if (!opts.includeDepleted) batchQuery = batchQuery.eq("status", "active");
   const [batchesRes, fpiRes, productsRes] = await Promise.all([
     batchQuery,
@@ -82,6 +84,7 @@ export async function loadBatchState(db: Db, opts: { includeDepleted?: boolean }
     source: b.source,
     depletedAt: iso(b.depleted_at),
     note: b.note ?? null,
+    expirationDate: b.expiration_date ?? null,
   }));
   return { batches, products, trackedProductIds, nameById };
 }

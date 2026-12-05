@@ -12,6 +12,7 @@ import { useAuthedApi, type ApiError } from "@/lib/useWarehouse";
 import { formatNyDate, formatNyDateTime, NY_TIME_ZONE } from "@/lib/nyTime";
 import { Modal, inputClassName, primaryButton, secondaryButton } from "@/components/fulfillment/WarehouseUi";
 import { FeatureLink } from "@/components/access/FeatureLink";
+import { BatchExpTag } from "@/components/batches/BatchExpTag";
 
 // Finished Products Inventory (BotanIQals only). Finished goods are tracked
 // by batch: each box on the shelf is one batch of one product. A product's
@@ -46,6 +47,8 @@ type BatchRow = {
   note: string | null;
   plannedQty: number;
   nextToPick: boolean;
+  /** Display only (lot_expiry_traceability.sql). */
+  expirationDate?: string | null;
 };
 
 type Overview = { products: ProductRow[]; batches: BatchRow[] };
@@ -200,6 +203,7 @@ function FinishedProductsInventory() {
           onBack={() => setView("products")}
           onCount={() => setCountOpen(true)}
           onAdd={() => setAddOpen(true)}
+          onExpiryChanged={refresh}
           flash={flash}
           onDismissFlash={() => setFlash(null)}
         />
@@ -384,6 +388,7 @@ function ActiveBatchesPanel({
   onBack,
   onCount,
   onAdd,
+  onExpiryChanged,
   flash,
   onDismissFlash,
 }: {
@@ -391,11 +396,14 @@ function ActiveBatchesPanel({
   onBack: () => void;
   onCount: () => void;
   onAdd: () => void;
+  onExpiryChanged: () => void | Promise<void>;
   flash: string | null;
   onDismissFlash: () => void;
 }) {
   const { supabase } = useSupabase();
   const [showEmptied, setShowEmptied] = useState(false);
+  const canEditExpiry = useAccess().has("inventory.finished_products");
+  const [editingExpiry, setEditingExpiry] = useState<BatchRow | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [detail, setDetail] = useState<Map<string, { tx: TransactionRow[]; picks: any[] }>>(new Map());
 
@@ -478,6 +486,7 @@ function ActiveBatchesPanel({
                 <th className="px-3 py-2 font-medium">Production submitted</th>
                 <th className="px-3 py-2 font-medium">Original qty</th>
                 <th className="px-3 py-2 font-medium">Current qty</th>
+                <th className="px-3 py-2 font-medium">Expiration</th>
                 <th className="px-3 py-2 font-medium">Planned for pending orders</th>
                 <th className="px-3 py-2 font-medium">Status</th>
               </tr>
@@ -486,7 +495,7 @@ function ActiveBatchesPanel({
               {groups.map(([productName, list]) => (
                 <Fragment key={productName}>
                   <tr className="bg-surface-strong">
-                    <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide">
+                    <td colSpan={8} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide">
                       {productName}
                     </td>
                   </tr>
@@ -505,6 +514,22 @@ function ActiveBatchesPanel({
                         <td className="px-3 py-2">{formatNyDateTime(b.submittedAt)}</td>
                         <td className="px-3 py-2">{b.initialQty}</td>
                         <td className="px-3 py-2 font-semibold">{b.remainingQty}</td>
+                        <td className="px-3 py-2">
+                          {b.expirationDate ? <BatchExpTag date={b.expirationDate} /> : <span className="text-[11px] text-fg-muted">None</span>}
+                          {canEditExpiry ? (
+                            <button
+                              type="button"
+                              className="ml-2 text-[11px] font-medium text-success-800 underline"
+                              aria-label={`${b.expirationDate ? "Change" : "Add"} expiration for batch ${b.batchCode}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingExpiry(b);
+                              }}
+                            >
+                              {b.expirationDate ? "Change" : "Add"}
+                            </button>
+                          ) : null}
+                        </td>
                         <td className="px-3 py-2">{b.plannedQty}</td>
                         <td className="px-3 py-2">
                           <span className="flex flex-wrap gap-1">
@@ -516,7 +541,7 @@ function ActiveBatchesPanel({
                       </tr>
                       {expanded === b.id && (
                         <tr className="bg-surface-muted">
-                          <td colSpan={7} className="px-3 py-3">
+                          <td colSpan={8} className="px-3 py-3">
                             {!detail.get(b.id) ? (
                               <p className="text-xs">Loading…</p>
                             ) : (
@@ -572,6 +597,16 @@ function ActiveBatchesPanel({
           </table>
         )}
       </section>
+      {editingExpiry ? (
+        <BatchExpiryDialog
+          batch={editingExpiry}
+          onClose={() => setEditingExpiry(null)}
+          onSaved={async () => {
+            setEditingExpiry(null);
+            await onExpiryChanged();
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -915,4 +950,49 @@ function AddBatchModal({
   );
 }
 
-
+/** Change a batch's expiration date (set_batch_expiry). Replacing a date needs a note; every change is kept. */
+function BatchExpiryDialog({ batch, onClose, onSaved }: { batch: BatchRow; onClose: () => void; onSaved: () => void | Promise<void> }) {
+  const { supabase } = useSupabase();
+  const [date, setDate] = useState(batch.expirationDate ?? "");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const replacing = !!batch.expirationDate;
+  const save = async () => {
+    setError(null);
+    if (!date) return setError("Enter a date.");
+    if (replacing && !note.trim()) return setError("Add a note explaining why the expiration date is changing.");
+    setBusy(true);
+    const { error: e } = await supabase.rpc("set_batch_expiry", { p_batch_id: batch.id, p_date: date, p_note: note.trim() || null });
+    setBusy(false);
+    if (e) return setError(e.message);
+    await onSaved();
+  };
+  return (
+    <Modal title={`Batch ${batch.batchCode}: expiration date`} onClose={onClose}>
+      <div className="space-y-3 text-sm">
+        <label className="block text-xs font-medium">
+          Expiration date
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${inputClassName} mt-1`} />
+        </label>
+        <label className="block text-xs font-medium">
+          Note{replacing ? " (required)" : " (optional)"}
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} className={`${inputClassName} mt-1`} />
+        </label>
+        {error ? (
+          <p className="text-xs text-danger-700" role="alert">
+            {error}
+          </p>
+        ) : null}
+        <div className="flex justify-end gap-2">
+          <button type="button" className={secondaryButton} onClick={onClose}>
+            Close
+          </button>
+          <button type="button" className={primaryButton} disabled={busy} onClick={save}>
+            {busy ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

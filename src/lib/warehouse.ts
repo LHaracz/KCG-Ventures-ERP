@@ -120,7 +120,7 @@ export type WarehouseSnapshot = {
   tabs: Array<{ id: string; nickname: string; maxPoints: string }>;
   recentPicks: RecentPick[];
   /** Active batches with stock, oldest first, for "Picked from a different batch". */
-  batchesByProduct: Record<string, Array<Pick<BatchRow, "id" | "batchCode" | "remainingQty" | "submittedAt" | "productName">>>;
+  batchesByProduct: Record<string, Array<Pick<BatchRow, "id" | "batchCode" | "remainingQty" | "submittedAt" | "productName" | "expirationDate">>>;
 };
 
 export async function loadWarehouseSnapshot(db: Db, orders: FulfillmentListRow[]): Promise<WarehouseSnapshot> {
@@ -143,7 +143,7 @@ export async function loadWarehouseSnapshot(db: Db, orders: FulfillmentListRow[]
   for (const [pid, list] of plan.allocation.batchOrderByProductId) {
     batchesByProduct[pid] = list.map((b) => {
       const row = plan.batches.find((x) => x.id === b.id)!;
-      return { id: b.id, batchCode: b.batchCode, remainingQty: b.remainingQty, submittedAt: b.submittedAt, productName: row?.productName ?? "" };
+      return { id: b.id, batchCode: b.batchCode, remainingQty: b.remainingQty, submittedAt: b.submittedAt, productName: row?.productName ?? "", expirationDate: row?.expirationDate ?? null };
     });
   }
 

@@ -5,6 +5,7 @@ import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
 import { formatDate } from "@/lib/date";
 import { ReorderSection } from "@/components/alerts/ReorderSection";
+import { ExpirySection } from "@/components/alerts/ExpirySection";
 
 type NotificationRow = {
   id: string;
@@ -93,6 +94,8 @@ export default function NotificationsPage() {
         </header>
 
         <ReorderSection />
+
+        <ExpirySection />
 
         <h2 className="text-sm font-semibold text-fg-1">Notifications</h2>
         {loading ? (

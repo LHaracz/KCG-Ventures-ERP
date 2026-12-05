@@ -57,6 +57,8 @@ type SubmitReceivingRequestBody = {
   quantityAdded: number;
   materialUnitAtReceipt: string;
   expirationDate?: string | null;
+  /** Optional retest date (lot traceability); stored on the receiving row. */
+  retestDate?: string | null;
   poOrInvoiceNumber?: string | null;
   packagingIntact?: boolean | null;
   identityVerified?: boolean | null;
@@ -195,7 +197,8 @@ export async function POST(request: Request) {
               field("supplier_lot_number", "Supplier lot number", "text", true),
               field("internal_lot_id", "Internal lot ID", "text", false),
               field("quantity_added", "Quantity received", "number", true, body.materialUnitAtReceipt),
-              field("expiration_date", "Expiration / retest date", "date", false),
+              field("expiration_date", "Expiration date", "date", false),
+              field("retest_date", "Retest date", "date", false),
               field("po_or_invoice_number", "PO / invoice number", "text", false),
               field("packaging_intact", "Packaging intact", "yes_no", true),
               field("identity_verified", "Identity verified against COA/label", "yes_no", true),
@@ -208,6 +211,7 @@ export async function POST(request: Request) {
               field("internal_lot_id", "Internal lot ID", "text", false),
               field("quantity_added", "Quantity received", "number", true, body.materialUnitAtReceipt),
               field("expiration_date", "Expiration date", "date", false),
+              field("retest_date", "Retest date", "date", false),
               field("po_or_invoice_number", "Invoice number", "text", false),
               field("notes", "Notes", "longtext", false),
             ],
@@ -222,6 +226,7 @@ export async function POST(request: Request) {
             supplier_lot_number: body.supplierLotNumber?.trim() ?? "",
             quantity_added: body.quantityAdded,
             expiration_date: body.expirationDate || "",
+            retest_date: body.retestDate || "",
             po_or_invoice_number: body.poOrInvoiceNumber || "",
             packaging_intact: body.packagingIntact ? "yes" : "no",
             identity_verified: body.identityVerified ? "yes" : "no",
@@ -232,6 +237,7 @@ export async function POST(request: Request) {
             raw_material: rawMaterialName,
             quantity_added: body.quantityAdded,
             expiration_date: body.expirationDate || "",
+            retest_date: body.retestDate || "",
             po_or_invoice_number: body.poOrInvoiceNumber || "",
             notes: body.notes || "",
           };
@@ -264,6 +270,7 @@ export async function POST(request: Request) {
       quantity_received_grams: mode === "full" ? body.quantityReceivedGrams ?? null : null,
       material_unit_at_receipt: body.materialUnitAtReceipt.trim(),
       expiration_date: body.expirationDate || null,
+      ...(body.retestDate ? { retest_date: body.retestDate } : {}),
       po_or_invoice_number: body.poOrInvoiceNumber?.trim() || null,
       packaging_intact: mode === "full" ? body.packagingIntact : null,
       identity_verified: mode === "full" ? body.identityVerified : null,

@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ orde
     const db = requireAdmin();
     const { data: pickRows, error } = await db
       .from("order_batch_picks")
-      .select("id, product_id, batch_id, qty, is_override, override_reason, picked_at, reversed_at, reversed_reason, finished_goods_batches(batch_code), products(name)")
+      .select("id, product_id, batch_id, qty, is_override, override_reason, picked_at, reversed_at, reversed_reason, finished_goods_batches(batch_code, expiration_date), products(name)")
       .eq("order_id", orderId)
       .order("picked_at", { ascending: true });
     if (error) throw new Error(error.message);
@@ -30,6 +30,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ orde
       productName: p.products?.name ?? "Unknown product",
       batchId: p.batch_id,
       batchCode: p.finished_goods_batches?.batch_code ?? "",
+      expirationDate: p.finished_goods_batches?.expiration_date ?? null,
       qty: p.qty,
       isOverride: !!p.is_override,
       overrideReason: p.override_reason,
@@ -38,14 +39,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ orde
     }));
 
     let plan = null;
+    // Display only: each planned batch's expiry (the allocation is unchanged).
+    const expirationByBatchId: Record<string, string | null> = {};
     const { orders } = await loadOrders();
     const order = orders.find((o) => o.orderId === orderId);
     if (order && order.status === "preparing_shipment") {
       const config = await loadPackagingConfig(db);
       const result = await computeBatchPlan(db, orders, config.resolver);
       plan = result.allocation.byOrderId.get(orderId) ?? null;
+      for (const b of result.batches) expirationByBatchId[b.id] = b.expirationDate;
     }
-    return NextResponse.json({ ok: true, picks, plan });
+    return NextResponse.json({ ok: true, picks, plan, expirationByBatchId });
   } catch (error) {
     return errorResponse(error);
   }

@@ -36,6 +36,7 @@ import {
   UserCog,
   Users,
   Warehouse,
+  Waypoints,
   type LucideIcon,
 } from "lucide-react";
 import type { NavIconName } from "@/lib/access/catalog";
@@ -74,6 +75,7 @@ export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   Scale,
   Gauge,
   UserCog,
+  Waypoints,
 };
 
 export function NavIcon({ name, size = 18, className }: { name: NavIconName; size?: number; className?: string }) {

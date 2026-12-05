@@ -13,18 +13,28 @@ export type NavBadgeTone = "neutral" | "danger";
 export type NavBadgeCounts = Partial<Record<NavBadgeKey, number>>;
 
 /** `features`: the caller needs any one of them. `source`: what the count is read from. */
-export const NAV_BADGES: Record<NavBadgeKey, { features: readonly FeatureKey[]; source: "orders" | "reorder"; tone: NavBadgeTone; describe: string }> = {
+export type NavBadgeSource = "orders" | "reorder" | "expiry";
+
+export const NAV_BADGES: Record<NavBadgeKey, { features: readonly FeatureKey[]; source: NavBadgeSource; tone: NavBadgeTone; describe: string }> = {
   pickList: { features: NAV_BADGE_FEATURES.pickList, source: "orders", tone: "neutral", describe: "waiting to be picked" },
   readyToShip: { features: NAV_BADGE_FEATURES.readyToShip, source: "orders", tone: "neutral", describe: "ready to ship" },
   flagged: { features: NAV_BADGE_FEATURES.flagged, source: "orders", tone: "danger", describe: "flagged" },
   // Raw materials below par that need a reorder (src/lib/poTracking.ts, the Alerts page Reorder section's rule).
   reorder: { features: NAV_BADGE_FEATURES.reorder, source: "reorder", tone: "neutral", describe: "to reorder" },
+  // Ingredient lots and finished batches expired or expiring (src/lib/expiry.ts, the Alerts page Expiry section's rule).
+  expiry: { features: NAV_BADGE_FEATURES.expiry, source: "expiry", tone: "neutral", describe: "expired or expiring" },
 };
+
+/** Which parts of the expiry count the caller may see (the same split as the Alerts page). */
+export const expiryParts = (holds: (feature: FeatureKey) => boolean) => ({
+  lots: holds("compliance.logs") || holds("inventory.raw_materials"),
+  batches: holds("inventory.finished_products"),
+});
 
 export const badgeAllowed = (key: NavBadgeKey, holds: (feature: FeatureKey) => boolean) => NAV_BADGES[key].features.some(holds);
 
 /** Whether the caller holds any badge read from this source (so the route only reads what it needs). */
-export const wantsSource = (source: "orders" | "reorder", holds: (feature: FeatureKey) => boolean) =>
+export const wantsSource = (source: NavBadgeSource, holds: (feature: FeatureKey) => boolean) =>
   (Object.keys(NAV_BADGES) as NavBadgeKey[]).some((k) => NAV_BADGES[k].source === source && badgeAllowed(k, holds));
 
 /** The order counts for the badges whose feature the caller holds (the rest are left out). */

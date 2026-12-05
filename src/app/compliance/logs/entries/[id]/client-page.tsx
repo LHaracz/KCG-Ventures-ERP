@@ -10,6 +10,7 @@ import { DocumentViewerModal, type DocumentViewerTarget } from "@/components/Doc
 import { formatDate } from "@/lib/date";
 import { useAccess } from "@/components/access/AccessProvider";
 import { YouName } from "@/components/access/People";
+import { LotStatusPanel } from "@/components/lots/LotStatusPanel";
 import { DOCUMENT_TYPES, isLateEntry, type LogEntry, type LogEntryFile, type LogEntryReview, type LogType } from "@/lib/complianceLogs";
 
 type PendingDocFile = {
@@ -32,9 +33,11 @@ export default function LogEntryDetailPage() {
   const [originalEntry, setOriginalEntry] = useState<{ id: string; entry_number: number } | null>(null);
   const [correctingEntry, setCorrectingEntry] = useState<{ id: string; entry_number: number } | null>(null);
   const [receiptMode, setReceiptMode] = useState<{ mode: "full" | "simple"; policy: string | null } | null>(null);
+  const [internalLotId, setInternalLotId] = useState<string | null>(null);
   const [files, setFiles] = useState<LogEntryFile[]>([]);
   const [reviews, setReviews] = useState<LogEntryReview[]>([]);
-  const { me } = useAccess();
+  const { me, hasAny } = useAccess();
+  const canEditLot = hasAny(["compliance.logs", "inventory.raw_materials"]);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -84,8 +87,9 @@ export default function LogEntryDetailPage() {
       if (typeResult.error) throw new Error(typeResult.error.message);
       setLogType(typeResult.data as LogType);
       if ((typeResult.data as LogType | null)?.special_type === "receiving") {
-        const { data: rd } = await supabase.from("receiving_details").select("entry_mode, coa_policy_at_receipt").eq("log_entry_id", entryId).maybeSingle();
+        const { data: rd } = await supabase.from("receiving_details").select("entry_mode, coa_policy_at_receipt, internal_lot_id").eq("log_entry_id", entryId).maybeSingle();
         setReceiptMode(rd ? { mode: rd.entry_mode === "simple" ? "simple" : "full", policy: rd.coa_policy_at_receipt ?? null } : null);
+        setInternalLotId(rd?.internal_lot_id ?? null);
       }
       setFiles((filesResult.data ?? []) as LogEntryFile[]);
       setReviews((reviewsResult.data ?? []) as LogEntryReview[]);
@@ -330,6 +334,8 @@ export default function LogEntryDetailPage() {
                 )}
               </div>
             )}
+
+            {internalLotId ? <LotStatusPanel supabase={supabase} internalLotId={internalLotId} canEdit={canEditLot} /> : null}
 
             <section className="rounded-md border border-line bg-surface p-4">
               <h2 className="mb-2 text-sm font-semibold text-fg-1">Recorded values</h2>

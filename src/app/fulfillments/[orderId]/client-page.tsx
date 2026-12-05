@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { BatchExpTag } from "@/components/batches/BatchExpTag";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -117,8 +118,9 @@ export default function FulfillmentOrderDetailPage() {
   const [flagDetail, setFlagDetail] = useState<Array<{ product: string; needed: number; available: number; short_by: number }> | null>(null);
   const [unflagError, setUnflagError] = useState<string | null>(null);
   const [batchInfo, setBatchInfo] = useState<{
-    picks: Array<{ id: string; productName: string; batchCode: string; qty: number; isOverride: boolean; overrideReason: string | null; reversedAt: string | null }>;
-    plan: { state: string; lines: Array<{ productId: string; productName: string; qty: number; shortBy: number; parts: Array<{ batchCode: string; qty: number }> }> } | null;
+    expirationByBatchId?: Record<string, string | null>;
+    picks: Array<{ id: string; productName: string; batchCode: string; expirationDate?: string | null; qty: number; isOverride: boolean; overrideReason: string | null; reversedAt: string | null }>;
+    plan: { state: string; lines: Array<{ productId: string; productName: string; qty: number; shortBy: number; parts: Array<{ batchId?: string; batchCode: string; qty: number }> }> } | null;
   } | null>(null);
 
   const [status, setStatus] = useState<FulfillmentStatus>("preparing_shipment");
@@ -343,7 +345,7 @@ export default function FulfillmentOrderDetailPage() {
           headers: { Authorization: `Bearer ${session?.access_token ?? ""}` },
         });
         const payload = await response.json();
-        if (!cancelled && response.ok) setBatchInfo({ picks: payload.picks ?? [], plan: payload.plan ?? null });
+        if (!cancelled && response.ok) setBatchInfo({ picks: payload.picks ?? [], plan: payload.plan ?? null, expirationByBatchId: payload.expirationByBatchId ?? {} });
       } catch {
         if (!cancelled) setBatchInfo(null);
       }
@@ -1450,7 +1452,7 @@ export default function FulfillmentOrderDetailPage() {
                       .filter((p) => !p.reversedAt)
                       .map((p) => (
                         <li key={p.id}>
-                          Picked {p.qty}x {p.productName} from Batch {p.batchCode}
+                          Picked {p.qty}x {p.productName} from Batch {p.batchCode} <BatchExpTag date={p.expirationDate} />
                           {p.isOverride && p.overrideReason ? ` (${p.overrideReason})` : ""}
                         </li>
                       ))}
@@ -1462,9 +1464,13 @@ export default function FulfillmentOrderDetailPage() {
                         {l.qty}x {l.productName}:{" "}
                         {l.shortBy > 0
                           ? `short by ${l.shortBy}`
-                          : l.parts.length === 1
-                            ? `pull from Batch ${l.parts[0].batchCode}`
-                            : l.parts.map((part) => `Batch ${part.batchCode} x${part.qty}`).join(", ")}
+                          : l.parts.map((part, i) => (
+                              <Fragment key={part.batchId ?? part.batchCode}>
+                                {i > 0 ? ", " : ""}
+                                {l.parts.length === 1 ? `pull from Batch ${part.batchCode}` : `Batch ${part.batchCode} x${part.qty}`}{" "}
+                                <BatchExpTag date={part.batchId ? batchInfo.expirationByBatchId?.[part.batchId] : null} />
+                              </Fragment>
+                            ))}
                       </li>
                     ))}
                     {batchInfo.plan.lines.length === 0 && <li>No batch-tracked items on this order.</li>}

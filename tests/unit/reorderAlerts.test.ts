@@ -62,6 +62,18 @@ const db = vi.hoisted(() => ({
       filters.push((r) => r[k] === v);
       return c;
     };
+    c.not = (k: string) => {
+      filters.push((r) => r[k] != null);
+      return c;
+    };
+    c.lte = (k: string, v: string) => {
+      filters.push((r) => String(r[k]) <= v);
+      return c;
+    };
+    c.gt = (k: string, v: number) => {
+      filters.push((r) => Number(r[k]) > v);
+      return c;
+    };
     c.then = (resolve: (v: unknown) => void) =>
       resolve({ data: ((h.tables[table] ?? []) as Record<string, unknown>[]).filter((r) => filters.every((f) => f(r))), error: null });
     return c;
@@ -108,7 +120,8 @@ describe("reorder: one rule, computed on load", () => {
       ["m1", 150],
     ]);
     const res = await (await GET(req("rm"))).json();
-    expect(res).toEqual({ ok: true, counts: { reorder: section.length } });
+    // Raw Materials holders also get the expiry count (none here).
+    expect(res).toEqual({ ok: true, counts: { reorder: section.length, expiry: 0 } });
     expect((await (await GET(req("po"))).json()).counts.reorder).toBe(section.length);
   });
 
@@ -117,6 +130,7 @@ describe("reorder: one rule, computed on load", () => {
     expect(h.calls.filter((c) => /^(insert|update|upsert|delete):/.test(c))).toEqual([]);
     expect(h.calls.some((c) => c.endsWith(":notifications"))).toBe(false);
     expect(h.calls.filter((c) => c.startsWith("select:")).sort()).toEqual([
+      "select:ingredient_lot_current",
       "select:inventory_items",
       "select:po_line_receipt_totals",
       "select:po_lines",
@@ -125,16 +139,18 @@ describe("reorder: one rule, computed on load", () => {
   });
 
   it("only Raw Materials or Procurement holders get the count", async () => {
-    expect(await (await GET(req("logs"))).json()).toEqual({ ok: true, counts: {} });
-    expect(h.calls.filter((c) => c.startsWith("select:"))).toEqual([]);
+    // A Logs-only user gets the expiry count but never the reorder count (no raw material or PO reads).
+    expect(await (await GET(req("logs"))).json()).toEqual({ ok: true, counts: { expiry: 0 } });
+    expect(h.calls.filter((c) => c.startsWith("select:"))).toEqual(["select:ingredient_lot_current"]);
   });
 
   it("the Alerts sidebar item carries the reorder badge only for them, with an accessible name", () => {
     const alerts = (features: string[]) =>
       buildSidebar({ active: true, isAdmin: false, features: new Set(features) } as AccessSummary).groups[0].items.find((i) => i.label === "Alerts")!;
-    expect(alerts(["inventory.raw_materials"]).badges).toEqual(["reorder"]);
+    expect(alerts(["inventory.raw_materials"]).badges).toEqual(["reorder", "expiry"]);
     expect(alerts(["inventory.purchase_orders"]).badges).toEqual(["reorder"]);
-    expect(alerts(["compliance.logs"]).badges).toBeUndefined();
+    expect(alerts(["compliance.logs"]).badges).toEqual(["expiry"]);
+    expect(alerts(["fulfillment.orders"]).badges).toBeUndefined();
     expect(badgeAccessibleName("Alerts", ["reorder"], { reorder: 4 })).toBe("Alerts, 4 to reorder");
   });
 });

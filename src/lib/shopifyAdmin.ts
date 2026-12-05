@@ -106,3 +106,29 @@ export function orderGidToNumericId(gid: string): string {
   const match = /^gid:\/\/shopify\/Order\/(\d+)$/i.exec(gid);
   return match ? match[1] : gid;
 }
+
+export type ShopifyGraphQLRawResult<T> = {
+  data?: T;
+  errors?: Array<{ message: string; extensions?: { code?: string } }>;
+  extensions?: { cost?: { requestedQueryCost?: number; throttleStatus?: { currentlyAvailable?: number; restoreRate?: number } } };
+};
+
+/**
+ * Like shopifyAdminGraphQL, but returns GraphQL errors and the cost/throttle
+ * extensions instead of throwing on them, so a caller can wait as Shopify
+ * indicates and retry. HTTP failures still throw (without the response body).
+ */
+export async function shopifyAdminGraphQLRaw<T>(query: string, variables?: Record<string, unknown>): Promise<ShopifyGraphQLRawResult<T>> {
+  const shopDomain = shopDomainFromEnv();
+  if (!shopDomain) throw new Error("Missing Shopify shop domain. Set SHOPIFY_SHOP_DOMAIN (or SHOPIFY_STORE_DOMAIN).");
+  const { accessToken } = await resolveShopifyAccessToken();
+  const apiVersion = process.env.SHOPIFY_API_VERSION ?? DEFAULT_FULFILLMENTS_API_VERSION;
+  const endpoint = `https://${normalizeShopDomain(shopDomain)}/admin/api/${apiVersion}/graphql.json`;
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Shopify-Access-Token": accessToken },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!response.ok) throw new Error(`Shopify Admin API request failed (${response.status}).`);
+  return (await response.json()) as ShopifyGraphQLRawResult<T>;
+}

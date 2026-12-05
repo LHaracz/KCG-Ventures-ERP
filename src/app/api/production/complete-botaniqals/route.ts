@@ -40,6 +40,8 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       cycleId?: string;
       actualQtyByProductId?: Record<string, number>;
+      /** Optional "Ingredient lots used" rows: {product_id, raw_material_id, lot_id|null, quantity_used|null}. */
+      ingredientLots?: Array<{ product_id: string; raw_material_id: string; lot_id: string | null; quantity_used: number | null }>;
     };
     const cycleId = body.cycleId?.trim();
     if (!cycleId) {
@@ -234,11 +236,26 @@ export async function POST(request: Request) {
     const completedAt = new Date().toISOString();
     const actuals: Record<string, number> = {};
     for (const productId of productIds) actuals[productId] = quantityByProductId.get(productId) ?? 0;
-    const { data: completion, error: completionError } = await supabaseAdmin.rpc("complete_botaniqals_production", {
+    // complete_botaniqals_production_with_lots calls complete_botaniqals_production
+    // unchanged; with no lots it is exactly that call. Lot rows are validated in
+    // the same transaction (any failure rolls back the batches too).
+    const lotRows = Array.isArray(body.ingredientLots) ? body.ingredientLots.slice(0, 500) : [];
+    const { data: completion, error: completionError } = await supabaseAdmin.rpc("complete_botaniqals_production_with_lots", {
       p_cycle_id: cycleId,
       p_actuals: actuals,
       p_snapshot: snapshot,
       p_completed_at: completedAt,
+      p_lots: lotRows.length
+        ? {
+            recorded_by: user.id,
+            rows: lotRows.map((r) => ({
+              product_id: String(r.product_id ?? ""),
+              raw_material_id: String(r.raw_material_id ?? ""),
+              lot_id: r.lot_id ? String(r.lot_id) : null,
+              quantity_used: r.quantity_used == null ? null : Number(r.quantity_used),
+            })),
+          }
+        : null,
     });
     if (completionError) {
       return NextResponse.json(

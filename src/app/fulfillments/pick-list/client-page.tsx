@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { BatchExpTag } from "@/components/batches/BatchExpTag";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/AuthGuard";
 import {
@@ -315,14 +316,27 @@ export default function PickListPage() {
                               const parts = ov
                                 ? Object.entries(ov)
                                     .filter(([, q]) => Number(q) > 0)
-                                    .map(([batchId, q]) => ({ batchCode: data?.batchesByProduct[c.productId]?.find((b) => b.id === batchId)?.batchCode ?? "?", qty: Number(q) }))
+                                    .map(([batchId, q]) => ({ batchId, batchCode: data?.batchesByProduct[c.productId]?.find((b) => b.id === batchId)?.batchCode ?? "?", qty: Number(q) }))
                                 : line.parts;
+                              // Display only: the batch's expiry (allocation is unchanged).
+                              const expOf = (batchId: string) => data?.batchesByProduct[c.productId]?.find((b) => b.id === batchId)?.expirationDate ?? null;
                               return (
                                 <li key={c.productId} data-testid={`pick-line-${c.productName}`}>
                                   <span className="font-medium">
                                     {qtyText}x {c.productName}:
                                   </span>{" "}
-                                  {parts.length === 1 ? `pull from Batch ${parts[0].batchCode}` : parts.map((p) => `Batch ${p.batchCode} x${p.qty}`).join(", ")}
+                                  {parts.length === 1 ? (
+                                    <>
+                                      pull from Batch {parts[0].batchCode} <BatchExpTag date={expOf(parts[0].batchId)} />
+                                    </>
+                                  ) : (
+                                    parts.map((p, i) => (
+                                      <Fragment key={p.batchId}>
+                                        {i > 0 ? ", " : ""}
+                                        Batch {p.batchCode} x{p.qty} <BatchExpTag date={expOf(p.batchId)} />
+                                      </Fragment>
+                                    ))
+                                  )}
                                   {ov && <span className="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-fg">Different batch</span>}
                                   <button
                                     type="button"
@@ -774,7 +788,7 @@ function OverrideEditor({
 }: {
   order: WarehouseOrder;
   line: AllocLine;
-  batches: Array<{ id: string; batchCode: string; remainingQty: number }>;
+  batches: Array<{ id: string; batchCode: string; remainingQty: number; expirationDate?: string | null }>;
   existing: Override | undefined;
   onClose: () => void;
   onApply: (parts: Record<string, string>, reason: string, note: string) => void;
@@ -819,7 +833,9 @@ function OverrideEditor({
           <tbody>
             {batches.map((b) => (
               <tr key={b.id}>
-                <td className="pr-3 font-semibold">{b.batchCode}</td>
+                <td className="pr-3 font-semibold">
+                  {b.batchCode} <BatchExpTag date={b.expirationDate} />
+                </td>
                 <td className="pr-3">{b.remainingQty}</td>
                 <td className="py-1">
                   <input

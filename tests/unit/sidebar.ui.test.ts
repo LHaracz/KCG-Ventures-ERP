@@ -124,7 +124,7 @@ describe("sidebar structure", () => {
     await render();
     for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens", "admin"]) await act(async () => groupButton(key).click());
     const links = [...aside().querySelectorAll<HTMLAnchorElement>("nav a")];
-    expect(links.length).toBe(27); // Dashboard + 26 group pages
+    expect(links.length).toBe(28); // Dashboard + 27 group pages (Lot Traceability added)
     for (const a of links) {
       const icon = a.querySelector("svg[data-icon]");
       expect(icon, a.href).not.toBeNull();

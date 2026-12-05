@@ -118,7 +118,8 @@ describe("receiving form modes", () => {
     expect(labels("full-fields")).toEqual([
       "Supplier lot number",
       "Quantity received (grams)",
-      "Expiration / retest date",
+      "Expiration date",
+      "Retest date (optional)",
       "PO / invoice number",
       "Packaging intact",
       "Identity verified against COA/label",
@@ -133,7 +134,7 @@ describe("receiving form modes", () => {
     await render();
     await chooseMaterial("mB");
     await chooseSupplier("Supplier Z");
-    expect(labels("simple-fields")).toEqual(["Quantity received", "Expiration date (optional)", "Invoice number (optional)", "Notes (optional)"]);
+    expect(labels("simple-fields")).toEqual(["Quantity received", "Expiration date (optional)", "Retest date (optional)", "Invoice number (optional)", "Notes (optional)"]);
     expect(host.querySelector("#receiving-simple-unit")?.textContent).toBe("pcs");
     expect(host.querySelector('[data-testid="policy-line"]')?.textContent).toContain("COA policy: Not provided. Receiving without a lot number or COA.");
     expect(host.textContent).not.toContain("Supplier lot number");
@@ -289,5 +290,39 @@ describe("dropdowns filtered by each other", () => {
     expect(host.querySelector('[data-testid="supplier-button"]')?.textContent).toContain("Supplier Z");
     expect(host.querySelector('[data-testid="supplier-not-listed"]')?.textContent).toBe("Not listed for Ingredient A");
     expect(host.querySelector('[data-testid="policy-line"]')?.textContent).toContain("No COA policy set for this supplier and ingredient.");
+  });
+});
+
+describe("expiration and retest dates", () => {
+  const sent = () => JSON.parse(fetchMock.mock.calls[0][1].body);
+  it("both modes have the two date fields; a past date warns but doesn't block; retest is sent only when filled", async () => {
+    await render();
+    await chooseMaterial("mB");
+    await chooseSupplier("Supplier Z");
+    const exp = host.querySelector<HTMLInputElement>("#receiving-simple-exp")!;
+    const retest = host.querySelector<HTMLInputElement>("#receiving-simple-retest")!;
+    await type(exp, "2020-01-01");
+    expect(host.querySelector('[data-testid="simple-fields"]')!.textContent).toContain("This expiration date is in the past. You can still save it.");
+    await type(host.querySelector<HTMLInputElement>("#receiving-simple-qty")!, "3");
+    await click(byText(/^Save Entry$/));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(sent()).toMatchObject({ expirationDate: "2020-01-01" });
+    expect("retestDate" in sent()).toBe(false);
+    fetchMock.mockClear();
+    await type(retest, "2027-02-01");
+    await click(byText(/^Save Entry$/));
+    expect(sent()).toMatchObject({ retestDate: "2027-02-01" });
+  });
+
+  it("full mode keeps the existing expiry hint and has a separate retest date; the draft keeps both", async () => {
+    await render();
+    await chooseMaterial("mA");
+    await chooseSupplier("Supplier A");
+    expect(host.querySelector('[data-testid="full-fields"]')!.textContent).toContain("Supplement ingredients should carry an expiration or retest date.");
+    await type(host.querySelector<HTMLInputElement>("#receiving-retest")!, "2027-03-01");
+    expect(host.querySelector('[data-testid="full-fields"]')!.textContent).not.toContain("Supplement ingredients should carry");
+    await act(async () => new Promise((r) => setTimeout(r, 1200)));
+    const saved = Object.keys(window.localStorage).map((k) => window.localStorage.getItem(k) ?? "");
+    expect(saved.some((v) => v.includes('"retestDate":"2027-03-01"'))).toBe(true);
   });
 });

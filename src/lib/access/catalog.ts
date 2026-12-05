@@ -187,6 +187,7 @@ export const PAGE_RULES: Record<string, Rule> = {
   "/compliance/logs/receiving/new": F("compliance.logs", "inventory.raw_materials"),
   "/compliance/logs/entries/[id]": F("compliance.logs"),
   "/compliance/coas": F("compliance.coas"),
+  "/compliance/lot-traceability": F("compliance.logs"),
 
   "/microgreens": F("minileaf.guide"),
   "/yield": F("minileaf.yield_logging"),
@@ -399,6 +400,8 @@ export const API_RULES: Record<string, Rule> = {
   "/api/compliance/sops/reconcile": F("compliance.sops", "production.formulation"),
 
   "/api/compliance/logs/receiving": F("compliance.logs", "inventory.raw_materials"),
+  // Lot Traceability customer details (live from Shopify): fulfillment feature; the route also re-checks the trace (Logs feature).
+  "/api/trace/customers": F("fulfillment.orders"),
   "/api/compliance/logs/documents/upload-url": F("compliance.logs", "inventory.raw_materials"),
   "/api/compliance/logs/entries/[id]/documents": F("compliance.logs", "inventory.raw_materials"),
   "/api/compliance/logs/entries/[id]/documents/[fileId]/signed-url": F("compliance.logs", "inventory.raw_materials"),
@@ -503,16 +506,19 @@ export type NavIconName =
   | "Leaf"
   | "Scale"
   | "Gauge"
-  | "UserCog";
+  | "UserCog"
+  | "Waypoints";
 
 /** Count badges an item can show (what each counts: src/lib/navBadges.ts). */
-export type NavBadgeKey = "pickList" | "readyToShip" | "flagged" | "reorder";
+export type NavBadgeKey = "pickList" | "readyToShip" | "flagged" | "reorder" | "expiry";
 /** Which features show each sidebar badge (any one of them). The counts themselves are in src/lib/navBadges.ts. */
 export const NAV_BADGE_FEATURES: Record<NavBadgeKey, readonly FeatureKey[]> = {
   pickList: ["fulfillment.pick_list"],
   readyToShip: ["fulfillment.orders"],
   flagged: ["fulfillment.orders"],
   reorder: ["inventory.raw_materials", "inventory.purchase_orders"],
+  // Ingredient lots count for Logs / Raw Materials holders, batches for Finished Products holders.
+  expiry: ["compliance.logs", "inventory.raw_materials", "inventory.finished_products"],
 };
 
 /** A page in the sidebar (and on the Dashboard's cards): its one-line description shows on the Dashboard. */
@@ -533,7 +539,7 @@ export const TOP_ITEMS: NavItemDef[] = [{ href: "/", label: "Dashboard", icon: "
  */
 export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
   { href: "/schedule", label: "Schedule", icon: "CalendarDays", description: "The production schedule calendar." },
-  { href: "/notifications", label: "Alerts", icon: "Bell", description: "Your alerts and notifications.", badges: ["reorder"] },
+  { href: "/notifications", label: "Alerts", icon: "Bell", description: "Your alerts and notifications.", badges: ["reorder", "expiry"] },
   { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", description: "Who gets which alerts.", admin: true },
   { href: "/employees", label: "Employees", icon: "Users", description: "Employee accounts, roles and access.", admin: true },
 ];
@@ -597,6 +603,7 @@ const GROUP_LIST: Array<{ key: NavGroupKey; title: string; icon: NavIconName; it
       { href: "/compliance/sops", label: "SOPs", icon: "FileText", description: "Standard operating procedures.", feature: "compliance.sops" },
       { href: "/compliance/logs", label: "Logs", icon: "ScrollText", description: "Compliance logs, entries and reviews.", feature: "compliance.logs" },
       { href: "/compliance/coas", label: "COAs", icon: "BadgeCheck", description: "Certificates of analysis.", feature: "compliance.coas" },
+      { href: "/compliance/lot-traceability", label: "Lot Traceability", icon: "Waypoints", description: "Trace an ingredient lot or a finished batch to the orders it went into.", feature: "compliance.logs" },
     ],
   },
   {

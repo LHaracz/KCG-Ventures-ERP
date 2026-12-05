@@ -23,6 +23,8 @@ import { FeatureLink } from "@/components/access/FeatureLink";
 import { useAccess } from "@/components/access/AccessProvider";
 import { coaPolicyLabel, receivingModeFor, sortSuppliersForPicker, validSimpleQuantity, type EntryMode } from "@/lib/receivingMode";
 import { AgainstPurchaseOrderField, quantityInLineUnit, type ReceivingPoLine } from "@/components/purchaseOrders/AgainstPurchaseOrderField";
+import { isPastDate } from "@/lib/expiry";
+import { nyToday } from "@/lib/nyTime";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
 import { createSupplierApi } from "@/lib/procurement/client";
 import { EMPTY_SUPPLIER } from "@/lib/procurement/validation";
@@ -57,6 +59,16 @@ type PendingFile = {
   label: string;
 };
 
+/** A warning, never a block: the date is before today (New York). */
+function PastDateWarning({ date, what }: { date: string; what: "expiration" | "retest" }) {
+  if (!isPastDate(date, nyToday())) return null;
+  return (
+    <p className="mt-1 text-[11px] text-warning-800" role="status">
+      This {what} date is in the past. You can still save it.
+    </p>
+  );
+}
+
 type OriginalReceiptInfo = {
   entryNumber: number;
   rawMaterialId: string;
@@ -68,6 +80,7 @@ type OriginalReceiptInfo = {
   quantityAdded: number;
   quantityReceivedGrams: number | null;
   expirationDate: string | null;
+  retestDate: string | null;
   poOrInvoiceNumber: string | null;
   packagingIntact: boolean | null;
   identityVerified: boolean | null;
@@ -92,6 +105,8 @@ type DraftValues = {
   supplierLotNumber: string;
   quantityText: string;
   expirationDate: string;
+  /** Added with lot traceability; older drafts have no key. */
+  retestDate?: string;
   poOrInvoiceNumber: string;
   packagingIntact: boolean | null;
   identityVerified: boolean | null;
@@ -298,6 +313,7 @@ export function ReceivingEntryForm({
   const [supplierLotNumber, setSupplierLotNumber] = useState("");
   const [quantityText, setQuantityText] = useState("");
   const [expirationDate, setExpirationDate] = useState("");
+  const [retestDate, setRetestDate] = useState("");
   const [poOrInvoiceNumber, setPoOrInvoiceNumber] = useState("");
   const [packagingIntact, setPackagingIntact] = useState<boolean | null>(null);
   const [identityVerified, setIdentityVerified] = useState<boolean | null>(null);
@@ -348,6 +364,7 @@ export function ReceivingEntryForm({
             quantityAdded: Number(d.quantity_added_in_material_unit),
             quantityReceivedGrams: d.quantity_received_grams != null ? Number(d.quantity_received_grams) : null,
             expirationDate: d.expiration_date,
+            retestDate: d.retest_date ?? null,
             poOrInvoiceNumber: d.po_or_invoice_number,
             packagingIntact: d.packaging_intact,
             identityVerified: d.identity_verified,
@@ -361,6 +378,7 @@ export function ReceivingEntryForm({
           setSupplierLotNumber(info.supplierLotNumber ?? "");
           setQuantityText(String(info.quantityReceivedGrams != null ? info.quantityReceivedGrams : info.quantityAdded));
           setExpirationDate(info.expirationDate ?? "");
+          setRetestDate(info.retestDate ?? "");
           setPoOrInvoiceNumber(info.poOrInvoiceNumber ?? "");
           setPackagingIntact(info.packagingIntact);
           setIdentityVerified(info.identityVerified);
@@ -556,6 +574,7 @@ export function ReceivingEntryForm({
     supplierLotNumber,
     quantityText,
     expirationDate,
+    retestDate,
     poOrInvoiceNumber,
     packagingIntact,
     identityVerified,
@@ -591,6 +610,7 @@ export function ReceivingEntryForm({
       setSupplierLotNumber(d.supplierLotNumber ?? "");
       setQuantityText(d.quantityText ?? "");
       setExpirationDate(d.expirationDate ?? "");
+      setRetestDate(d.retestDate ?? "");
       setPoOrInvoiceNumber(d.poOrInvoiceNumber ?? "");
       setPackagingIntact(d.packagingIntact ?? null);
       setIdentityVerified(d.identityVerified ?? null);
@@ -616,6 +636,7 @@ export function ReceivingEntryForm({
       setSupplierLotNumber(d.supplierLotNumber);
       setQuantityText(d.quantityText);
       setExpirationDate(d.expirationDate);
+      setRetestDate(d.retestDate ?? "");
       setPoOrInvoiceNumber(d.poOrInvoiceNumber);
       setPackagingIntact(d.packagingIntact);
       setIdentityVerified(d.identityVerified);
@@ -754,6 +775,8 @@ export function ReceivingEntryForm({
         quantityAdded,
         materialUnitAtReceipt: effectiveUnit,
         expirationDate: expirationDate || null,
+        // Only sent when filled in, so a blank field sends the same request as before.
+        ...(retestDate ? { retestDate } : {}),
         poOrInvoiceNumber: poOrInvoiceNumber.trim() || null,
         notes: notes.trim() || null,
         correctsEntryId: correctsEntryId || null,
@@ -1008,10 +1031,19 @@ export function ReceivingEntryForm({
 
             <div>
               <label className={labelClassName} htmlFor="receiving-exp">
-                Expiration / retest date
+                Expiration date
               </label>
               <input id="receiving-exp" type="date" value={expirationDate} onChange={(e) => setExpirationDate(e.target.value)} className={inputClassName} />
-              {!expirationDate && <p className="mt-1 text-[11px] text-warning-800">Supplement ingredients should carry an expiration or retest date.</p>}
+              {!expirationDate && !retestDate && <p className="mt-1 text-[11px] text-warning-800">Supplement ingredients should carry an expiration or retest date.</p>}
+              <PastDateWarning date={expirationDate} what="expiration" />
+            </div>
+
+            <div>
+              <label className={labelClassName} htmlFor="receiving-retest">
+                Retest date (optional)
+              </label>
+              <input id="receiving-retest" type="date" value={retestDate} onChange={(e) => setRetestDate(e.target.value)} className={inputClassName} />
+              <PastDateWarning date={retestDate} what="retest" />
             </div>
 
             <div>
@@ -1143,6 +1175,14 @@ export function ReceivingEntryForm({
                 Expiration date (optional)
               </label>
               <input id="receiving-simple-exp" type="date" value={expirationDate} onChange={(e) => setExpirationDate(e.target.value)} className={inputClassName} />
+              <PastDateWarning date={expirationDate} what="expiration" />
+            </div>
+            <div>
+              <label className={labelClassName} htmlFor="receiving-simple-retest">
+                Retest date (optional)
+              </label>
+              <input id="receiving-simple-retest" type="date" value={retestDate} onChange={(e) => setRetestDate(e.target.value)} className={inputClassName} />
+              <PastDateWarning date={retestDate} what="retest" />
             </div>
             <div>
               <label className={labelClassName} htmlFor="receiving-simple-invoice">
