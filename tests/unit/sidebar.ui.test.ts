@@ -90,7 +90,7 @@ describe("sidebar structure", () => {
     expect(aside().textContent).not.toContain("BotanIQals");
     expect(aside().textContent).not.toContain("MiniLeaf");
     const titles = [...aside().querySelectorAll("[data-nav-group] > button")].map((b) => b.textContent);
-    expect(titles).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens", "Admin"]);
+    expect(titles).toEqual(["Admin", "Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens"]);
     await act(async () => groupButton("microgreens").click());
     expect([...groupEl("microgreens")!.querySelectorAll("a")].map((a) => a.textContent)).toEqual([
       "Microgreens Guide",

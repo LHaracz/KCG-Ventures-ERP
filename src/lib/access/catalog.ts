@@ -536,13 +536,13 @@ export type NavGroupKey = "production" | "inventory" | "fulfillment" | "complian
 
 /** The order of the groups in the sidebar and on the Dashboard. Moving a group is a one-line change here. */
 export const GROUP_ORDER: readonly NavGroupKey[] = [
+  "admin",
   "production",
   "inventory",
   "fulfillment",
   "compliance",
   "marketing_sales",
   "microgreens",
-  "admin",
 ];
 
 /**

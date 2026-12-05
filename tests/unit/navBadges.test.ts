@@ -84,12 +84,12 @@ describe("group order and sidebar visibility (shared by the sidebar and the Dash
     buildSidebar({ active: true, isAdmin, features: new Set(features) } as AccessSummary);
   const shape = (s: ReturnType<typeof buildSidebar>) => s.groups.map((g) => [g.title, g.items.map((i) => i.label)]);
 
-  it("one group order, Admin last; Admins see all seven groups and Dashboard alone on top", () => {
-    expect(GROUP_ORDER).toEqual(["production", "inventory", "fulfillment", "compliance", "marketing_sales", "microgreens", "admin"]);
+  it("one group order, Admin first; Admins see all seven groups and Dashboard alone on top", () => {
+    expect(GROUP_ORDER).toEqual(["admin", "production", "inventory", "fulfillment", "compliance", "marketing_sales", "microgreens"]);
     const s = sb([], true);
     expect(s.top.map((i) => i.label)).toEqual(["Dashboard"]);
-    expect(s.groups.map((g) => g.title)).toEqual(["Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens", "Admin"]);
-    expect(s.groups.at(-1)!.items.map((i) => i.label)).toEqual(["Schedule", "Alerts", "Notification Settings", "Employees"]);
+    expect(s.groups.map((g) => g.title)).toEqual(["Admin", "Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens"]);
+    expect(s.groups[0].items.map((i) => i.label)).toEqual(["Schedule", "Alerts", "Notification Settings", "Employees"]);
     expect(s.groups).toEqual(ALL_GROUPS);
     expect(s.groups.some((g) => g.title === "BotanIQals" || g.title === "MiniLeaf")).toBe(false);
   });
@@ -102,11 +102,11 @@ describe("group order and sidebar visibility (shared by the sidebar and the Dash
 
   it("only the items a user's features allow; empty groups (Microgreens too) are hidden", () => {
     expect(shape(sb(["fulfillment.pick_list", "compliance.sops"]))).toEqual([
+      ["Admin", ["Schedule", "Alerts"]],
       ["Fulfillment", ["Pick List"]],
       ["Compliance", ["SOPs"]],
-      ["Admin", ["Schedule", "Alerts"]],
     ]);
-    expect(sb(["minileaf.yield_logging"]).groups[0]).toMatchObject({ key: "microgreens", title: "Microgreens", items: [{ href: "/yield", label: "Yield Logging" }] });
+    expect(sb(["minileaf.yield_logging"]).groups.find((g) => g.key === "microgreens")).toMatchObject({ key: "microgreens", title: "Microgreens", items: [{ href: "/yield", label: "Yield Logging" }] });
     expect(sb(["compliance.sops"]).groups.some((g) => g.key === "microgreens")).toBe(false);
   });
 

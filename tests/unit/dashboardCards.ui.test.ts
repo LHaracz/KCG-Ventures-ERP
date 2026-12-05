@@ -78,13 +78,13 @@ describe("dashboard category cards", () => {
   it("seven cards in sidebar order, collapsed, and no MiniLeaf or BotanIQals sections", async () => {
     await render();
     expect(cards().map((c) => c.querySelector("button span.flex-1")!.textContent)).toEqual([
+      "Admin",
       "Production",
       "Inventory",
       "Fulfillment",
       "Compliance",
       "Marketing & Sales",
       "Microgreens",
-      "Admin",
     ]);
     for (const c of cards()) {
       const b = c.querySelector("button")!;
@@ -153,7 +153,7 @@ describe("dashboard category cards", () => {
   it("a limited employee sees only their cards and pages", async () => {
     env.me = meFor(["fulfillment.pick_list", "minileaf.guide"]);
     await render();
-    expect(cards().map((c) => c.dataset.card)).toEqual(["fulfillment", "microgreens", "admin"]);
+    expect(cards().map((c) => c.dataset.card)).toEqual(["admin", "fulfillment", "microgreens"]);
     for (const key of ["fulfillment", "microgreens", "admin"]) await act(async () => header(key).click());
     expect(pages("fulfillment")).toEqual(["/fulfillments/pick-list"]);
     expect(pages("microgreens")).toEqual(["/microgreens"]);
