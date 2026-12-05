@@ -4,10 +4,11 @@
 // Data, Sales Stats and Retail moved out of Fulfillment. URLs, feature keys,
 // rules and role assignments of the moved pages don't change. Invented people
 // and example.test addresses only.
+import { legacyPreview, legacySections, plain, plainLeaf, type Section as NavSection } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi } from "vitest";
 import {
   ADMIN_ONLY_NOTE,
-  ALL_SECTIONS,
+  ALL_GROUPS,
   API_RULES,
   EMPLOYEES_ITEM,
   FEATURES,
@@ -18,7 +19,6 @@ import {
   buildSidebar,
   navItemActive,
   previewSidebarLabels,
-  type NavSection,
 } from "@/lib/access/catalog";
 import { decidePage } from "@/lib/access/server";
 import { listAssignableEmployees } from "@/lib/growth/employees";
@@ -106,24 +106,24 @@ const tree = (sections: NavSection[]) =>
     .join("\n");
 const leaves = (sections: NavSection[]) => sections.flatMap((s) => [...(s.categories ?? []).flatMap((c) => c.items), ...(s.items ?? [])]);
 const groups = (features: string[]) =>
-  Object.fromEntries((buildSidebar({ active: true, isAdmin: false, features: new Set(features) }).sections[0]?.categories ?? []).map((c) => [c.title, c.items.map((i) => i.label)]));
+  Object.fromEntries((legacySections(buildSidebar({ active: true, isAdmin: false, features: new Set(features) }))[0]?.categories ?? []).map((c) => [c.title, c.items.map((i) => i.label)]));
 
 const WAREHOUSE = ["inventory.finished_products", "inventory.raw_materials", "inventory.purchase_orders", "fulfillment.orders", "fulfillment.pick_list", "compliance.sops", "compliance.logs", "compliance.coas"];
 const PRODUCTION = ["production.calibration", "production.products_bom", "production.planner", "production.optimization", "production.formulation", "inventory.finished_products", "inventory.raw_materials", "inventory.purchase_orders", "compliance.sops", "compliance.logs", "compliance.coas"];
 
 describe("sidebar regrouping", () => {
   it("Admin: before and after, with only the allowed moves", () => {
-    console.log(`Admin sidebar BEFORE:\n${tree(BEFORE)}\n\nAdmin sidebar AFTER:\n${tree(ALL_SECTIONS)}`);
+    console.log(`Admin sidebar BEFORE:\n${tree(BEFORE)}\n\nAdmin sidebar AFTER:\n${tree(legacySections({ groups: ALL_GROUPS }))}`);
     const admin = buildSidebar({ active: true, isAdmin: true, features: new Set() });
-    expect(admin.sections).toEqual(AFTER);
-    expect(ALL_SECTIONS).toEqual(AFTER);
+    expect(legacySections(admin)).toEqual(AFTER);
+    expect(legacySections({ groups: ALL_GROUPS })).toEqual(AFTER);
     // Every item that existed before still exists, with the same URL and label.
-    const after = leaves(ALL_SECTIONS);
+    const after = leaves(legacySections({ groups: ALL_GROUPS }));
     for (const item of leaves(BEFORE)) expect(after, item.label).toContainEqual(item);
     expect(after.length).toBe(leaves(BEFORE).length + 3);
-    expect(admin.top).toEqual(TOP_ITEMS.map(({ href, label }) => ({ href, label })));
-    expect(admin.employees).toEqual({ href: EMPLOYEES_ITEM.href, label: EMPLOYEES_ITEM.label });
-    expect(admin.sections[0].categories!.at(-1)!.title).toBe("Marketing & Sales");
+    expect(plain(admin.top)).toEqual(TOP_ITEMS.map(({ href, label }) => ({ href, label })));
+    expect(plainLeaf(admin.employees)).toEqual({ href: EMPLOYEES_ITEM.href, label: EMPLOYEES_ITEM.label });
+    expect(legacySections(admin)[0].categories!.at(-1)!.title).toBe("Marketing & Sales");
   });
 
   it("Sales Data only: Marketing & Sales with Sales Data, and no Fulfillment group", () => {
@@ -152,13 +152,13 @@ describe("sidebar regrouping", () => {
     const everything = groups([...FEATURE_KEYS]);
     expect(everything["Marketing & Sales"]).toEqual(["Launch Pipeline", "Prospecting", "Marketing Hub", "Sales Data", "Sales Stats"]);
     expect(everything.Fulfillment).toEqual(["Fulfillments", "Pick List"]);
-    expect(buildSidebar({ active: false, isAdmin: true, features: new Set() }).sections).toEqual([]);
+    expect(legacySections(buildSidebar({ active: false, isAdmin: true, features: new Set() }))).toEqual([]);
   });
 
   it("every other single feature shows the same item as before", () => {
     for (const key of FEATURE_KEYS.filter((k) => !k.startsWith("growth."))) {
       const sb = buildSidebar({ active: true, isAdmin: false, features: new Set([key]) });
-      const items = leaves(sb.sections);
+      const items = leaves(legacySections(sb));
       expect(items, key).toHaveLength(key === "fulfillment.setup" ? 0 : 1);
       if (items.length) expect(leaves(BEFORE), key).toContainEqual(items[0]);
     }
@@ -186,7 +186,7 @@ describe("sidebar regrouping", () => {
       ["/stats", "/stats"],
     ];
     for (const [href, path] of cases) {
-      const active = leaves(ALL_SECTIONS).filter((i) => navItemActive(i.href, path));
+      const active = leaves(legacySections({ groups: ALL_GROUPS })).filter((i) => navItemActive(i.href, path));
       expect(active.map((i) => i.href), path).toEqual([href]);
     }
     expect(navItemActive("/growth/launches", "/growth/launchesx")).toBe(false);
@@ -208,8 +208,8 @@ describe("role editor", () => {
     ]);
     expect(FEATURES.filter((f) => f.group === "Fulfillment").map((f) => f.key)).toEqual(["fulfillment.orders", "fulfillment.pick_list", "fulfillment.setup"]);
     for (const f of FEATURES.filter((x) => x.key.startsWith("growth."))) expect(f.description.length).toBeGreaterThan(10);
-    expect(previewSidebarLabels(["growth.marketing", "fulfillment.stats"])).toEqual(["BotanIQals › Marketing & Sales › Marketing Hub", "BotanIQals › Marketing & Sales › Sales Stats"]);
-    expect(previewSidebarLabels(FEATURE_KEYS).some((l) => l.endsWith("› Retail"))).toBe(false);
+    expect(legacyPreview(previewSidebarLabels(["growth.marketing", "fulfillment.stats"]))).toEqual(["BotanIQals › Marketing & Sales › Marketing Hub", "BotanIQals › Marketing & Sales › Sales Stats"]);
+    expect(legacyPreview(previewSidebarLabels(FEATURE_KEYS)).some((l) => l.endsWith("› Retail"))).toBe(false);
     expect(ADMIN_ONLY_NOTE).toMatch(/line sheets/);
     expect(ADMIN_ONLY_NOTE).toMatch(/approving, rejecting or retiring marketing claims/);
   });

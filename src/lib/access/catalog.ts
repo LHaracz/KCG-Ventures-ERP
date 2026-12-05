@@ -200,6 +200,8 @@ export const API_RULES: Record<string, Rule> = {
   "/api/webhooks/orders-create/status": SYSTEM, // public diagnostics (booleans only)
 
   "/api/account/me": SIGNED_IN,
+  // Sidebar count badges: signed-in only, feature-filtered inside (only the counts for features the caller holds).
+  "/api/nav/badges": SIGNED_IN,
   "/api/account/set-password": SIGNED_IN,
   "/api/account/complete-profile": SIGNED_IN,
   "/api/account/employees": ALWAYS, // active employee names, for "trainer" and "Authorized by" pickers
@@ -464,128 +466,171 @@ export function hasAnyFeature(access: AccessSummary | null, keys: readonly Featu
 }
 
 // --- Sidebar ------------------------------------------------------------------
-export type NavLeaf = { href: string; label: string };
+/**
+ * Icons by name (lucide-react). The sidebar config below names one icon per
+ * item and group; src/components/navIcons.tsx maps the names to components.
+ */
+export type NavIconName =
+  | "LayoutDashboard"
+  | "CalendarDays"
+  | "Bell"
+  | "BellRing"
+  | "Users"
+  | "Factory"
+  | "Snowflake"
+  | "ListTree"
+  | "FlaskConical"
+  | "CalendarClock"
+  | "SlidersHorizontal"
+  | "Package"
+  | "Warehouse"
+  | "Boxes"
+  | "ShoppingCart"
+  | "Truck"
+  | "PackageOpen"
+  | "ClipboardList"
+  | "ShieldCheck"
+  | "FileText"
+  | "ScrollText"
+  | "BadgeCheck"
+  | "Megaphone"
+  | "Rocket"
+  | "MapPinned"
+  | "Store"
+  | "Database"
+  | "ChartColumn"
+  | "Sprout"
+  | "Leaf"
+  | "Scale"
+  | "Gauge";
+
+/** Count badges an item can show (what each counts: src/lib/navBadges.ts). */
+export type NavBadgeKey = "pickList" | "readyToShip" | "flagged";
+
+export type NavLeaf = { href: string; label: string; icon: NavIconName; badges?: NavBadgeKey[] };
+/** A sidebar group (also what the Dashboard's dropdowns list). */
 export type NavCategory = { title: string; items: NavLeaf[] };
-export type NavSection = { title: string; items?: NavLeaf[]; categories?: NavCategory[] };
+export type NavGroup = NavCategory & { key: NavGroupKey; icon: NavIconName };
 
 type NavItemDef = NavLeaf & { feature?: FeatureKey; admin?: boolean };
 
 /** Top items. Dashboard, Schedule and Alerts are for everyone; Notification Settings is Admin only. */
 export const TOP_ITEMS: NavItemDef[] = [
-  { href: "/", label: "Dashboard" },
-  { href: "/schedule", label: "Schedule" },
-  { href: "/notifications", label: "Alerts" },
-  { href: "/settings/notifications", label: "Notification Settings", admin: true },
+  { href: "/", label: "Dashboard", icon: "LayoutDashboard" },
+  { href: "/schedule", label: "Schedule", icon: "CalendarDays" },
+  { href: "/notifications", label: "Alerts", icon: "Bell" },
+  { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", admin: true },
 ];
 
-/** Admin only, directly above the BotanIQals section. */
-export const EMPLOYEES_ITEM: NavItemDef = { href: "/employees", label: "Employees", admin: true };
+/** Admin only, directly below the top items. */
+export const EMPLOYEES_ITEM: NavItemDef = { href: "/employees", label: "Employees", icon: "Users", admin: true };
 
 /** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */
-export type NavGroupKey = "production" | "inventory" | "fulfillment" | "compliance" | "marketing_sales";
+export type NavGroupKey = "production" | "inventory" | "fulfillment" | "compliance" | "marketing_sales" | "microgreens";
 
-const SECTION_DEFS: Array<{ title: string; categories?: Array<{ key?: NavGroupKey; title: string; items: NavItemDef[] }>; items?: NavItemDef[] }> = [
+/**
+ * The sidebar groups, in order. The former BotanIQals groups are top-level
+ * groups; Microgreens (last) holds the former MiniLeaf pages.
+ */
+const GROUP_DEFS: Array<{ key: NavGroupKey; title: string; icon: NavIconName; items: NavItemDef[] }> = [
   {
-    title: "BotanIQals",
-    categories: [
-      {
-        key: "production",
-        title: "Production",
-        items: [
-          { href: "/calibration", label: "Freeze Dryer Calibration", feature: "production.calibration" },
-          { href: "/products", label: "Products & BOM", feature: "production.products_bom" },
-          { href: "/formulation", label: "Formulation", feature: "production.formulation" },
-          { href: "/cycles", label: "Production Cycles & Planner", feature: "production.planner" },
-          { href: "/production-optimization", label: "Production Optimization", feature: "production.optimization" },
-        ],
-      },
-      {
-        key: "inventory",
-        title: "Inventory",
-        items: [
-          { href: "/finished-products-inventory", label: "Finished Products Inventory", feature: "inventory.finished_products" },
-          { href: "/inventory", label: "Raw Materials", feature: "inventory.raw_materials" },
-          { href: "/inventory/procurement", label: "Procurement", feature: "inventory.purchase_orders" },
-        ],
-      },
-      {
-        key: "fulfillment",
-        title: "Fulfillment",
-        items: [
-          { href: "/fulfillments", label: "Fulfillments", feature: "fulfillment.orders" },
-          { href: "/fulfillments/pick-list", label: "Pick List", feature: "fulfillment.pick_list" },
-        ],
-      },
-      {
-        key: "compliance",
-        title: "Compliance",
-        items: [
-          { href: "/compliance/sops", label: "SOPs", feature: "compliance.sops" },
-          { href: "/compliance/logs", label: "Logs", feature: "compliance.logs" },
-          { href: "/compliance/coas", label: "COAs", feature: "compliance.coas" },
-        ],
-      },
-      {
-        // The last BotanIQals group. Sales Data, Sales Stats and Retail moved
-        // here from Fulfillment; their URLs, features and rules are unchanged.
-        key: "marketing_sales",
-        title: "Marketing & Sales",
-        items: [
-          { href: "/growth/launches", label: "Launch Pipeline", feature: "growth.launches" },
-          { href: "/growth/prospecting", label: "Prospecting", feature: "growth.prospecting" },
-          { href: "/growth/marketing", label: "Marketing Hub", feature: "growth.marketing" },
-          // Admin only, never assignable.
-          { href: "/fulfillment/retail", label: "Retail", admin: true },
-          { href: "/sales-data", label: "Sales Data", feature: "fulfillment.sales_data" },
-          { href: "/stats", label: "Sales Stats", feature: "fulfillment.stats" },
-        ],
-      },
+    key: "production",
+    title: "Production",
+    icon: "Factory",
+    items: [
+      { href: "/calibration", label: "Freeze Dryer Calibration", icon: "Snowflake", feature: "production.calibration" },
+      { href: "/products", label: "Products & BOM", icon: "ListTree", feature: "production.products_bom" },
+      { href: "/formulation", label: "Formulation", icon: "FlaskConical", feature: "production.formulation" },
+      { href: "/cycles", label: "Production Cycles & Planner", icon: "CalendarClock", feature: "production.planner" },
+      { href: "/production-optimization", label: "Production Optimization", icon: "SlidersHorizontal", feature: "production.optimization" },
     ],
   },
   {
-    title: "MiniLeaf",
+    key: "inventory",
+    title: "Inventory",
+    icon: "Package",
     items: [
-      { href: "/microgreens", label: "Microgreens Guide", feature: "minileaf.guide" },
-      { href: "/yield", label: "Yield Logging", feature: "minileaf.yield_logging" },
-      { href: "/microgreen-optimization", label: "Microgreens Optimization", feature: "minileaf.optimization" },
+      { href: "/finished-products-inventory", label: "Finished Products Inventory", icon: "Warehouse", feature: "inventory.finished_products" },
+      { href: "/inventory", label: "Raw Materials", icon: "Boxes", feature: "inventory.raw_materials" },
+      { href: "/inventory/procurement", label: "Procurement", icon: "ShoppingCart", feature: "inventory.purchase_orders" },
+    ],
+  },
+  {
+    key: "fulfillment",
+    title: "Fulfillment",
+    icon: "Truck",
+    items: [
+      { href: "/fulfillments", label: "Fulfillments", icon: "PackageOpen", feature: "fulfillment.orders", badges: ["readyToShip", "flagged"] },
+      { href: "/fulfillments/pick-list", label: "Pick List", icon: "ClipboardList", feature: "fulfillment.pick_list", badges: ["pickList"] },
+    ],
+  },
+  {
+    key: "compliance",
+    title: "Compliance",
+    icon: "ShieldCheck",
+    items: [
+      { href: "/compliance/sops", label: "SOPs", icon: "FileText", feature: "compliance.sops" },
+      { href: "/compliance/logs", label: "Logs", icon: "ScrollText", feature: "compliance.logs" },
+      { href: "/compliance/coas", label: "COAs", icon: "BadgeCheck", feature: "compliance.coas" },
+    ],
+  },
+  {
+    // Sales Data, Sales Stats and Retail moved here from Fulfillment; their
+    // URLs, features and rules are unchanged.
+    key: "marketing_sales",
+    title: "Marketing & Sales",
+    icon: "Megaphone",
+    items: [
+      { href: "/growth/launches", label: "Launch Pipeline", icon: "Rocket", feature: "growth.launches" },
+      { href: "/growth/prospecting", label: "Prospecting", icon: "MapPinned", feature: "growth.prospecting" },
+      { href: "/growth/marketing", label: "Marketing Hub", icon: "Megaphone", feature: "growth.marketing" },
+      // Admin only, never assignable.
+      { href: "/fulfillment/retail", label: "Retail", icon: "Store", admin: true },
+      { href: "/sales-data", label: "Sales Data", icon: "Database", feature: "fulfillment.sales_data" },
+      { href: "/stats", label: "Sales Stats", icon: "ChartColumn", feature: "fulfillment.stats" },
+    ],
+  },
+  {
+    // The former MiniLeaf section (a flat list, no sub-groups), last.
+    key: "microgreens",
+    title: "Microgreens",
+    icon: "Sprout",
+    items: [
+      { href: "/microgreens", label: "Microgreens Guide", icon: "Leaf", feature: "minileaf.guide" },
+      { href: "/yield", label: "Yield Logging", icon: "Scale", feature: "minileaf.yield_logging" },
+      { href: "/microgreen-optimization", label: "Microgreens Optimization", icon: "Gauge", feature: "minileaf.optimization" },
     ],
   },
 ];
 
-const strip = ({ href, label }: NavItemDef): NavLeaf => ({ href, label });
+const strip = ({ href, label, icon, badges }: NavItemDef): NavLeaf => ({ href, label, icon, ...(badges ? { badges } : {}) });
 const itemAllowed = (it: NavItemDef, access: AccessSummary | null) =>
   it.admin ? !!access?.active && access.isAdmin : it.feature ? hasFeature(access, it.feature) : !!access?.active;
 
-/** The full sidebar (what an Admin sees), without filtering. */
-export const ALL_SECTIONS: NavSection[] = SECTION_DEFS.map((s) => ({
-  title: s.title,
-  ...(s.categories ? { categories: s.categories.map((c) => ({ title: c.title, items: c.items.map(strip) })) } : {}),
-  ...(s.items ? { items: s.items.map(strip) } : {}),
-}));
+/** The full sidebar groups (what an Admin sees), without filtering. */
+export const ALL_GROUPS: NavGroup[] = GROUP_DEFS.map((g) => ({ key: g.key, title: g.title, icon: g.icon, items: g.items.map(strip) }));
 
-export type Sidebar = { top: NavLeaf[]; employees: NavLeaf | null; sections: NavSection[] };
+export type Sidebar = { top: NavLeaf[]; employees: NavLeaf | null; groups: NavGroup[] };
 
 /**
- * The sidebar for an access summary. A dropdown group shows only if one of its
- * items is allowed; the BotanIQals header only if one of its groups shows; the
- * MiniLeaf section only if one MiniLeaf item is allowed.
+ * The sidebar for an access summary: the items the user may open, and a
+ * group only when at least one of its items is shown (Microgreens included).
  */
 export function buildSidebar(access: AccessSummary | null): Sidebar {
   const top = TOP_ITEMS.filter((it) => itemAllowed(it, access)).map(strip);
   const employees = itemAllowed(EMPLOYEES_ITEM, access) ? strip(EMPLOYEES_ITEM) : null;
-  const sections: NavSection[] = [];
-  for (const s of SECTION_DEFS) {
-    if (s.categories) {
-      const categories = s.categories
-        .map((c) => ({ title: c.title, items: c.items.filter((it) => itemAllowed(it, access)).map(strip) }))
-        .filter((c) => c.items.length > 0);
-      if (categories.length > 0) sections.push({ title: s.title, categories });
-    } else if (s.items) {
-      const items = s.items.filter((it) => itemAllowed(it, access)).map(strip);
-      if (items.length > 0) sections.push({ title: s.title, items });
-    }
-  }
-  return { top, employees, sections };
+  const groups = GROUP_DEFS.map((g) => ({
+    key: g.key,
+    title: g.title,
+    icon: g.icon,
+    items: g.items.filter((it) => itemAllowed(it, access)).map(strip),
+  })).filter((g) => g.items.length > 0);
+  return { top, employees, groups };
+}
+
+/** The group holding the current page, if any. */
+export function activeGroupKey(groups: NavGroup[], pathname: string | null): NavGroupKey | null {
+  return groups.find((g) => g.items.some((it) => navItemActive(it.href, pathname)))?.key ?? null;
 }
 
 /**
@@ -610,10 +655,5 @@ export function navItemActive(href: string, pathname: string | null): boolean {
 /** Sidebar labels a set of features would show (role editor preview). */
 export function previewSidebarLabels(features: Iterable<string>): string[] {
   const sb = buildSidebar({ active: true, isAdmin: false, features: new Set(features) });
-  const out: string[] = [];
-  for (const s of sb.sections) {
-    for (const c of s.categories ?? []) for (const it of c.items) out.push(`${s.title} › ${c.title} › ${it.label}`);
-    for (const it of s.items ?? []) out.push(`${s.title} › ${it.label}`);
-  }
-  return out;
+  return sb.groups.flatMap((g) => g.items.map((it) => `${g.title} › ${it.label}`));
 }

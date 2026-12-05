@@ -65,6 +65,9 @@
   --line-stronger: var(--color-zinc-400);
   --input-border: var(--color-zinc-500);
   --focus-ring: var(--color-emerald-600);
+  /* Sidebar count pills (neutral: dark pill in Light, light pill in Dark) */
+  --pill-neutral: var(--color-zinc-800);
+  --pill-neutral-fg: var(--color-white);
   /* Charts (axis labels, grid lines) */
   --chart-text: #666666;
   --chart-grid: rgba(0, 0, 0, 0.1);
@@ -113,6 +116,8 @@
   --line-stronger: #8b8b94;
   --input-border: #8b8b94;
   --focus-ring: var(--color-emerald-600);
+  --pill-neutral: var(--color-zinc-200);
+  --pill-neutral-fg: var(--color-zinc-900);
   --chart-text: #c4c4cc;
   --chart-grid: rgba(255, 255, 255, 0.16);
 }
@@ -163,6 +168,8 @@
   --color-line-stronger: var(--line-stronger);
   --color-input-border: var(--input-border);
   --color-focus-ring: var(--focus-ring);
+  --color-pill-neutral: var(--pill-neutral);
+  --color-pill-neutral-fg: var(--pill-neutral-fg);
 }
 
 body {
@@ -325,5 +332,7 @@ select {
     --input-border: var(--color-zinc-500);
     --chart-text: #666666;
     --chart-grid: rgba(0, 0, 0, 0.1);
+    --pill-neutral: var(--color-zinc-800);
+    --pill-neutral-fg: var(--color-white);
   }
 }

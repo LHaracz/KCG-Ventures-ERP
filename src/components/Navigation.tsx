@@ -2,12 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ChevronRight, Settings } from "lucide-react";
 import { useSupabase } from "@/components/InstantProvider";
 import { useAccess } from "@/components/access/AccessProvider";
-import { ALL_SECTIONS, navItemActive, type NavCategory, type NavLeaf, type NavSection, type Sidebar } from "@/lib/access/catalog";
+import { NavIcon } from "@/components/navIcons";
+import {
+  activeGroupKey,
+  navItemActive,
+  type NavBadgeKey,
+  type NavCategory,
+  type NavGroup,
+  type NavLeaf,
+  type Sidebar,
+} from "@/lib/access/catalog";
+import {
+  NAV_BADGES,
+  NAV_BADGES_REFRESH_EVENT,
+  badgeAccessibleName,
+  badgeText,
+  type NavBadgeCounts,
+  type NavBadgeTone,
+} from "@/lib/navBadges";
 
-export type { NavCategory, NavLeaf, NavSection };
+export type { NavCategory, NavGroup, NavLeaf };
 
 const SIDEBAR_WIDTH_STORAGE_KEY = "kcg-erp-sidebar-width";
 const SIDEBAR_MIN_WIDTH = 190;
@@ -19,93 +37,219 @@ function clampSidebarWidth(width: number): number {
 }
 
 // The sidebar is built from the feature catalog (src/lib/access/catalog.ts)
-// for the signed-in employee. ALL_SECTIONS is the full, unfiltered structure
-// (what an Admin sees). It's exported so other pages (e.g. the Dashboard's
-// BotanIQals dropdowns) mirror the same categories instead of keeping a copy.
-export const sections: NavSection[] = ALL_SECTIONS;
+// for the signed-in employee: top items, then collapsible groups (the
+// former BotanIQals groups, then Microgreens). Each item names its icon and
+// any count badges in that config.
+
+const GROUPS_STORAGE_KEY = "kcg-erp-sidebar-groups";
+/** Below this sidebar width, a row with a red (flagged) pill drops its neutral pill. */
+const NARROW_SIDEBAR_WIDTH = 230;
+const BADGE_POLL_MS = 60_000;
+
+function readStoredGroups(): Record<string, boolean> {
+  try {
+    const raw = window.localStorage.getItem(GROUPS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (!parsed || typeof parsed !== "object") return {};
+    return Object.fromEntries(Object.entries(parsed).filter(([, v]) => typeof v === "boolean")) as Record<string, boolean>;
+  } catch {
+    return {};
+  }
+}
+
+function writeStoredGroups(value: Record<string, boolean>) {
+  try {
+    window.localStorage.setItem(GROUPS_STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Storage can be unavailable; the choice just isn't remembered.
+  }
+}
+
+/**
+ * Open/closed groups. The group holding the current page opens (on load and
+ * whenever you navigate into it); other groups follow your last choice in
+ * this browser, closed by default.
+ */
+function useGroupState(groups: NavGroup[], pathname: string | null) {
+  const activeKey = activeGroupKey(groups, pathname);
+  const [choices, setChoices] = useState<Record<string, boolean>>({});
+  // The group opened by navigating to one of its pages (until you close it).
+  const [nav, setNav] = useState<{ path: string | null; opened: string | null }>({ path: null, opened: null });
+
+  // One-time read of the saved choices on mount (localStorage is only on the client).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read from localStorage on mount, guarded by an empty dep array
+    setChoices(readStoredGroups());
+  }, []);
+
+  // Navigating opens the group holding the new page (state adjusted during render, not in an effect).
+  if (nav.path !== pathname) setNav({ path: pathname, opened: activeKey });
+
+  const isOpen = (key: string) => (key === nav.opened ? true : choices[key] ?? false);
+  const toggle = (key: string) => {
+    const next = { ...choices, [key]: !isOpen(key) };
+    setChoices(next);
+    writeStoredGroups(next);
+    if (key === nav.opened) setNav({ ...nav, opened: null });
+  };
+  return { isOpen, toggle };
+}
+
+/** Badge counts: loaded with the page, on navigation, when the tab regains focus, every 60s while visible. */
+function useNavBadgeCounts(enabled: boolean, pathname: string | null): NavBadgeCounts {
+  const { supabase } = useSupabase();
+  const [counts, setCounts] = useState<NavBadgeCounts>({});
+  const inFlight = useRef(false);
+
+  const load = useCallback(async () => {
+    if (!enabled || inFlight.current) return;
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    inFlight.current = true;
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      const res = await fetch("/api/nav/badges", {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) return; // keep the previous numbers
+      const body = (await res.json()) as { ok?: boolean; counts?: NavBadgeCounts };
+      if (body.ok && body.counts) setCounts(body.counts);
+    } catch {
+      // Network or parse failure: keep the previous numbers.
+    } finally {
+      inFlight.current = false;
+    }
+  }, [enabled, supabase]);
+
+  useEffect(() => {
+    void load();
+  }, [load, pathname]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    const onFocus = () => void load();
+    const onRefresh = () => void load();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener(NAV_BADGES_REFRESH_EVENT, onRefresh);
+    const timer = window.setInterval(() => void load(), BADGE_POLL_MS);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener(NAV_BADGES_REFRESH_EVENT, onRefresh);
+      window.clearInterval(timer);
+    };
+  }, [enabled, load]);
+
+  return enabled ? counts : {};
+}
+
+function BadgePills({ keys, counts, narrow }: { keys: NavBadgeKey[]; counts: NavBadgeCounts; narrow: boolean }) {
+  const shown = keys
+    .map((k) => ({ key: k, text: badgeText(counts[k]), tone: NAV_BADGES[k].tone }))
+    .filter((b): b is { key: NavBadgeKey; text: string; tone: NavBadgeTone } => !!b.text);
+  // At narrow widths, a row with a red pill keeps only the red one.
+  const visible = narrow && shown.some((b) => b.tone === "danger") ? shown.filter((b) => b.tone === "danger") : shown;
+  if (!visible.length) return null;
+  return (
+    <span className="ml-auto flex shrink-0 items-center gap-1" aria-hidden="true">
+      {visible.map((b) => (
+        <span
+          key={b.key}
+          data-badge={b.key}
+          className={`inline-flex min-w-[1.25rem] items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
+            b.tone === "danger" ? "bg-red-600 text-white" : "bg-pill-neutral text-pill-neutral-fg"
+          }`}
+        >
+          {b.text}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 function NavLink({
   item,
   active,
   onClick,
-  inactiveTextClassName = "text-fg",
+  counts,
+  narrow,
 }: {
   item: NavLeaf;
   active: boolean;
   onClick?: () => void;
-  inactiveTextClassName?: string;
+  counts: NavBadgeCounts;
+  narrow: boolean;
 }) {
+  const name = badgeAccessibleName(item.label, item.badges, counts);
   return (
     <Link
       href={item.href}
       onClick={onClick}
-      className={`block rounded-md px-3 py-1.5 text-sm font-medium transition ${
-        active
-          ? "bg-emerald-700 text-white"
-          : `${inactiveTextClassName} hover:bg-surface-strong`
+      aria-label={name !== item.label ? name : undefined}
+      aria-current={active ? "page" : undefined}
+      data-nav-href={item.href}
+      className={`flex min-h-[34px] items-center gap-2 rounded-md px-2 py-1 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+        active ? "bg-emerald-700 text-white" : "text-fg hover:bg-surface-strong"
       }`}
     >
-      {item.label}
+      <NavIcon name={item.icon} className={active ? "text-white" : "text-fg-muted"} />
+      <span className="min-w-0 flex-1 break-words leading-tight">{item.label}</span>
+      {item.badges && <BadgePills keys={item.badges} counts={counts} narrow={narrow} />}
     </Link>
   );
 }
 
-function SectionHeading({ title }: { title: string }) {
-  return (
-    <div className="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-fg underline decoration-line-strong underline-offset-4">
-      {title}
-    </div>
-  );
-}
-
-// Sub-category heading nested under a business section (e.g. "Production"
-// under "BotanIQals"). Deliberately smaller/lighter than SectionHeading to
-// keep a clear Business > Category > Page visual hierarchy, but the text
-// itself stays black (not the muted grey SectionHeading uses) per the
-// nav restyle spec. Collapsible, expanded by default.
-function CategorySection({
-  category,
+function GroupSection({
+  group,
   pathname,
+  open,
+  onToggle,
   onNavigate,
+  counts,
+  narrow,
 }: {
-  category: NavCategory;
+  group: NavGroup;
   pathname: string | null;
+  open: boolean;
+  onToggle: () => void;
   onNavigate?: () => void;
+  counts: NavBadgeCounts;
+  narrow: boolean;
 }) {
-  const [isOpen, setIsOpen] = useState(true);
-
+  const listId = `nav-group-${group.key}`;
   return (
-    <div>
+    <div data-nav-group={group.key}>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        className="flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[11px] font-medium uppercase tracking-wide text-fg hover:bg-surface-strong"
+        onClick={onToggle}
+        aria-expanded={open}
+        aria-controls={listId}
+        className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-fg hover:bg-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
       >
-        <span>{category.title}</span>
-        <svg
-          viewBox="0 0 20 20"
-          fill="currentColor"
+        <NavIcon name={group.icon} size={14} className="text-fg-muted" />
+        <span className="min-w-0 flex-1 break-words">{group.title}</span>
+        <ChevronRight
+          size={14}
+          strokeWidth={1.75}
           aria-hidden="true"
-          className={`h-3 w-3 shrink-0 text-fg-subtle transition-transform ${
-            isOpen ? "rotate-90" : ""
-          }`}
-        >
-          <path
-            fillRule="evenodd"
-            d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"
-            clipRule="evenodd"
-          />
-        </svg>
+          className={`shrink-0 text-fg-muted transition-transform ${open ? "rotate-90" : ""}`}
+        />
       </button>
-      {isOpen && (
-        <div className="mt-0.5 space-y-1 pl-2">
-          {category.items.map((item) => (
+      {open && (
+        <div id={listId} className="mt-0.5 space-y-0.5">
+          {group.items.map((item) => (
             <NavLink
               key={item.href}
               item={item}
               active={navItemActive(item.href, pathname)}
               onClick={onNavigate}
+              counts={counts}
+              narrow={narrow}
             />
           ))}
         </div>
@@ -129,16 +273,18 @@ function AccountControls({
     return <span className="text-xs text-fg">Checking session…</span>;
   }
   if (user) {
+    const name = fullName ?? user.email ?? "your account";
     return (
       <div className="flex flex-col gap-2">
         <Link
           href="/account"
-          title={user.email ?? ""}
-          aria-label={`Account settings for ${fullName ?? user.email ?? "your account"}`}
-          className="-mx-1 truncate rounded-md px-1 py-0.5 text-xs text-fg hover:bg-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          title="Account settings"
+          aria-label={`Account settings (${name})`}
+          className="-mx-1 flex min-h-[28px] items-center gap-2 rounded-md px-1 py-0.5 text-xs text-fg hover:bg-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
           data-testid="account-link"
         >
-          {fullName ?? user.email}
+          <span className="min-w-0 flex-1 truncate">{fullName ?? user.email}</span>
+          <Settings size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-fg-muted" data-testid="account-gear" />
         </Link>
         <button
           type="button"
@@ -164,55 +310,55 @@ function NavMenu({
   pathname,
   sidebar,
   onNavigate,
+  counts,
+  narrow,
 }: {
   pathname: string | null;
   sidebar: Sidebar | null;
   onNavigate?: () => void;
+  counts: NavBadgeCounts;
+  narrow: boolean;
 }) {
+  const groups = sidebar?.groups ?? [];
+  const { isOpen, toggle } = useGroupState(groups, pathname);
   if (!sidebar) return <nav className="flex-1 overflow-y-auto px-2 py-2" aria-label="Main" />;
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-2 py-2" aria-label="Main">
+    <nav className="flex-1 space-y-0.5 overflow-y-auto px-2 py-2" aria-label="Main">
       {sidebar.top.map((item) => (
         <NavLink
           key={item.href}
           item={item}
           active={navItemActive(item.href, pathname)}
           onClick={onNavigate}
+          counts={counts}
+          narrow={narrow}
         />
       ))}
       {sidebar.employees && (
-        <div className="pt-2">
-          <NavLink item={sidebar.employees} active={navItemActive(sidebar.employees.href, pathname)} onClick={onNavigate} />
+        <NavLink
+          item={sidebar.employees}
+          active={navItemActive(sidebar.employees.href, pathname)}
+          onClick={onNavigate}
+          counts={counts}
+          narrow={narrow}
+        />
+      )}
+      {groups.length > 0 && (
+        <div className="space-y-1 pt-2">
+          {groups.map((group) => (
+            <GroupSection
+              key={group.key}
+              group={group}
+              pathname={pathname}
+              open={isOpen(group.key)}
+              onToggle={() => toggle(group.key)}
+              onNavigate={onNavigate}
+              counts={counts}
+              narrow={narrow}
+            />
+          ))}
         </div>
       )}
-      {sidebar.sections.map((section) => (
-        <div key={section.title}>
-          <SectionHeading title={section.title} />
-          {section.categories ? (
-            <div className="space-y-2">
-              {section.categories.map((category) => (
-                <CategorySection
-                  key={category.title}
-                  category={category}
-                  pathname={pathname}
-                  onNavigate={onNavigate}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-1">
-              {(section.items ?? []).map((item) => (
-                <NavLink
-                  key={item.href}
-                  item={item}
-                  active={navItemActive(item.href, pathname)}
-                  onClick={onNavigate}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      ))}
     </nav>
   );
 }
@@ -287,6 +433,8 @@ export function Navigation() {
   const sidebar = user && me?.active ? me.sidebar : null;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT_WIDTH);
+  const hasBadges = !!sidebar && [...sidebar.top, ...sidebar.groups.flatMap((g) => g.items)].some((it) => it.badges?.length);
+  const counts = useNavBadgeCounts(hasBadges, pathname);
 
   // Read the persisted width only on the client after mount, so the initial
   // render always matches the SSR default (avoids a hydration mismatch). This
@@ -337,7 +485,7 @@ export function Navigation() {
             KCG Ventures ERP
           </span>
         </div>
-        <NavMenu pathname={pathname} sidebar={sidebar} />
+        <NavMenu pathname={pathname} sidebar={sidebar} counts={counts} narrow={sidebarWidth < NARROW_SIDEBAR_WIDTH} />
         <div className="border-t border-line px-3 py-3">
           <AccountControls isLoading={isLoading} user={user} fullName={me?.fullName ?? null} onLogout={handleLogout} />
         </div>
@@ -370,7 +518,7 @@ export function Navigation() {
             id="mobile-nav"
             className="flex max-h-[calc(100vh-56px)] flex-col border-t border-line"
           >
-            <NavMenu pathname={pathname} sidebar={sidebar} onNavigate={() => setMobileOpen(false)} />
+            <NavMenu pathname={pathname} sidebar={sidebar} onNavigate={() => setMobileOpen(false)} counts={counts} narrow={false} />
             <div className="border-t border-line px-3 py-3">
               <AccountControls
                 isLoading={isLoading}

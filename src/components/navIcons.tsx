@@ -1,0 +1,80 @@
+/**
+ * Sidebar icons (lucide-react), by the names the sidebar config uses
+ * (src/lib/access/catalog.ts). Only these icons are imported.
+ */
+import {
+  BadgeCheck,
+  Bell,
+  BellRing,
+  Boxes,
+  CalendarClock,
+  CalendarDays,
+  ChartColumn,
+  ClipboardList,
+  Database,
+  Factory,
+  FileText,
+  FlaskConical,
+  Gauge,
+  LayoutDashboard,
+  Leaf,
+  ListTree,
+  MapPinned,
+  Megaphone,
+  Package,
+  PackageOpen,
+  Rocket,
+  Scale,
+  ScrollText,
+  ShieldCheck,
+  ShoppingCart,
+  SlidersHorizontal,
+  Snowflake,
+  Sprout,
+  Store,
+  Truck,
+  Users,
+  Warehouse,
+  type LucideIcon,
+} from "lucide-react";
+import type { NavIconName } from "@/lib/access/catalog";
+
+export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
+  LayoutDashboard,
+  CalendarDays,
+  Bell,
+  BellRing,
+  Users,
+  Factory,
+  Snowflake,
+  ListTree,
+  FlaskConical,
+  CalendarClock,
+  SlidersHorizontal,
+  Package,
+  Warehouse,
+  Boxes,
+  ShoppingCart,
+  Truck,
+  PackageOpen,
+  ClipboardList,
+  ShieldCheck,
+  FileText,
+  ScrollText,
+  BadgeCheck,
+  Megaphone,
+  Rocket,
+  MapPinned,
+  Store,
+  Database,
+  ChartColumn,
+  Sprout,
+  Leaf,
+  Scale,
+  Gauge,
+};
+
+export function NavIcon({ name, size = 18, className }: { name: NavIconName; size?: number; className?: string }) {
+  const Icon = NAV_ICONS[name];
+  return <Icon size={size} strokeWidth={1.75} aria-hidden="true" focusable="false" className={`shrink-0 ${className ?? ""}`} data-icon={name} />;
+}

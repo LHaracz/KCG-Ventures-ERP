@@ -2,10 +2,10 @@
 // change is Inventory › "Purchase Orders" becoming "Procurement" in the same
 // position; everything else must match the structure recorded before this
 // build. Invented people and example.test addresses only.
-import { withMarketingSales } from "./helpers/sidebarMoves";
+import { legacySections, withMarketingSales, withoutIcon } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi } from "vitest";
 import {
-  ALL_SECTIONS,
+  ALL_GROUPS,
   API_RULES,
   EMPLOYEES_ITEM,
   FEATURES,
@@ -86,17 +86,17 @@ describe("sidebar", () => {
     expect(inventory[2]).toEqual({ href: "/inventory/purchase-orders", label: "Purchase Orders" });
     inventory[2] = { href: "/inventory/procurement", label: "Procurement" };
     // Later builds: Retail, then the Marketing & Sales regrouping (see growthSidebar.test.ts).
-    expect(ALL_SECTIONS).toEqual(withMarketingSales(expected));
+    expect(legacySections({ groups: ALL_GROUPS })).toEqual(withMarketingSales(expected));
   });
 
   it("top items and the Employees item are unchanged", () => {
-    expect(TOP_ITEMS).toEqual(BEFORE.top);
-    expect(EMPLOYEES_ITEM).toEqual(BEFORE.employees);
+    expect(TOP_ITEMS.map(withoutIcon)).toEqual(BEFORE.top);
+    expect(withoutIcon(EMPLOYEES_ITEM)).toEqual(BEFORE.employees);
   });
 
   it("Procurement shows for exactly the people who saw Purchase Orders", () => {
     const po = buildSidebar({ active: true, isAdmin: false, features: new Set(["inventory.purchase_orders"]) });
-    expect(po.sections).toEqual([{ title: "BotanIQals", categories: [{ title: "Inventory", items: [{ href: "/inventory/procurement", label: "Procurement" }] }] }]);
+    expect(legacySections(po)).toEqual([{ title: "BotanIQals", categories: [{ title: "Inventory", items: [{ href: "/inventory/procurement", label: "Procurement" }] }] }]);
     const raw = buildSidebar({ active: true, isAdmin: false, features: new Set(["inventory.raw_materials"]) });
     expect(JSON.stringify(raw)).not.toContain("procurement");
   });

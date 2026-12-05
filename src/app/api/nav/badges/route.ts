@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { callerOf, guardApi } from "@/lib/access/api";
+import { hasFeature } from "@/lib/access/catalog";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { readCachedOrders } from "@/lib/fulfillmentOrdersLoader";
+import { badgeCountsFor, NAV_BADGES } from "@/lib/navBadges";
+
+/**
+ * Sidebar count badges (Pick List, Fulfillments). Signed in only; returns
+ * just the numbers, and only for the badges whose feature the caller holds.
+ * Strictly read-only: reads the ERP-side order cache and order_status with
+ * the same rules the pages list by (src/lib/orderQueues.ts). Never calls
+ * Shopify, never runs the batch plan, never writes. Out-of-stock flags are
+ * the last saved ones (the Pick List refreshes them when it loads).
+ * Fails soft: { ok: false } so the sidebar keeps its previous numbers.
+ */
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store, max-age=0" };
+
+export async function GET(request: Request) {
+  const denied = await guardApi(request);
+  if (denied) return denied;
+  const { access } = callerOf(request);
+  const holds = (feature: Parameters<typeof hasFeature>[1]) => hasFeature(access, feature);
+  const wanted = Object.values(NAV_BADGES).some((b) => holds(b.feature));
+  if (!wanted) return NextResponse.json({ ok: true, counts: {} }, { headers: NO_STORE });
+  try {
+    if (!supabaseAdmin) throw new Error("Server is not configured.");
+    const orders = await readCachedOrders(supabaseAdmin);
+    return NextResponse.json({ ok: true, counts: badgeCountsFor(orders, holds) }, { headers: NO_STORE });
+  } catch (error) {
+    console.error(`[nav-badges] ${error instanceof Error ? error.message : String(error)}`);
+    return NextResponse.json({ ok: false, counts: {} }, { headers: NO_STORE });
+  }
+}

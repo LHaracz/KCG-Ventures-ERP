@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({
   me: {
     active: true, status: "active", isAdmin: false, features: [], roles: ["Packer", "Receiver"],
     firstName: "Test", lastName: "Person", fullName: "Test Person", accountId: "a1",
-    sidebar: { top: [], employees: null, sections: [] },
+    sidebar: { top: [], employees: null, groups: [] },
   } as Record<string, unknown>,
 }));
 const fakeUser = { id: "u1", email: "test.person@example.test" };

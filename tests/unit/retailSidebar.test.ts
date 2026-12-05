@@ -2,13 +2,13 @@
 // sidebar change is "Retail" as the last item in Fulfillment, for Admins.
 // Every other category and item stays as recorded before the Retail build,
 // for every role. Invented people and example.test addresses only.
-import { withMarketingSales } from "./helpers/sidebarMoves";
+import { legacyPreview, legacySections, withMarketingSales, withoutIcon } from "./helpers/sidebarMoves";
 import { readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   ADMIN_ONLY_NOTE,
-  ALL_SECTIONS,
+  ALL_GROUPS,
   API_RULES,
   EMPLOYEES_ITEM,
   FEATURES,
@@ -98,13 +98,13 @@ const expectedFor = (features: string[]) => buildSidebar(nonAdmin(features));
 describe("Retail in the sidebar", () => {
   it("Admins: the recorded structure with Retail (later moved to Marketing & Sales), nothing else changed", () => {
     const expected = withMarketingSales(BEFORE.sections);
-    expect(ALL_SECTIONS).toEqual(expected);
+    expect(legacySections({ groups: ALL_GROUPS })).toEqual(expected);
     const admin = buildSidebar({ active: true, isAdmin: true, features: new Set() });
-    expect(admin.sections).toEqual(expected);
-    const group = admin.sections[0].categories!.find((c) => c.title === "Marketing & Sales")!;
+    expect(legacySections(admin)).toEqual(expected);
+    const group = legacySections(admin)[0].categories!.find((c) => c.title === "Marketing & Sales")!;
     expect(group.items).toContainEqual(RETAIL);
-    expect(TOP_ITEMS).toEqual(BEFORE.top);
-    expect(EMPLOYEES_ITEM).toEqual(BEFORE.employees);
+    expect(TOP_ITEMS.map(withoutIcon)).toEqual(BEFORE.top);
+    expect(withoutIcon(EMPLOYEES_ITEM)).toEqual(BEFORE.employees);
   });
 
   it("non-admins never see Retail, and keep exactly their old sidebar", () => {
@@ -113,7 +113,7 @@ describe("Retail in the sidebar", () => {
       const sb = expectedFor(features);
       expect(JSON.stringify(sb), name).not.toContain("/fulfillment/retail");
       // Same as filtering the recorded structure by the role's items.
-      const allowedHrefs = new Set(sb.sections.flatMap((s) => [...(s.categories ?? []).flatMap((c) => c.items), ...(s.items ?? [])]).map((i) => i.href));
+      const allowedHrefs = new Set(legacySections(sb).flatMap((s) => [...(s.categories ?? []).flatMap((c) => c.items), ...(s.items ?? [])]).map((i) => i.href));
       type Item = { href: string; label: string };
       type Section = { title: string; categories?: { title: string; items: Item[] }[]; items?: Item[] };
       const filtered: Section[] = [];
@@ -126,17 +126,17 @@ describe("Retail in the sidebar", () => {
           if (items.length > 0) filtered.push({ title: sec.title, items });
         }
       }
-      expect(sb.sections, name).toEqual(filtered);
+      expect(legacySections(sb), name).toEqual(filtered);
     }
     // A non-admin with every feature sees every item except the Admin-only ones.
     const all = buildSidebar(nonAdmin([...FEATURE_KEYS]));
-    expect(JSON.stringify(all.sections)).toBe(JSON.stringify(before).replace(/,\{"href":"\/fulfillment\/retail","label":"Retail"\}/, ""));
+    expect(JSON.stringify(legacySections(all))).toBe(JSON.stringify(before).replace(/,\{"href":"\/fulfillment\/retail","label":"Retail"\}/, ""));
     expect(all.employees).toBeNull();
   });
 
   it("someone with the old Fulfillment features keeps them (Sales Data and Sales Stats now under Marketing & Sales), without Retail", () => {
     const sb = buildSidebar(nonAdmin(ROLES.fulfillmentOnly));
-    expect(sb.sections).toEqual([
+    expect(legacySections(sb)).toEqual([
       {
         title: "BotanIQals",
         categories: [
@@ -149,7 +149,7 @@ describe("Retail in the sidebar", () => {
 
   it("Retail is never assignable: no feature key, not in the role editor preview, named in the Admin-only note", () => {
     expect(FEATURES.filter((f) => /retail|invoice/i.test(f.key) || f.label === "Retail")).toEqual([]);
-    expect(previewSidebarLabels(FEATURE_KEYS).some((l) => l.includes("Retail"))).toBe(false);
+    expect(legacyPreview(previewSidebarLabels(FEATURE_KEYS)).some((l) => l.includes("Retail"))).toBe(false);
     expect(ADMIN_ONLY_NOTE).toContain("Retail");
   });
 

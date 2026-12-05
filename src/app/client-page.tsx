@@ -15,6 +15,7 @@ import {
 } from "@/lib/feasibility";
 import { FlaggedOrdersCard } from "@/components/fulfillment/FlaggedOrdersCard";
 import { useAccess } from "@/components/access/AccessProvider";
+import { welcomeTitle } from "@/lib/welcomeTitle";
 import type { FeatureKey, NavCategory } from "@/lib/access/catalog";
 
 const ACTIVE_STATUSES = ["draft", "planned"];
@@ -37,8 +38,9 @@ export default function Home() {
   const canLaunches = has("growth.launches");
   const canProspecting = has("growth.prospecting");
   const miniLeafCards = MINILEAF_CARDS.filter((c) => has(c.feature));
-  // The BotanIQals dropdowns mirror the signed-in employee's own sidebar.
-  const botaniqalsCategories: NavCategory[] = me?.sidebar.sections.find((s) => s.title === "BotanIQals")?.categories ?? [];
+  // The BotanIQals dropdowns mirror the signed-in employee's own sidebar
+  // groups (all of them except Microgreens, which were the MiniLeaf pages).
+  const botaniqalsCategories: NavCategory[] = (me?.sidebar.groups ?? []).filter((g) => g.key !== "microgreens");
 
   const [cycles, setCycles] = useState<any[]>([]);
   const [targets, setTargets] = useState<any[]>([]);
@@ -166,8 +168,8 @@ export default function Home() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-8">
         <section>
-          <h1 className="mb-2 text-2xl font-semibold text-fg-1">
-            Production Dashboard
+          <h1 className="mb-2 text-2xl font-semibold text-fg-1" data-testid="dashboard-title">
+            {welcomeTitle(me)}
           </h1>
           <p className="text-sm text-fg">
             Active production cycles and quick access to your most-used tools.

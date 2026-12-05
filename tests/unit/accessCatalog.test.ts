@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // Feature catalog, sidebar, page and API decisions, the route registry check,
 // and the password policy. Invented data only.
-import { withMarketingSales } from "./helpers/sidebarMoves";
+import { legacyPreview, legacySections, plain, plainLeaf, withMarketingSales } from "./helpers/sidebarMoves";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
-  ALL_SECTIONS,
+  ALL_GROUPS,
   API_RULES,
   FEATURE_KEYS,
   PAGE_RULES,
@@ -88,18 +88,18 @@ describe("sidebar", () => {
   it("an Admin sees exactly today's sidebar plus Employees (with the later Marketing & Sales regrouping)", () => {
     const sb = buildSidebar(summary([], true));
     const expected = withMarketingSales(SIDEBAR_BEFORE.sections);
-    expect(sb.top).toEqual(SIDEBAR_BEFORE.top);
-    expect(sb.sections).toEqual(expected);
-    expect(sb.employees).toEqual({ href: "/employees", label: "Employees" });
-    expect(ALL_SECTIONS).toEqual(expected);
+    expect(plain(sb.top)).toEqual(SIDEBAR_BEFORE.top);
+    expect(legacySections(sb)).toEqual(expected);
+    expect(plainLeaf(sb.employees)).toEqual({ href: "/employees", label: "Employees" });
+    expect(legacySections({ groups: ALL_GROUPS })).toEqual(expected);
   });
 
   it("Warehouse Operations: no Production group, no MiniLeaf, sees COAs, no Notification Settings or Employees", () => {
     const sb = buildSidebar(summary(roleFeatures.warehouse));
     expect(sb.top.map((i) => i.label)).toEqual(["Dashboard", "Schedule", "Alerts"]);
     expect(sb.employees).toBeNull();
-    expect(sb.sections.map((s) => s.title)).toEqual(["BotanIQals"]);
-    const groups = sb.sections[0].categories!;
+    expect(legacySections(sb).map((s) => s.title)).toEqual(["BotanIQals"]);
+    const groups = legacySections(sb)[0].categories!;
     expect(groups.map((g) => g.title)).toEqual(["Inventory", "Fulfillment", "Compliance"]);
     expect(groups[1].items.map((i) => i.label)).toEqual(["Fulfillments", "Pick List"]);
     expect(groups[2].items.map((i) => i.label)).toEqual(["SOPs", "Logs", "COAs"]);
@@ -107,31 +107,31 @@ describe("sidebar", () => {
 
   it("Production Operations: no Fulfillment group, no MiniLeaf", () => {
     const sb = buildSidebar(summary(roleFeatures.production));
-    expect(sb.sections.map((s) => s.title)).toEqual(["BotanIQals"]);
-    expect(sb.sections[0].categories!.map((g) => g.title)).toEqual(["Production", "Inventory", "Compliance"]);
-    expect(sb.sections[0].categories![0].items).toHaveLength(5);
+    expect(legacySections(sb).map((s) => s.title)).toEqual(["BotanIQals"]);
+    expect(legacySections(sb)[0].categories!.map((g) => g.title)).toEqual(["Production", "Inventory", "Compliance"]);
+    expect(legacySections(sb)[0].categories![0].items).toHaveLength(5);
   });
 
   it("both roles together: the union, still no Sales Data, Sales Stats or MiniLeaf", () => {
     const sb = buildSidebar(summary([...roleFeatures.warehouse, ...roleFeatures.production]));
-    expect(sb.sections[0].categories!.map((g) => g.title)).toEqual(["Production", "Inventory", "Fulfillment", "Compliance"]);
-    expect(sb.sections[0].categories![2].items.map((i) => i.label)).toEqual(["Fulfillments", "Pick List"]);
-    expect(sb.sections.some((s) => s.title === "MiniLeaf")).toBe(false);
+    expect(legacySections(sb)[0].categories!.map((g) => g.title)).toEqual(["Production", "Inventory", "Fulfillment", "Compliance"]);
+    expect(legacySections(sb)[0].categories![2].items.map((i) => i.label)).toEqual(["Fulfillments", "Pick List"]);
+    expect(legacySections(sb).some((s) => s.title === "MiniLeaf")).toBe(false);
   });
 
   it("no empty groups or headers; MiniLeaf-only shows only MiniLeaf", () => {
     const sb = buildSidebar(summary(["minileaf.yield_logging"]));
-    expect(sb.sections).toEqual([{ title: "MiniLeaf", items: [{ href: "/yield", label: "Yield Logging" }] }]);
-    expect(buildSidebar(summary([])).sections).toEqual([]);
+    expect(legacySections(sb)).toEqual([{ title: "MiniLeaf", items: [{ href: "/yield", label: "Yield Logging" }] }]);
+    expect(legacySections(buildSidebar(summary([])))).toEqual([]);
   });
 
   it("deactivated or unknown people get no sidebar items", () => {
-    expect(buildSidebar(summary(roleFeatures.warehouse, false, false))).toEqual({ top: [], employees: null, sections: [] });
-    expect(buildSidebar(null)).toEqual({ top: [], employees: null, sections: [] });
+    expect(buildSidebar(summary(roleFeatures.warehouse, false, false))).toEqual({ top: [], employees: null, groups: [] });
+    expect(buildSidebar(null)).toEqual({ top: [], employees: null, groups: [] });
   });
 
   it("role preview lists what a role would show", () => {
-    expect(previewSidebarLabels(["compliance.coas"])).toEqual(["BotanIQals › Compliance › COAs"]);
+    expect(legacyPreview(previewSidebarLabels(["compliance.coas"]))).toEqual(["BotanIQals › Compliance › COAs"]);
   });
 });
 

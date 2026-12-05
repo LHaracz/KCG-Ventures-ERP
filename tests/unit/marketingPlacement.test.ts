@@ -4,6 +4,7 @@
 // feature (Admin-only for the avoid list and the Raw Materials names), no new
 // pages, the sidebar exactly as recorded before the build, and "Marketing
 // Hub" staying highlighted.
+import { legacySections } from "./helpers/sidebarMoves";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -81,7 +82,7 @@ describe("sidebar", () => {
     const flat = {
       top: s.top.map((i) => i.href),
       employees: s.employees?.href ?? null,
-      sections: s.sections.map((sec) => ({
+      sections: legacySections(s).map((sec) => ({
         title: sec.title,
         categories: (sec.categories ?? []).map((c) => ({ title: c.title, items: c.items.map((i) => `${i.href}|${i.label}`) })),
         items: (sec.items ?? []).map((i) => `${i.href}|${i.label}`),
@@ -109,7 +110,7 @@ describe("sidebar", () => {
 
   it("a marketer sees only the Marketing Hub in Marketing & Sales, and it stays highlighted on the hub's URLs", () => {
     const s = buildSidebar(marketer);
-    expect(s.sections.flatMap((sec) => (sec.categories ?? []).flatMap((c) => c.items.map((i) => i.href)))).toEqual(["/growth/marketing"]);
+    expect(legacySections(s).flatMap((sec) => (sec.categories ?? []).flatMap((c) => c.items.map((i) => i.href)))).toEqual(["/growth/marketing"]);
     for (const p of ["/growth/marketing", "/growth/marketing/library/123"]) expect(navItemActive("/growth/marketing", p), p).toBe(true);
   });
 });

@@ -17,6 +17,7 @@ import {
 import { ApiError, useAuthedApi, useWarehouseData } from "@/lib/useWarehouse";
 import { formatNyDate, formatNyDateTime, formatNyTime } from "@/lib/nyTime";
 import type { StagingBox, WarehouseOrder } from "@/lib/warehouse";
+import { isFlaggedAwaitingPick, isOnPickList } from "@/lib/orderQueues";
 import { planAllocations, type AllocLine } from "@/lib/batchAllocation";
 import { FeatureLink } from "@/components/access/FeatureLink";
 
@@ -96,8 +97,7 @@ export default function PickListPage() {
     if (!data) return [];
     const needle = search.trim().toLowerCase().replace(/^#/, "");
     const list = data.orders
-      .filter((o) => o.status === "preparing_shipment" && !pickedLocally.has(o.orderId))
-      .filter((o) => includeFlagged || !o.isFlagged)
+      .filter((o) => isOnPickList(o, { includeFlagged }) && !pickedLocally.has(o.orderId))
       .filter(
         (o) =>
           !needle ||
@@ -109,7 +109,7 @@ export default function PickListPage() {
   }, [data, search, includeFlagged, fromBottom, pickedLocally]);
 
   const flaggedHiddenCount = useMemo(
-    () => (data ? data.orders.filter((o) => o.status === "preparing_shipment" && o.isFlagged).length : 0),
+    () => (data ? data.orders.filter(isFlaggedAwaitingPick).length : 0),
     [data],
   );
 

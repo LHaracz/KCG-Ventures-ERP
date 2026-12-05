@@ -293,41 +293,17 @@ async function readCacheState(db: Db): Promise<CacheState | null> {
   return (data as CacheState | null) ?? null;
 }
 
-export async function loadFulfillmentOrders(
-  db: Db,
-  source: OrdersSource,
-  opts: {
-    minIntervalSeconds?: number;
-    lockSeconds?: number;
-    logger?: Logger;
-    /** First-ever load while another request is filling the cache: how long to wait. */
-    waitForFirstFillMs?: number;
-    sleep?: (ms: number) => Promise<void>;
-  } = {},
-): Promise<LoadResult> {
-  const refresh = await refreshCacheIfDue(db, source, opts);
-  let state = await readCacheState(db);
-
-  // Nothing cached yet and someone else is filling it: wait briefly.
-  if (!state?.last_refreshed_at && !refresh.attempted) {
-    const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
-    const deadline = Date.now() + (opts.waitForFirstFillMs ?? 8000);
-    while (Date.now() < deadline && !state?.last_refreshed_at) {
-      await sleep(500);
-      state = await readCacheState(db);
-    }
-  }
-
+/**
+ * The orders in the ERP-side cache with their live statuses and flags from
+ * order_status. Reads only: never calls Shopify and never writes. The
+ * Fulfillments list, Pick List and the sidebar badges all list from this.
+ */
+export async function readCachedOrders(db: Db): Promise<FulfillmentListRow[]> {
   const { data: cacheRows, error: cacheError } = await db
     .from("fulfillment_orders_cache")
     .select("shopify_order_id, payload, source");
   if (cacheError) throw new Error(`Could not read the orders cache: ${cacheError.message}`);
   const rows = (cacheRows ?? []) as Array<{ shopify_order_id: string; payload: CachedOrder; source: string }>;
-
-  if (!state?.last_refreshed_at && rows.length === 0 && (refresh.error || state?.last_error)) {
-    // Never loaded successfully: surface the Shopify error like the list did before.
-    throw new Error(refresh.error ?? state?.last_error ?? "Failed to load unfulfilled orders.");
-  }
 
   const orderIds = rows.map((r) => r.shopify_order_id);
   const statusMap = new Map<
@@ -353,7 +329,7 @@ export async function loadFulfillmentOrders(
     }
   }
 
-  const orders: FulfillmentListRow[] = rows.map((r) => {
+  return rows.map((r) => {
     const payload = r.payload;
     const s = statusMap.get(r.shopify_order_id);
     return {
@@ -368,6 +344,39 @@ export async function loadFulfillmentOrders(
       flaggedAt: s?.flaggedAt ?? null,
     };
   });
+}
+
+export async function loadFulfillmentOrders(
+  db: Db,
+  source: OrdersSource,
+  opts: {
+    minIntervalSeconds?: number;
+    lockSeconds?: number;
+    logger?: Logger;
+    /** First-ever load while another request is filling the cache: how long to wait. */
+    waitForFirstFillMs?: number;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
+): Promise<LoadResult> {
+  const refresh = await refreshCacheIfDue(db, source, opts);
+  let state = await readCacheState(db);
+
+  // Nothing cached yet and someone else is filling it: wait briefly.
+  if (!state?.last_refreshed_at && !refresh.attempted) {
+    const sleep = opts.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+    const deadline = Date.now() + (opts.waitForFirstFillMs ?? 8000);
+    while (Date.now() < deadline && !state?.last_refreshed_at) {
+      await sleep(500);
+      state = await readCacheState(db);
+    }
+  }
+
+  const orders = await readCachedOrders(db);
+
+  if (!state?.last_refreshed_at && orders.length === 0 && (refresh.error || state?.last_error)) {
+    // Never loaded successfully: surface the Shopify error like the list did before.
+    throw new Error(refresh.error ?? state?.last_error ?? "Failed to load unfulfilled orders.");
+  }
 
   const ms = (v: string | Date | null | undefined) => (v ? new Date(v).getTime() : null);
   const refreshedMs = ms(state?.last_refreshed_at);

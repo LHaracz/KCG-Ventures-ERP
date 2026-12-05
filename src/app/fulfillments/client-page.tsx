@@ -14,6 +14,7 @@ import {
 import { LastUpdatedNote } from "@/components/fulfillment/WarehouseUi";
 import type { LoaderMeta } from "@/lib/fulfillmentOrdersLoader";
 import { FeatureLink } from "@/components/access/FeatureLink";
+import { isPastPickingNotFulfilled } from "@/lib/orderQueues";
 
 type FulfillmentListRow = {
   orderId: string;
@@ -148,8 +149,7 @@ export default function FulfillmentsPage() {
   // Orders past picking and not yet fulfilled (what Shipping Assignments shows).
   const pickedNotFulfilledCount = useMemo(
     () =>
-      orders.filter((o) => o.status === "picked" || o.status === "label_generated" || o.status === "label_printed")
-        .length,
+      orders.filter(isPastPickingNotFulfilled).length,
     [orders],
   );
 

@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSupabase } from "@/components/InstantProvider";
 import type { WarehouseSnapshot } from "@/lib/warehouse";
 import type { LoaderMeta } from "@/lib/fulfillmentOrdersLoader";
+import { requestNavBadgesRefresh } from "@/lib/navBadges";
 
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number, public readonly code: string | null, public readonly body: any) {
@@ -67,6 +68,8 @@ export function useWarehouseData() {
       const next = await api<WarehouseData>("/api/fulfillments/warehouse");
       setData(next);
       setError(null);
+      // The load re-checked out-of-stock flags: the sidebar badges refetch now.
+      requestNavBadgesRefresh();
     } catch (err: any) {
       setError(err?.message || "Failed to load orders.");
     } finally {
