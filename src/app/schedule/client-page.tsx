@@ -557,9 +557,9 @@ export default function SchedulePage() {
   if (!accessLoading && !canPlanner) {
     return (
       <AuthGuard>
-        <div className="mx-auto max-w-5xl space-y-2 text-black">
-          <h1 className="text-2xl font-semibold text-black">Production Schedule</h1>
-          <p className="text-sm text-black" data-testid="schedule-empty">
+        <div className="mx-auto max-w-5xl space-y-2 text-fg">
+          <h1 className="text-2xl font-semibold text-fg">Production Schedule</h1>
+          <p className="text-sm text-fg" data-testid="schedule-empty">
             Nothing scheduled for your areas. The schedule shows production cycles, which your roles don&apos;t include.
           </p>
         </div>
@@ -571,27 +571,27 @@ export default function SchedulePage() {
     <AuthGuard>
       <div className="mx-auto max-w-5xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Production Schedule
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-fg-muted">
             View MiniLeaf and BotanIQals grow tasks, plus BotanIQals freeze-dryer
             runs and manufacturing batches.
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-fg-subtle">
             Active cycles: {minileafCycles.length} MiniLeaf,{" "}
             {botaniqalsCycles.length} BotanIQals
           </p>
         </header>
 
-        <div className="flex gap-2 border-b border-zinc-200 text-xs">
+        <div className="flex gap-2 border-b border-line text-xs">
           <button
             type="button"
             onClick={() => setActiveTab("microgreen_grow")}
             className={`border-b-2 px-3 py-1.5 ${
               activeTab === "microgreen_grow"
-                ? "border-emerald-600 text-emerald-700"
-                : "border-transparent text-zinc-600 hover:text-zinc-900"
+                ? "border-emerald-600 text-success-700"
+                : "border-transparent text-fg-muted hover:text-fg-1"
             }`}
           >
             Microgreen grow
@@ -601,8 +601,8 @@ export default function SchedulePage() {
             onClick={() => setActiveTab("freeze_dryer")}
             className={`border-b-2 px-3 py-1.5 ${
               activeTab === "freeze_dryer"
-                ? "border-emerald-600 text-emerald-700"
-                : "border-transparent text-zinc-600 hover:text-zinc-900"
+                ? "border-emerald-600 text-success-700"
+                : "border-transparent text-fg-muted hover:text-fg-1"
             }`}
           >
             Freeze dryer
@@ -612,8 +612,8 @@ export default function SchedulePage() {
             onClick={() => setActiveTab("manufacturing")}
             className={`border-b-2 px-3 py-1.5 ${
               activeTab === "manufacturing"
-                ? "border-emerald-600 text-emerald-700"
-                : "border-transparent text-zinc-600 hover:text-zinc-900"
+                ? "border-emerald-600 text-success-700"
+                : "border-transparent text-fg-muted hover:text-fg-1"
             }`}
           >
             Manufacturing
@@ -621,9 +621,9 @@ export default function SchedulePage() {
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-black">Loading schedules…</p>
+          <p className="text-sm text-fg">Loading schedules…</p>
         ) : error ? (
-          <p className="text-sm text-red-600" role="alert">
+          <p className="text-sm text-danger-600" role="alert">
             {error}
           </p>
         ) : activeTab === "microgreen_grow" ? (
@@ -673,12 +673,12 @@ function MicrogreenGrowTab({
   }, [entries]);
 
   return (
-    <section className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs">
-      <h2 className="text-sm font-semibold text-zinc-900">
+    <section className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs">
+      <h2 className="text-sm font-semibold text-fg-1">
         Microgreen grow schedule (MiniLeaf + BotanIQals)
       </h2>
       {warnings.length > 0 && (
-        <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+        <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-warning-800">
           <div className="font-semibold">Warnings</div>
           <ul className="mt-1 list-disc pl-4">
             {warnings.slice(0, 6).map((w, idx) => (
@@ -689,7 +689,7 @@ function MicrogreenGrowTab({
       )}
 
       {entries.length === 0 ? (
-        <p className="text-xs text-black">
+        <p className="text-xs text-fg">
           No grow tasks found. Generate a cycle plan for MiniLeaf or BotanIQals
           to populate this schedule.
         </p>
@@ -697,22 +697,22 @@ function MicrogreenGrowTab({
         <div className="max-h-[36rem] space-y-4 overflow-y-auto">
           {byDate.map(([dateKey, day]) => (
             <div key={dateKey}>
-              <div className="mb-1.5 text-[11px] font-semibold text-zinc-700">
+              <div className="mb-1.5 text-[11px] font-semibold text-fg-3">
                 {formatDate(dateKey)}
               </div>
               <div className="space-y-2">
                 {day.map((e, idx) => (
                   <div
                     key={`${e.cycleId}-${e.microgreenId}-${e.taskType}-${idx}`}
-                    className="rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                    className="rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                   >
-                    <div className="text-[11px] font-semibold text-zinc-900">
+                    <div className="text-[11px] font-semibold text-fg-1">
                       {e.taskType} · {e.microgreenName}
                     </div>
-                    <div className="text-[11px] text-zinc-600">
+                    <div className="text-[11px] text-fg-muted">
                       Trays: {e.trays} · Run #{e.runNumber}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-[10px] text-fg-subtle">
                       Cycle: {cycles.find((c) => c.id === e.cycleId)?.start_date}–{cycles.find((c) => c.id === e.cycleId)?.end_date}
                     </div>
                   </div>
@@ -754,12 +754,12 @@ function FreezeDryerTab({
   }, [rows]);
 
   return (
-    <section className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs">
-      <h2 className="text-sm font-semibold text-zinc-900">
+    <section className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs">
+      <h2 className="text-sm font-semibold text-fg-1">
         Freeze dryer schedule (2-day buffer between runs)
       </h2>
       {warnings.length > 0 && (
-        <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-800">
+        <div className="rounded border border-amber-200 bg-amber-50 p-2 text-[11px] text-warning-800">
           <div className="font-semibold">Warnings</div>
           <ul className="mt-1 list-disc pl-4">
             {warnings.slice(0, 6).map((w, idx) => (
@@ -769,7 +769,7 @@ function FreezeDryerTab({
         </div>
       )}
       {rows.length === 0 ? (
-        <p className="text-xs text-black">
+        <p className="text-xs text-fg">
           No freeze-dryer runs found. Add BotanIQals cycle targets with dried
           microgreen BOM lines and yield data to generate runs.
         </p>
@@ -777,25 +777,25 @@ function FreezeDryerTab({
         <div className="max-h-[36rem] space-y-4 overflow-y-auto">
           {byDate.map(([dateKey, day]) => (
             <div key={dateKey}>
-              <div className="mb-1.5 text-[11px] font-semibold text-zinc-700">
+              <div className="mb-1.5 text-[11px] font-semibold text-fg-3">
                 {formatDate(dateKey)}
               </div>
               <div className="space-y-2">
                 {day.map((r, idx) => (
                   <div
                     key={`${r.cycleId}-${r.microgreenId}-${r.runNumber}-${idx}`}
-                    className="rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                    className="rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                   >
-                    <div className="text-[11px] font-semibold text-zinc-900">
+                    <div className="text-[11px] font-semibold text-fg-1">
                       Run #{r.runNumber} · {r.microgreenName}
                     </div>
-                    <div className="text-[11px] text-zinc-600">
+                    <div className="text-[11px] text-fg-muted">
                       Trays: {r.trays} · Profile: {r.profileName}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-[10px] text-fg-subtle">
                       Start: {formatDate(r.startKey)} · End: {formatDate(r.endKey)}
                     </div>
-                    <div className="text-[10px] text-zinc-500">
+                    <div className="text-[10px] text-fg-subtle">
                       Cycle: {cycles.find((c) => c.id === r.cycleId)?.start_date}–{cycles.find((c) => c.id === r.cycleId)?.end_date}
                     </div>
                   </div>
@@ -835,45 +835,45 @@ function ManufacturingTab({
   }, [sections]);
 
   return (
-    <section className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs">
-      <h2 className="text-sm font-semibold text-zinc-900">
+    <section className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs">
+      <h2 className="text-sm font-semibold text-fg-1">
         Manufacturing schedule (products without dried microgreens)
       </h2>
       {sections.length === 0 ? (
-        <p className="text-xs text-black">
+        <p className="text-xs text-fg">
           No manufacturing batches found for the current BotanIQals cycle targets.
         </p>
       ) : (
         <div className="space-y-4">
           {byCycle.map(([cycleId, list]) => (
-            <div key={cycleId} className="rounded border border-zinc-200 bg-zinc-50 p-3">
-              <div className="mb-2 text-[11px] font-semibold text-zinc-900">
+            <div key={cycleId} className="rounded border border-line bg-surface-muted p-3">
+              <div className="mb-2 text-[11px] font-semibold text-fg-1">
                 Cycle {cycleId}
               </div>
               {list.map((s) => (
-                <div key={s.productId} className="mb-3 rounded border border-zinc-200 bg-white p-3">
-                  <div className="text-[11px] font-semibold text-zinc-900">
+                <div key={s.productId} className="mb-3 rounded border border-line bg-surface p-3">
+                  <div className="text-[11px] font-semibold text-fg-1">
                     {s.productName} · Planned: {s.plannedQty}
                   </div>
-                  <div className="text-[11px] text-zinc-600">
+                  <div className="text-[11px] text-fg-muted">
                     Target batch size: {s.targetBatchSize ?? "—"} · Cycles: {s.cycles.map((c) => c.quantity).join(" + ")}
                   </div>
                   {s.warnings.length > 0 && (
-                    <div className="mt-2 text-[11px] text-amber-700">
+                    <div className="mt-2 text-[11px] text-warning-700">
                       {s.warnings.join(" ")}
                     </div>
                   )}
                   <div className="mt-2 grid gap-3 md:grid-cols-2">
                     <div>
-                      <div className="mb-1 text-[11px] font-semibold text-zinc-900">
+                      <div className="mb-1 text-[11px] font-semibold text-fg-1">
                         Ingredients per cycle
                       </div>
                       {s.perCycle.map((cycleReqs, idx) => (
                         <div key={idx} className="mb-2">
-                          <div className="text-[11px] font-medium text-zinc-800">
+                          <div className="text-[11px] font-medium text-fg-2">
                             Cycle {idx + 1}: {s.cycles[idx]?.quantity}
                           </div>
-                          <ul className="text-[11px] text-black">
+                          <ul className="text-[11px] text-fg">
                             {cycleReqs.map((r) => (
                               <li key={r.bomLineId}>
                                 {r.ingredientName}: {r.quantity.toFixed(4)} {r.unitLabel}
@@ -884,10 +884,10 @@ function ManufacturingTab({
                       ))}
                     </div>
                     <div>
-                      <div className="mb-1 text-[11px] font-semibold text-zinc-900">
+                      <div className="mb-1 text-[11px] font-semibold text-fg-1">
                         Totals
                       </div>
-                      <ul className="text-[11px] text-black">
+                      <ul className="text-[11px] text-fg">
                         {s.totals.map((r) => (
                           <li key={r.ingredientId}>
                             {r.ingredientName}: {r.totalQuantity.toFixed(4)} {r.unitLabel}

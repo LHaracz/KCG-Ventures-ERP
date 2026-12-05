@@ -45,7 +45,7 @@ const emptyForm: MarketFormState = {
 };
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 type OrderForRecalc = { id: string; created_at: string; channel: string | null; market_id: string | null; pos_category: string | null };
 
@@ -230,21 +230,21 @@ export default function MarketsPage() {
     <AuthGuard>
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
-          <Link href="/stats" className="mb-2 inline-block text-[11px] font-medium text-emerald-700 underline">
+          <Link href="/stats" className="mb-2 inline-block text-[11px] font-medium text-success-700 underline">
             ← Back to Sales Stats
           </Link>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">Markets</h1>
-          <p className="text-sm text-zinc-600">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">Markets</h1>
+          <p className="text-sm text-fg-muted">
             Recurring farmers markets, used to tag Shopify POS orders as a market sale vs. an
             informal/friend POS sale outside any scheduled window.
           </p>
         </header>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-4 md:grid-cols-2">
             <form onSubmit={handleSubmit} className="space-y-2 text-xs">
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Name</label>
+                <label className="mb-1 block font-medium text-fg-2">Name</label>
                 <input
                   required
                   value={form.name}
@@ -254,7 +254,7 @@ export default function MarketsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Day of week</label>
+                <label className="mb-1 block font-medium text-fg-2">Day of week</label>
                 <select
                   value={form.day_of_week}
                   onChange={(e) => setForm((prev) => ({ ...prev, day_of_week: e.target.value }))}
@@ -269,7 +269,7 @@ export default function MarketsPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Start time</label>
+                  <label className="mb-1 block font-medium text-fg-2">Start time</label>
                   <input
                     required
                     type="time"
@@ -279,7 +279,7 @@ export default function MarketsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">End time</label>
+                  <label className="mb-1 block font-medium text-fg-2">End time</label>
                   <input
                     required
                     type="time"
@@ -291,7 +291,7 @@ export default function MarketsPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Season start</label>
+                  <label className="mb-1 block font-medium text-fg-2">Season start</label>
                   <input
                     required
                     type="date"
@@ -303,7 +303,7 @@ export default function MarketsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Season end</label>
+                  <label className="mb-1 block font-medium text-fg-2">Season end</label>
                   <input
                     required
                     type="date"
@@ -315,7 +315,7 @@ export default function MarketsPage() {
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 font-medium text-zinc-800">
+              <label className="flex items-center gap-2 font-medium text-fg-2">
                 <input
                   type="checkbox"
                   checked={form.active}
@@ -324,7 +324,7 @@ export default function MarketsPage() {
                 Active
               </label>
               {formError && (
-                <p className="text-xs text-red-600" role="alert">
+                <p className="text-xs text-danger-600" role="alert">
                   {formError}
                 </p>
               )}
@@ -332,7 +332,7 @@ export default function MarketsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {saving ? "Saving…" : form.id ? "Update market" : "Add market"}
                 </button>
@@ -340,7 +340,7 @@ export default function MarketsPage() {
                   <button
                     type="button"
                     onClick={() => setForm(emptyForm)}
-                    className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    className="rounded-md border border-line-strong px-3 py-1.5 text-xs font-medium text-fg-3 hover:bg-surface-muted"
                   >
                     Cancel
                   </button>
@@ -350,21 +350,21 @@ export default function MarketsPage() {
 
             <div className="text-xs">
               {loading ? (
-                <p className="text-black">Loading…</p>
+                <p className="text-fg">Loading…</p>
               ) : markets.length === 0 ? (
-                <p className="text-black">No markets yet.</p>
+                <p className="text-fg">No markets yet.</p>
               ) : (
                 <div className="space-y-2">
                   {markets.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                      className="flex items-center justify-between rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                     >
                       <div>
-                        <div className="font-medium text-zinc-900">
-                          {m.name} {!m.active && <span className="text-zinc-400">(inactive)</span>}
+                        <div className="font-medium text-fg-1">
+                          {m.name} {!m.active && <span className="text-fg-faint">(inactive)</span>}
                         </div>
-                        <div className="text-[11px] text-zinc-600">
+                        <div className="text-[11px] text-fg-muted">
                           {DAY_LABELS[m.day_of_week]}s, {(m.start_time || "").slice(0, 5)}–
                           {(m.end_time || "").slice(0, 5)} · {m.season_start_date} to{" "}
                           {m.season_end_date}
@@ -374,14 +374,14 @@ export default function MarketsPage() {
                         <button
                           type="button"
                           onClick={() => handleEdit(m)}
-                          className="text-[11px] font-medium text-emerald-700 underline"
+                          className="text-[11px] font-medium text-success-700 underline"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(m.id)}
-                          className="text-[11px] font-medium text-red-600 underline"
+                          className="text-[11px] font-medium text-danger-600 underline"
                         >
                           Delete
                         </button>
@@ -394,9 +394,9 @@ export default function MarketsPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-1 text-sm font-semibold text-zinc-900">Recalculate Market Tags</h2>
-          <p className="mb-2 text-xs text-zinc-600">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-1 text-sm font-semibold text-fg-1">Recalculate Market Tags</h2>
+          <p className="mb-2 text-xs text-fg-muted">
             Re-checks every order against the markets above and updates its market tag. Only{" "}
             <strong>active</strong> markets are considered — marking a market inactive stops it
             matching both future imports and this recalculation, even for orders during its
@@ -407,14 +407,14 @@ export default function MarketsPage() {
             type="button"
             onClick={handleRecalculate}
             disabled={recalculating}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {recalculating ? "Recalculating…" : "Recalculate Market Tags"}
           </button>
-          {recalcProgress && <p className="mt-2 text-xs text-zinc-600">{recalcProgress}</p>}
-          {recalcMessage && <p className="mt-2 text-xs text-emerald-700">{recalcMessage}</p>}
+          {recalcProgress && <p className="mt-2 text-xs text-fg-muted">{recalcProgress}</p>}
+          {recalcMessage && <p className="mt-2 text-xs text-success-700">{recalcMessage}</p>}
           {recalcError && (
-            <p className="mt-2 text-xs text-red-600" role="alert">
+            <p className="mt-2 text-xs text-danger-600" role="alert">
               {recalcError}
             </p>
           )}

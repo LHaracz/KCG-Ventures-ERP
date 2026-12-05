@@ -15,7 +15,7 @@ import { marketingTabsFor, type MarketingTabKey } from "@/lib/growth/marketingTa
 export default function MarketingHubPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <MarketingInner />
       </Suspense>
     </AuthGuard>
@@ -55,14 +55,14 @@ function MarketingInner() {
   const tab: Tab = tabs.some((t) => t.key === param) ? (param as Tab) : "calendar";
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div>
-        <h1 className="text-2xl font-semibold text-black">Marketing Hub</h1>
-        <p className="text-sm text-black">Plan posts, keep a library of premade reels and picture posts, approved claims and product copy in one place, and store photos and links. Editing and posting happen in your usual apps.</p>
+        <h1 className="text-2xl font-semibold text-fg">Marketing Hub</h1>
+        <p className="text-sm text-fg">Plan posts, keep a library of premade reels and picture posts, approved claims and product copy in one place, and store photos and links. Editing and posting happen in your usual apps.</p>
       </div>
       <UrlTabs base="/growth/marketing" current={tab} tabs={tabs} keepQuery={query} />
       {error && <p className={errorBox} role="alert">{error}</p>}
-      {!data && !error && <p className="text-xs text-black">Loading…</p>}
+      {!data && !error && <p className="text-xs text-fg">Loading…</p>}
       {data && tab === "calendar" && <CalendarTab data={data} reload={load} />}
       {data && tab === "library" && <AdLibraryTab data={data} reload={load} />}
       {data && tab === "pillars" && <PillarsTab data={data} reload={load} />}

@@ -13,8 +13,8 @@ export function YouName({ label, className = "" }: { label: string; className?: 
   const { me } = useAccess();
   return (
     <div className={className}>
-      <span className="mb-1 block text-xs font-medium text-black">{label}</span>
-      <span className="block rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-black" data-testid="you-name">
+      <span className="mb-1 block text-xs font-medium text-fg">{label}</span>
+      <span className="block rounded-md border border-line bg-surface-muted px-3 py-2 text-sm text-fg" data-testid="you-name">
         {me?.fullName ? `${me.fullName} (you)` : "—"}
       </span>
     </div>

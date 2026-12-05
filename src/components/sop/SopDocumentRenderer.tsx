@@ -73,7 +73,7 @@ function SopImage({ path, alt, width }: { path: string; alt: string; width: numb
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path]);
   const url = ctx.imageUrl(path);
-  if (!url) return <div className="my-2 h-24 w-full max-w-sm rounded border border-dashed border-zinc-300 text-center text-xs leading-[6rem] text-black">Loading image…</div>;
+  if (!url) return <div className="my-2 h-24 w-full max-w-sm rounded border border-dashed border-line-strong text-center text-xs leading-[6rem] text-fg">Loading image…</div>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={url} alt={alt} style={width ? { width } : undefined} />;
 }

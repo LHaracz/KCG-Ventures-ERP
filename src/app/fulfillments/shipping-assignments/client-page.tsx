@@ -164,11 +164,11 @@ export default function ShippingAssignmentsPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-7xl space-y-5 text-black">
+      <div className="mx-auto max-w-7xl space-y-5 text-fg">
         <section className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-black">Shipping Assignments</h1>
-            <p className="text-sm text-black">Picked orders by package. Each shipper works one tab.</p>
+            <h1 className="mb-1 text-2xl font-semibold text-fg">Shipping Assignments</h1>
+            <p className="text-sm text-fg">Picked orders by package. Each shipper works one tab.</p>
           </div>
           <div className="flex gap-2">
             <Link href="/fulfillments/pick-list" className={secondaryButton}>
@@ -180,10 +180,10 @@ export default function ShippingAssignmentsPage() {
           </div>
         </section>
 
-        <section className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
             <div>
-              <label htmlFor="ship-search" className="mb-1 block text-xs font-medium text-black">
+              <label htmlFor="ship-search" className="mb-1 block text-xs font-medium text-fg">
                 Search STG box or order #
               </label>
               <input
@@ -195,7 +195,7 @@ export default function ShippingAssignmentsPage() {
               />
             </div>
             <div>
-              <label htmlFor="ship-status" className="mb-1 block text-xs font-medium text-black">
+              <label htmlFor="ship-status" className="mb-1 block text-xs font-medium text-fg">
                 Status
               </label>
               <select
@@ -218,7 +218,7 @@ export default function ShippingAssignmentsPage() {
         </section>
 
         {flash && (
-          <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-black ring-1 ring-emerald-300" role="status">
+          <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-fg ring-1 ring-emerald-300" role="status">
             {flash}{" "}
             <button type="button" className="ml-2 underline" onClick={() => setFlash(null)}>
               Dismiss
@@ -226,8 +226,8 @@ export default function ShippingAssignmentsPage() {
           </p>
         )}
 
-        <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
-          <div role="tablist" aria-label="Package" className="flex flex-wrap gap-1 border-b border-zinc-200 p-2">
+        <section className="rounded-lg border border-line bg-surface shadow-sm">
+          <div role="tablist" aria-label="Package" className="flex flex-wrap gap-1 border-b border-line p-2">
             {tabs.map((t) => {
               const active = t.key === activeTab;
               return (
@@ -241,12 +241,12 @@ export default function ShippingAssignmentsPage() {
                   className={`rounded-md px-4 py-2 text-sm font-medium ${
                     active
                       ? t.key === NEEDS_REVIEW_KEY
-                        ? "bg-amber-500 text-white"
-                        : "bg-emerald-600 text-white"
-                      : "bg-white text-black hover:bg-zinc-100"
+                        ? "bg-amber-700 text-white"
+                        : "bg-emerald-700 text-white"
+                      : "bg-surface text-fg hover:bg-surface-strong"
                   }`}
                 >
-                  {t.label} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${active ? "bg-white/25" : "bg-zinc-200"}`}>{t.count}</span>
+                  {t.label} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${active ? "bg-white/25" : "bg-surface-stronger"}`}>{t.count}</span>
                 </button>
               );
             })}
@@ -254,13 +254,13 @@ export default function ShippingAssignmentsPage() {
 
           <div className="p-3">
             {loading && !data ? (
-              <p className="text-sm text-black">Loading orders…</p>
+              <p className="text-sm text-fg">Loading orders…</p>
             ) : error && !data ? (
-              <p className="text-sm text-red-700" role="alert">
+              <p className="text-sm text-danger-700" role="alert">
                 {error}
               </p>
             ) : (data?.tabs.length ?? 0) === 0 && shipOrders.length > 0 ? (
-              <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-black ring-1 ring-amber-300">
+              <p className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-fg ring-1 ring-amber-300">
                 No packages have max points set yet, so every order is in Needs Review.{" "}
                 <FeatureLink feature="fulfillment.setup" fallback={<span>Packaging Setup</span>} href="/fulfillments/package-presets" className="underline">
                   Set them on Packaging Setup
@@ -269,13 +269,13 @@ export default function ShippingAssignmentsPage() {
               </p>
             ) : null}
             {data && rows.length === 0 ? (
-              <p className="p-2 text-sm text-black">No orders on this tab.</p>
+              <p className="p-2 text-sm text-fg">No orders on this tab.</p>
             ) : data ? (
               <>
                 {/* Wide screens: table. */}
                 <div className="hidden overflow-x-auto lg:block">
-                  <table className="min-w-full text-left text-sm text-black">
-                    <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-black">
+                  <table className="min-w-full text-left text-sm text-fg">
+                    <thead className="bg-surface-muted text-xs uppercase tracking-wide text-fg">
                       <tr>
                         <th className="px-3 py-2 font-medium">Staging box</th>
                         <th className="px-3 py-2 font-medium">Order</th>
@@ -290,7 +290,7 @@ export default function ShippingAssignmentsPage() {
                     </thead>
                     <tbody>
                       {rows.map((o) => (
-                        <tr key={o.orderId} className="border-b border-zinc-100 align-top" data-testid={`ship-row-${o.orderId}`}>
+                        <tr key={o.orderId} className="border-b border-line-soft align-top" data-testid={`ship-row-${o.orderId}`}>
                           <td className="whitespace-nowrap px-3 py-2 text-base font-semibold">{o.boxLabel ?? "—"}</td>
                           <td className="px-3 py-2 font-medium">
                             {o.name}
@@ -317,7 +317,7 @@ export default function ShippingAssignmentsPage() {
                 {/* Tablets and phones: cards. */}
                 <ul className="space-y-3 lg:hidden">
                   {rows.map((o) => (
-                    <li key={o.orderId} className="rounded-md border border-zinc-200 p-3" data-testid={`ship-card-${o.orderId}`}>
+                    <li key={o.orderId} className="rounded-md border border-line p-3" data-testid={`ship-card-${o.orderId}`}>
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="text-lg font-semibold">{o.boxLabel ?? "—"}</p>
@@ -348,7 +348,7 @@ export default function ShippingAssignmentsPage() {
 
         {moveOrder && (
           <Modal title={`Move ${moveOrder.name} to another package`} onClose={() => setMoveOrder(null)}>
-            <p className="text-sm text-black">
+            <p className="text-sm text-fg">
               Suggested: <strong>{moveOrder.packaging.suggestionLabel}</strong>
               {moveOrder.packaging.overridden ? ` · now: ${moveOrder.packaging.label}` : ""}
             </p>
@@ -356,7 +356,7 @@ export default function ShippingAssignmentsPage() {
               <legend className="sr-only">Package</legend>
               {[...(data?.tabs ?? []).map((t) => ({ key: t.id, label: `${t.nickname} (max ${t.maxPoints} points)` })), { key: NEEDS_REVIEW_KEY, label: "Needs Review" }].map(
                 (opt) => (
-                  <label key={opt.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-black hover:bg-zinc-50">
+                  <label key={opt.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-fg hover:bg-surface-muted">
                     <input
                       type="radio"
                       name="move-target"
@@ -371,7 +371,7 @@ export default function ShippingAssignmentsPage() {
               )}
             </fieldset>
             {modalError && (
-              <p className="mt-2 text-sm text-red-700" role="alert">
+              <p className="mt-2 text-sm text-danger-700" role="alert">
                 {modalError}
               </p>
             )}
@@ -403,18 +403,18 @@ export default function ShippingAssignmentsPage() {
         {returnOrder && (
           <Modal title="Return to picking" onClose={() => setReturnOrder(null)}>
             {labelExists(returnOrder) ? (
-              <p className="text-sm text-black">
+              <p className="text-sm text-fg">
                 {returnOrder.name} already has a shipping label. Void the label first (on the order page), then return it to
                 picking.
               </p>
             ) : (
-              <p className="text-sm text-black">
+              <p className="text-sm text-fg">
                 Return order {returnOrder.name} to picking? The items need to go back on the shelves and{" "}
                 {returnOrder.boxLabel ?? "its staging box"} will be freed.
               </p>
             )}
             {modalError && (
-              <p className="mt-2 text-sm text-red-700" role="alert">
+              <p className="mt-2 text-sm text-danger-700" role="alert">
                 {modalError}
               </p>
             )}
@@ -437,7 +437,7 @@ export default function ShippingAssignmentsPage() {
 
 function ItemLines({ o }: { o: WarehouseOrder }) {
   return (
-    <ul className="space-y-0.5 text-sm text-black">
+    <ul className="space-y-0.5 text-sm text-fg">
       {o.componentLines.map((l) => (
         <li key={l}>{l}</li>
       ))}
@@ -454,7 +454,7 @@ function PackageNote({ o }: { o: WarehouseOrder }) {
   return (
     <div className="mt-1 space-y-1">
       {o.packaging.overridden && <PackageBadge pkg={o.packaging} />}
-      {showReason && <p className="max-w-xs text-xs font-normal text-black">{o.packaging.reason}</p>}
+      {showReason && <p className="max-w-xs text-xs font-normal text-fg">{o.packaging.reason}</p>}
     </div>
   );
 }
@@ -486,11 +486,11 @@ function RowActions({ o, onMove, onReturn }: { o: WarehouseOrder; onMove: () => 
         ⋯
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-md border border-zinc-200 bg-white py-1 shadow-lg">
+        <div role="menu" className="absolute right-0 top-full z-20 mt-1 w-56 rounded-md border border-line bg-surface py-1 shadow-lg">
           <button
             type="button"
             role="menuitem"
-            className="block w-full px-3 py-2 text-left text-sm text-black hover:bg-zinc-50"
+            className="block w-full px-3 py-2 text-left text-sm text-fg hover:bg-surface-muted"
             onClick={() => {
               setOpen(false);
               onMove();
@@ -501,7 +501,7 @@ function RowActions({ o, onMove, onReturn }: { o: WarehouseOrder; onMove: () => 
           <button
             type="button"
             role="menuitem"
-            className="block w-full px-3 py-2 text-left text-sm text-black hover:bg-zinc-50"
+            className="block w-full px-3 py-2 text-left text-sm text-fg hover:bg-surface-muted"
             onClick={() => {
               setOpen(false);
               onReturn();

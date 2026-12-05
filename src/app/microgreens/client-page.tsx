@@ -213,8 +213,8 @@ export default function MicrogreensPage() {
   const list = useMemo(
     () =>
       rows.map((m: any) => (
-        <tr key={m.id} className="border-b text-xs text-black">
-          <td className="px-2 py-1 font-medium text-zinc-900">{m.name}</td>
+        <tr key={m.id} className="border-b text-xs text-fg">
+          <td className="px-2 py-1 font-medium text-fg-1">{m.name}</td>
           <td className="px-2 py-1">
             {m.soaking_required ? "Yes" : "No"}
           </td>
@@ -224,14 +224,14 @@ export default function MicrogreensPage() {
           <td className="px-2 py-1">
             <button
               type="button"
-              className="mr-2 text-xs text-emerald-700 underline"
+              className="mr-2 text-xs text-success-700 underline"
               onClick={() => handleEdit(m)}
             >
               Edit
             </button>
             <button
               type="button"
-              className="text-xs text-red-600 underline"
+              className="text-xs text-danger-600 underline"
               onClick={() => handleDelete(m.id)}
             >
               Delete
@@ -247,25 +247,25 @@ export default function MicrogreensPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">
               Microgreen Guide
             </h1>
-            <p className="text-sm text-black">
+            <p className="text-sm text-fg">
               Manage microgreen parameters for scheduling and yield analysis.
             </p>
           </div>
           <button
             type="button"
             onClick={handleNew}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
           >
             New Microgreen
           </button>
         </header>
 
-        <section className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <section className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full border-collapse text-left">
-            <thead className="bg-zinc-50 text-xs text-black">
+            <thead className="bg-surface-muted text-xs text-fg">
               <tr>
                 <th className="px-2 py-1 font-medium">Name</th>
                 <th className="px-2 py-1 font-medium">Soak?</th>
@@ -280,7 +280,7 @@ export default function MicrogreensPage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-2 py-4 text-center text-xs text-black"
+                    className="px-2 py-4 text-center text-xs text-fg"
                   >
                     Loading microgreens…
                   </td>
@@ -291,7 +291,7 @@ export default function MicrogreensPage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-2 py-4 text-center text-xs text-black"
+                    className="px-2 py-4 text-center text-xs text-fg"
                   >
                     No microgreens yet. Create your first entry to start
                     planning and logging yields.
@@ -303,14 +303,14 @@ export default function MicrogreensPage() {
         </section>
 
         {editing && (
-          <section className="rounded-md border border-zinc-200 bg-white p-4">
-            <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+          <section className="rounded-md border border-line bg-surface p-4">
+            <h2 className="mb-3 text-sm font-semibold text-fg-1">
               {editing.id ? "Edit microgreen" : "New microgreen"}
             </h2>
             <form onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Name
                   </label>
                   <input
@@ -320,11 +320,11 @@ export default function MicrogreensPage() {
                     onChange={(e) =>
                       setEditing({ ...editing, name: e.target.value })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Soaking required
                   </label>
                   <select
@@ -335,14 +335,14 @@ export default function MicrogreensPage() {
                         soaking_required: e.target.value === "yes",
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   >
                     <option value="no">No</option>
                     <option value="yes">Yes</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Germination days
                   </label>
                   <input
@@ -355,11 +355,11 @@ export default function MicrogreensPage() {
                         germination_days: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Days to harvest
                   </label>
                   <input
@@ -372,11 +372,11 @@ export default function MicrogreensPage() {
                         days_to_harvest: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Sow rate (g per tray)
                   </label>
                   <input
@@ -389,11 +389,11 @@ export default function MicrogreensPage() {
                         sow_rate_g_per_tray: Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Default soak offset (days)
                   </label>
                   <input
@@ -408,11 +408,11 @@ export default function MicrogreensPage() {
                             : Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Light offset (days)
                   </label>
                   <input
@@ -427,11 +427,11 @@ export default function MicrogreensPage() {
                             : Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Harvest offset (days)
                   </label>
                   <input
@@ -446,12 +446,12 @@ export default function MicrogreensPage() {
                             : Number(e.target.value),
                       })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">
+                <label className="mb-1 block font-medium text-fg-2">
                   Notes
                 </label>
                 <textarea
@@ -460,11 +460,11 @@ export default function MicrogreensPage() {
                     setEditing({ ...editing, notes: e.target.value })
                   }
                   rows={3}
-                  className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                 />
               </div>
               {error && (
-                <p className="text-xs text-red-600" role="alert">
+                <p className="text-xs text-danger-600" role="alert">
                   {error}
                 </p>
               )}
@@ -472,13 +472,13 @@ export default function MicrogreensPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {saving ? "Saving…" : "Save microgreen"}
                 </button>
                 <button
                 type="button"
-                className="text-xs text-black underline"
+                className="text-xs text-fg underline"
                 onClick={() => setEditing(null)}
                 >
                   Cancel

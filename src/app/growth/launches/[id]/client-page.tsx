@@ -52,7 +52,7 @@ type Tab = "checklist" | "ingredients" | "notes";
 export default function LaunchDetailPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <LaunchDetailInner />
       </Suspense>
     </AuthGuard>
@@ -112,23 +112,23 @@ function LaunchDetailInner() {
 
   if (error && !d) {
     return (
-      <div className="mx-auto max-w-7xl space-y-3 text-black">
-        <Link href="/growth/launches" className="text-xs font-medium text-black underline">← Back to Launch Pipeline</Link>
+      <div className="mx-auto max-w-7xl space-y-3 text-fg">
+        <Link href="/growth/launches" className="text-xs font-medium text-fg underline">← Back to Launch Pipeline</Link>
         <p className={errorBox} role="alert">{error}</p>
       </div>
     );
   }
-  if (!d) return <p className="text-xs text-black">Loading…</p>;
+  if (!d) return <p className="text-xs text-fg">Loading…</p>;
   const l = d.launch;
   const slip = d.plan.slipDays ?? 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
-      <Link href="/growth/launches" className="text-xs font-medium text-black underline">← Back to Launch Pipeline</Link>
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
+      <Link href="/growth/launches" className="text-xs font-medium text-fg underline">← Back to Launch Pipeline</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">{l.name}</h1>
-          <p className="text-sm text-black">
+          <h1 className="text-2xl font-semibold text-fg">{l.name}</h1>
+          <p className="text-sm text-fg">
             {d.product ? d.product.name : "No product yet"} · {LAUNCH_STATUSES.find((s) => s.value === l.status)?.label}
           </p>
         </div>
@@ -143,7 +143,7 @@ function LaunchDetailInner() {
         <Stat label="Earliest test batch if you order everything today" value={fmtLongDate(d.plan.earliestTestBatchDate)} testId="earliest" />
         <Stat label="Slip" value={d.plan.slipDays === null ? "—" : slip > 0 ? `${slip} day${slip === 1 ? "" : "s"}` : "None"} />
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-black">Risk</p>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-fg">Risk</p>
           <RiskBadge risk={d.risk} />
           {d.plan.hasUnknownLeadTimes && <p className="mt-1 text-[11px]">Some lead times are unknown.</p>}
         </div>
@@ -184,7 +184,7 @@ function LaunchDetailInner() {
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
     <div>
-      <p className="text-[11px] font-medium uppercase tracking-wide text-black">{label}</p>
+      <p className="text-[11px] font-medium uppercase tracking-wide text-fg">{label}</p>
       <p className="font-semibold" data-testid={testId}>{value}</p>
     </div>
   );
@@ -256,7 +256,7 @@ function Checklist({ d, employees, act }: { d: Detail; employees: AssignableEmpl
                     onDragStart={() => setDragId(t.id)}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => drop(t.id)}
-                    className={`grid grid-cols-1 items-center gap-2 rounded-md border px-2 py-1.5 text-xs md:grid-cols-[auto_1fr_10rem_9rem_8rem_auto] ${overdue ? "border-red-300 bg-red-50" : "border-zinc-200 bg-white"}`}
+                    className={`grid grid-cols-1 items-center gap-2 rounded-md border px-2 py-1.5 text-xs md:grid-cols-[auto_1fr_10rem_9rem_8rem_auto] ${overdue ? "border-red-300 bg-red-50" : "border-line bg-surface"}`}
                     data-testid="task-row"
                     data-task-title={t.title}
                   >
@@ -305,7 +305,7 @@ function Checklist({ d, employees, act }: { d: Detail; employees: AssignableEmpl
           </div>
         );
       })}
-      {d.tasks.length === 0 && <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">No tasks yet. Add the first one below.</p>}
+      {d.tasks.length === 0 && <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">No tasks yet. Add the first one below.</p>}
       <div className={`${card} space-y-2`}>
         <h2 className="text-sm font-semibold">Add a task</h2>
         <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_10rem_10rem_9rem_auto]">
@@ -323,7 +323,7 @@ function Checklist({ d, employees, act }: { d: Detail; employees: AssignableEmpl
           <input type="date" aria-label="Due date" value={adding.due} onChange={(e) => setAdding({ ...adding, due: e.target.value })} className={input} />
           <button type="button" className={btnPrimary} onClick={addTask}>Add task</button>
         </div>
-        {addError && <p className="text-[11px] text-red-700">{addError}</p>}
+        {addError && <p className="text-[11px] text-danger-700">{addError}</p>}
         <p className="text-[11px]">Drag tasks (or use ↑ ↓) to reorder. Tasks marked Automatic check themselves off: the formula task when the product&apos;s latest formula is final, and the ingredients task when nothing is left to order or on its way.</p>
       </div>
       {editTask && <EditTaskDialog launchId={d.launch.id} task={editTask} onClose={() => setEditTask(null)} act={act} />}
@@ -357,7 +357,7 @@ function EditTaskDialog({ launchId, task, onClose, act }: { launchId: string; ta
   }
   return (
     <Dialog title="Edit task" onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <TextField name="task-title" label="Task" value={title} onChange={setTitle} required />
         <Select name="task-phase" label="Phase" value={phase} onChange={(v) => setPhase(v as TaskPhase)} options={PHASES.map((p) => ({ value: p.key, label: p.label }))} />
         <TextArea name="task-notes" label="Notes" value={notes} onChange={setNotes} />
@@ -418,11 +418,11 @@ function Ingredients({ d, act }: { d: Detail; act: (fn: () => Promise<unknown>) 
       </div>
       {!units && <p className={warnBox}>Set the test batch size (Edit launch) to work out how much of each ingredient is needed.</p>}
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">No ingredients yet. Use Sync from formula.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">No ingredients yet. Use Sync from formula.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-          <table className="min-w-full text-left text-xs text-black" data-testid="ingredients-table">
-            <thead className="bg-zinc-50">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+          <table className="min-w-full text-left text-xs text-fg" data-testid="ingredients-table">
+            <thead className="bg-surface-muted">
               <tr>
                 {["Ingredient", "Needed", "On hand", "In transit", "Shortfall", "Supplier", "Order by", "Expected arrival", "Status", ""].map((h) => (
                   <th key={h || "actions"} className="px-2 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>
@@ -436,7 +436,7 @@ function Ingredients({ d, act }: { d: Detail; act: (fn: () => Promise<unknown>) 
                 const late = p?.state === "to_order" && p.lateByDays > 0;
                 const unit = r.material?.unit ?? "";
                 return (
-                  <tr key={r.id} className={`border-t border-zinc-100 align-top ${late ? "bg-red-50" : !r.in_formula ? "bg-zinc-50" : ""}`} data-testid="ingredient-row" data-name={r.material?.name}>
+                  <tr key={r.id} className={`border-t border-line-soft align-top ${late ? "bg-red-50" : !r.in_formula ? "bg-surface-muted" : ""}`} data-testid="ingredient-row" data-name={r.material?.name}>
                     <td className="px-2 py-1.5">
                       <span className="font-medium">{r.material?.name ?? "Deleted raw material"}</span>
                       {r.material?.line_type === "packaging" && <span className="ml-1"><Badge>Packaging</Badge></span>}
@@ -464,7 +464,7 @@ function Ingredients({ d, act }: { d: Detail; act: (fn: () => Promise<unknown>) 
                       {r.supplier && r.supplier.lead_time_days === null && <div className="mt-0.5"><Badge tone="amber">No lead time</Badge></div>}
                       {r.listings.length === 0 && <div className="mt-0.5 text-[11px]">No supplier listings in Procurement.</div>}
                     </td>
-                    <td className={`px-2 py-1.5 ${late ? "font-semibold text-red-700" : ""}`}>
+                    <td className={`px-2 py-1.5 ${late ? "font-semibold text-danger-700" : ""}`}>
                       {p?.orderBy ? fmtDate(p.orderBy) : "—"}
                       {late && <div>{p!.lateByDays} days late</div>}
                     </td>
@@ -530,7 +530,7 @@ function IngredientForm({ d, form, onClose, act }: { d: Detail; form: NonNullabl
   };
   return (
     <Dialog title={`${form.kind === "ordered" ? "Mark ordered" : "Mark arrived"}: ${r.material?.name ?? ""}`} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={errors.form ?? null} errors={{}} />
         <TextField name="ing-date" label={form.kind === "ordered" ? "Order date" : "Arrival date"} type="date" value={date} onChange={setDate} required error={errors.ordered_at ?? errors.arrived_at} />
         {form.kind === "ordered" && (
@@ -575,13 +575,13 @@ function CreatePoDialog({ d, rows, onClose, act }: { d: Detail; rows: Ingredient
   };
   return (
     <Dialog title="Create PO for ingredients to order" onClose={onClose} wide>
-      <div className="space-y-3 text-sm text-black">
+      <div className="space-y-3 text-sm text-fg">
         <p className={infoBox}>One Purchase Order per supplier. Quantities start at each shortfall and can be changed on the PO form. Nothing is saved and no PO number is used until you save the PO there. Marking the rows ordered is a separate step.</p>
         {groups.length === 0 && <p>No ingredient with a shortfall has a supplier yet. Choose suppliers on the Ingredients tab.</p>}
         {groups.map((g) => {
           const ids = g.rows.filter((r) => checked.has(r.id)).map((r) => r.id);
           return (
-            <div key={g.supplierId} className="rounded-md border border-zinc-200 p-3" data-testid="po-group">
+            <div key={g.supplierId} className="rounded-md border border-line p-3" data-testid="po-group">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold">{g.name}</h3>
                 <div className="flex gap-2">
@@ -686,7 +686,7 @@ function EditLaunchDialog({ d, onClose, onSaved }: { d: Detail; onClose: () => v
   };
   return (
     <Dialog title="Edit launch" onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextField name="edit-name" label="Launch name" value={v.name} onChange={set("name")} required error={errors.name} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

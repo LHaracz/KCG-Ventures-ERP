@@ -11,6 +11,7 @@
     "inventory:backfill-units:dry-run": "node scripts/backfillUnitsPerVariant.mjs --dry-run",
     "check:private": "tsx scripts/check-private-files.ts",
     "check:access": "tsx scripts/check-access-registry.ts",
+    "check:contrast": "tsx scripts/check-contrast.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",

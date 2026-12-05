@@ -53,8 +53,8 @@ import { StockBadge, btn, btnDanger, btnPrimary, linkBtn } from "./ProcurementUi
 import { deleteResultMessage, type EquipmentDeletePreview } from "@/lib/procurement/equipmentDelete";
 
 const input =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
-const label = "mb-1 block text-xs font-medium text-black";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
+const label = "mb-1 block text-xs font-medium text-fg";
 
 export function Dialog({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   const titleId = useId();
@@ -67,12 +67,12 @@ export function Dialog({ title, children, onClose, wide }: { title: string; chil
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <div className={`my-8 w-full ${wide ? "max-w-3xl" : "max-w-md"} rounded-md border border-zinc-200 bg-white p-4 text-black shadow-lg`}>
+      <div className={`my-8 w-full ${wide ? "max-w-3xl" : "max-w-md"} rounded-md border border-line bg-surface p-4 text-fg shadow-lg`}>
         <div className="flex items-start justify-between gap-2">
-          <h2 id={titleId} className="text-sm font-semibold text-black">
+          <h2 id={titleId} className="text-sm font-semibold text-fg">
             {title}
           </h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="text-sm text-black hover:text-zinc-700">
+          <button type="button" onClick={onClose} aria-label="Close" className="text-sm text-fg hover:text-fg-3">
             ✕
           </button>
         </div>
@@ -101,9 +101,9 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog title={title} onClose={onClose}>
-      <div className="space-y-2 text-xs text-black">{children}</div>
+      <div className="space-y-2 text-xs text-fg">{children}</div>
       {error && (
-        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {error}
         </p>
       )}
@@ -121,7 +121,7 @@ export function ConfirmDialog({
 
 function FieldError({ msg }: { msg?: string }) {
   return msg ? (
-    <p className="mt-1 text-[11px] text-red-700" role="alert">
+    <p className="mt-1 text-[11px] text-danger-700" role="alert">
       {msg}
     </p>
   ) : null;
@@ -154,10 +154,10 @@ function Text({
   return (
     <div>
       <label htmlFor={id} className={label}>
-        {text} {required && <span className="text-red-700">*</span>}
+        {text} {required && <span className="text-danger-700">*</span>}
       </label>
       <input id={id} name={name} type={type} value={value} placeholder={placeholder} inputMode={inputMode} onChange={(e) => onChange(e.target.value)} className={input} aria-invalid={!!error} />
-      {hint && <p className="mt-1 text-[11px] text-black">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-fg">{hint}</p>}
       <FieldError msg={error} />
     </div>
   );
@@ -171,7 +171,7 @@ function Notes({ name, text, value, onChange, error }: { name: string; text: str
         {text}
       </label>
       <textarea id={id} name={name} rows={2} value={value} onChange={(e) => onChange(e.target.value)} className={input} aria-invalid={!!error} />
-      <p className="mt-1 text-[11px] text-black">{NOTES_HINT}</p>
+      <p className="mt-1 text-[11px] text-fg">{NOTES_HINT}</p>
       <FieldError msg={error} />
     </div>
   );
@@ -236,7 +236,7 @@ export function SupplierFields({ draft, onChange, errors }: { draft: SupplierDra
         <Text name="contact_phone" text="Contact phone" value={draft.contact_phone} onChange={(v) => set({ contact_phone: v })} error={errors.contact_phone} />
         <Text name="account_number" text="Account number" value={draft.account_number} onChange={(v) => set({ account_number: v })} error={errors.account_number} />
       </div>
-      <label className="flex items-center gap-2 text-xs text-black">
+      <label className="flex items-center gap-2 text-xs text-fg">
         <input type="checkbox" checked={draft.is_pinned} onChange={(e) => set({ is_pinned: e.target.checked })} />
         Show at the top of supplier dropdowns
       </label>
@@ -251,7 +251,7 @@ export function SupplierFields({ draft, onChange, errors }: { draft: SupplierDra
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleMethod(m.value)}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium text-black ring-1 ${on ? "bg-sky-200 ring-sky-500" : "bg-white ring-zinc-300 hover:bg-zinc-50"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium text-fg ring-1 ${on ? "bg-sky-200 ring-sky-500" : "bg-surface ring-line-strong hover:bg-surface-muted"}`}
               >
                 {on ? "✓ " : ""}
                 {m.label}
@@ -265,14 +265,14 @@ export function SupplierFields({ draft, onChange, errors }: { draft: SupplierDra
         <Notes name="payment_notes" text="Payment notes" value={draft.payment_notes} onChange={(v) => set({ payment_notes: v })} error={errors.payment_notes} />
         <Notes name="ordering_notes" text="Ordering notes" value={draft.ordering_notes} onChange={(v) => set({ ordering_notes: v })} error={errors.ordering_notes} />
       </div>
-      <div className="rounded-md border border-zinc-200">
-        <button type="button" onClick={() => setPoOpen((o) => !o)} aria-expanded={poOpen || addressHasError} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-black">
+      <div className="rounded-md border border-line">
+        <button type="button" onClick={() => setPoOpen((o) => !o)} aria-expanded={poOpen || addressHasError} className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-fg">
           <span>Purchase order details</span>
           <span aria-hidden="true">{poOpen || addressHasError ? "▾" : "▸"}</span>
         </button>
         {(poOpen || addressHasError) && (
-          <div className="space-y-3 border-t border-zinc-200 px-3 py-3">
-            <p className="text-[11px] text-black">Filled in once, used to prefill Purchase Orders.</p>
+          <div className="space-y-3 border-t border-line px-3 py-3">
+            <p className="text-[11px] text-fg">Filled in once, used to prefill Purchase Orders.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Text name="address_line1" text="Address line 1" value={draft.address_line1} onChange={(v) => set({ address_line1: v })} error={errors.address_line1} />
               <Text name="address_line2" text="Address line 2" value={draft.address_line2} onChange={(v) => set({ address_line2: v })} error={errors.address_line2} />
@@ -349,13 +349,13 @@ export function SupplierEditorModal({
   return (
     <Dialog title={supplier ? `Edit ${supplier.name}` : "Add supplier"} onClose={onClose} wide>
       {supplier && (
-        <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-black" role="note">
+        <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg" role="note">
           {usageLine(usage, supplier.id)}
         </p>
       )}
       <SupplierFields draft={draft} onChange={setDraft} errors={errors} />
       {error && (
-        <p className="mt-3 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="mt-3 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {error}
         </p>
       )}
@@ -504,8 +504,8 @@ export function LinkModal({
       <div className="space-y-4">
         {!editing && (
           <section className="space-y-2">
-            <p className="text-xs font-semibold text-black">1. Supplier</p>
-            <div className="flex gap-3 text-xs text-black">
+            <p className="text-xs font-semibold text-fg">1. Supplier</p>
+            <div className="flex gap-3 text-xs text-fg">
               <label className="flex items-center gap-1">
                 <input type="radio" checked={mode === "existing"} onChange={() => setMode("existing")} disabled={choices.length === 0} />
                 Existing supplier
@@ -518,9 +518,9 @@ export function LinkModal({
             {mode === "existing" ? (
               <div className="space-y-1">
                 <input className={input} placeholder="Search suppliers" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search suppliers" />
-                <div className="max-h-40 overflow-y-auto rounded-md border border-zinc-200" role="listbox" aria-label="Suppliers">
+                <div className="max-h-40 overflow-y-auto rounded-md border border-line" role="listbox" aria-label="Suppliers">
                   {filtered.length === 0 ? (
-                    <p className="p-2 text-xs text-black">No suppliers match. Choose “New supplier” to add one.</p>
+                    <p className="p-2 text-xs text-fg">No suppliers match. Choose “New supplier” to add one.</p>
                   ) : (
                     filtered.map((s) => (
                       <button
@@ -529,7 +529,7 @@ export function LinkModal({
                         role="option"
                         aria-selected={supplierId === s.id}
                         onClick={() => setSupplierId(s.id)}
-                        className={`block w-full px-2 py-1.5 text-left text-xs text-black ${supplierId === s.id ? "bg-emerald-100" : "hover:bg-zinc-50"}`}
+                        className={`block w-full px-2 py-1.5 text-left text-xs text-fg ${supplierId === s.id ? "bg-emerald-100" : "hover:bg-surface-muted"}`}
                       >
                         {s.name}
                         <span className="ml-1 text-[11px]">({usageText(usage.materials.get(s.id) ?? 0, usage.equipment.get(s.id) ?? 0).replace(/^Used for /, "")})</span>
@@ -547,16 +547,16 @@ export function LinkModal({
         )}
 
         {editing && (
-          <section className="space-y-2 rounded-md border border-zinc-200 p-3">
+          <section className="space-y-2 rounded-md border border-line p-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-black">Supplier details (shared)</p>
+              <p className="text-xs font-semibold text-fg">Supplier details (shared)</p>
               <button type="button" className={linkBtn} onClick={() => setEditSupplier((v) => !v)} aria-expanded={editSupplier}>
                 {editSupplier ? "Hide supplier details" : "Edit supplier details"}
               </button>
             </div>
             {editSupplier && (
               <>
-                <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-black" role="note">
+                <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg" role="note">
                   {usageLine(usage, link!.supplier_id)}
                 </p>
                 <SupplierFields draft={supplierDraft} onChange={setSupplierDraft} errors={errors} />
@@ -566,7 +566,7 @@ export function LinkModal({
         )}
 
         <section className="space-y-3">
-          <p className="text-xs font-semibold text-black">{editing ? `For this ${noun}` : `2. For ${target.name}`}</p>
+          <p className="text-xs font-semibold text-fg">{editing ? `For this ${noun}` : `2. For ${target.name}`}</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <Text name="product_url" text="Product link" placeholder="https://" value={linkDraft.product_url} onChange={(v) => setLink({ product_url: v })} error={errors.product_url} />
             <Text
@@ -614,9 +614,9 @@ export function LinkModal({
           </div>
           <Notes name="notes" text="Notes" value={linkDraft.notes} onChange={(v) => setLink({ notes: v })} error={errors.notes} />
           {link?.is_preferred ? (
-            <p className="text-xs text-black">★ This is the preferred supplier for {target.name}.</p>
+            <p className="text-xs text-fg">★ This is the preferred supplier for {target.name}.</p>
           ) : (
-            <label className="flex items-center gap-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 text-xs text-fg">
               <input type="checkbox" checked={makePreferred} onChange={(e) => setMakePreferred(e.target.checked)} />
               Make this the preferred supplier
               {!editing && !target.hasListings && <span>(the first supplier is preferred automatically)</span>}
@@ -625,7 +625,7 @@ export function LinkModal({
         </section>
 
         {error && (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
             {error}
           </p>
         )}
@@ -666,20 +666,20 @@ export function ShortagesModal({
     });
   return (
     <Dialog title="Create PO for shortages" onClose={onClose} wide>
-      <p className="mb-3 text-xs text-black">One Purchase Order per supplier. Suggested quantities refill to par and can be changed on the PO form.</p>
-      {groups.length === 0 && noSupplier.length === 0 && <p className="text-xs text-black">Nothing is out of stock or below par.</p>}
+      <p className="mb-3 text-xs text-fg">One Purchase Order per supplier. Suggested quantities refill to par and can be changed on the PO form.</p>
+      {groups.length === 0 && noSupplier.length === 0 && <p className="text-xs text-fg">Nothing is out of stock or below par.</p>}
       <div className="space-y-4">
         {groups.map((g) => {
           const checked = g.items.filter((i) => !unchecked.has(i.row.material.id)).map((i) => i.row.material.id);
           return (
-            <section key={g.supplier.id} className="rounded-md border border-zinc-200" data-testid="shortage-group" data-supplier-id={g.supplier.id}>
-              <div className="flex items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-3 py-2">
-                <p className="text-sm font-semibold text-black">{g.supplier.name}</p>
+            <section key={g.supplier.id} className="rounded-md border border-line" data-testid="shortage-group" data-supplier-id={g.supplier.id}>
+              <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-muted px-3 py-2">
+                <p className="text-sm font-semibold text-fg">{g.supplier.name}</p>
                 <button type="button" className={btnPrimary} disabled={checked.length === 0} onClick={() => onCreatePo(g.supplier.id, checked)}>
                   Create PO
                 </button>
               </div>
-              <table className="min-w-full text-left text-xs text-black">
+              <table className="min-w-full text-left text-xs text-fg">
                 <thead className="text-[11px]">
                   <tr>
                     <th className="w-8 px-3 py-1" aria-label="Include" />
@@ -692,7 +692,7 @@ export function ShortagesModal({
                 </thead>
                 <tbody>
                   {g.items.map(({ row, suggested }) => (
-                    <tr key={row.material.id} className="border-t border-zinc-100">
+                    <tr key={row.material.id} className="border-t border-line-soft">
                       <td className="px-3 py-1">
                         <input
                           type="checkbox"
@@ -722,9 +722,9 @@ export function ShortagesModal({
         {noSupplier.length > 0 && (
           <section className="rounded-md border border-amber-300" data-testid="shortage-no-supplier">
             <div className="border-b border-amber-300 bg-amber-50 px-3 py-2">
-              <p className="text-sm font-semibold text-black">No supplier yet</p>
+              <p className="text-sm font-semibold text-fg">No supplier yet</p>
             </div>
-            <ul className="divide-y divide-zinc-100 text-xs text-black">
+            <ul className="divide-y divide-line-soft text-xs text-fg">
               {noSupplier.map((row) => (
                 <li key={row.material.id} className="flex items-center justify-between gap-2 px-3 py-1.5">
                   <span className="flex items-center gap-2">
@@ -817,7 +817,7 @@ export function EquipmentModal({
           <Text name="name" text="Equipment name" required value={name} onChange={setName} error={errors.name} />
           <div>
             <label className={label} htmlFor="equipment-category">
-              Category <span className="text-red-700">*</span>
+              Category <span className="text-danger-700">*</span>
             </label>
             <select id="equipment-category" className={input} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               {categories.map((c) => (
@@ -832,7 +832,7 @@ export function EquipmentModal({
           {categoryId === NEW_CATEGORY && <Text name="new_category" text="New category name" value={newCategory} onChange={setNewCategory} error={errors.category} />}
           <Notes name="description" text="Description or model notes" value={description} onChange={setDescription} error={errors.description} />
           {error && (
-            <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+            <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
               {error}
             </p>
           )}
@@ -910,9 +910,9 @@ export function CategoriesModal({
 
   return (
     <Dialog title="Manage categories" onClose={onClose}>
-      <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200" data-testid="categories-list">
+      <ul className="divide-y divide-line-soft rounded-md border border-line" data-testid="categories-list">
         {categories.map(({ category: c, count }, i) => (
-          <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-xs text-black" data-testid="category-row">
+          <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 text-xs text-fg" data-testid="category-row">
             {editing?.id === c.id ? (
               <span className="flex flex-1 items-center gap-1">
                 <input className={input} value={editing.name} onChange={(e) => setEditing({ id: c.id, name: e.target.value })} aria-label={`New name for ${c.name}`} />
@@ -965,7 +965,7 @@ export function CategoriesModal({
         </button>
       </div>
       {error && (
-        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="mt-2 rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {error}
         </p>
       )}
@@ -1012,7 +1012,7 @@ export function DeleteEquipmentDialog({ equipmentId, onClose, onDeleted }: { equ
   };
   return (
     <Dialog title={preview ? `Delete ${preview.equipment_name}?` : "Delete equipment?"} onClose={working ? () => undefined : onClose}>
-      <div className="space-y-3 text-xs text-black" data-testid="delete-equipment-dialog">
+      <div className="space-y-3 text-xs text-fg" data-testid="delete-equipment-dialog">
         {!preview && !error && <p>Loading…</p>}
         {preview && (
           <>
@@ -1048,7 +1048,7 @@ export function DeleteEquipmentDialog({ equipmentId, onClose, onDeleted }: { equ
           </>
         )}
         {error && (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
             {error}
           </p>
         )}

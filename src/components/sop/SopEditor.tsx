@@ -11,9 +11,9 @@ import { HIGHLIGHT_COLORS, TEXT_COLORS, isAllowedLink, type DocNode } from "@/li
 import "@/components/sop/sopDocument.css";
 
 const btn =
-  "inline-flex h-7 min-w-7 items-center justify-center rounded border border-transparent px-1.5 text-xs font-medium text-black hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-7 min-w-7 items-center justify-center rounded border border-transparent px-1.5 text-xs font-medium text-fg hover:bg-surface-strong disabled:cursor-not-allowed disabled:opacity-70";
 const btnActive = "border-emerald-500 bg-emerald-50";
-const sep = <span className="mx-1 h-5 w-px bg-zinc-300" aria-hidden />;
+const sep = <span className="mx-1 h-5 w-px bg-surface-strongest" aria-hidden />;
 
 export type SopEditorHandle = { editor: Editor | null };
 
@@ -94,10 +94,10 @@ export function SopEditor({
   editorInstance.current = editor;
   if (editorRef) editorRef.current = editor;
 
-  if (!editor) return <p className="p-4 text-xs text-black">Loading editor…</p>;
+  if (!editor) return <p className="p-4 text-xs text-fg">Loading editor…</p>;
 
   return (
-    <div className="rounded-md border border-zinc-200 bg-white">
+    <div className="rounded-md border border-line bg-surface">
       <Toolbar editor={editor} onPickImage={(files) => insertImages(editor, files)} />
       <FormulaTableSettings editor={editor} />
       <TableControls editor={editor} />
@@ -168,7 +168,7 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: (files:
   };
 
   return (
-    <div className="sop-no-print sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b border-zinc-200 bg-white p-1.5">
+    <div className="sop-no-print sticky top-0 z-20 flex flex-wrap items-center gap-0.5 border-b border-line bg-surface p-1.5">
       <button type="button" className={btn} title="Undo (Ctrl+Z)" disabled={!s.canUndo} onClick={() => editor.chain().focus().undo().run()}>↶</button>
       <button type="button" className={btn} title="Redo (Ctrl+Y)" disabled={!s.canRedo} onClick={() => editor.chain().focus().redo().run()}>↷</button>
       {sep}
@@ -176,7 +176,7 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: (files:
         aria-label="Text style"
         value={style}
         onChange={(e) => setStyle(e.target.value)}
-        className="h-7 rounded border border-zinc-300 bg-white px-1 text-xs text-black"
+        className="h-7 rounded border border-line-strong bg-surface px-1 text-xs text-fg"
       >
         <option value="p">Normal text</option>
         <option value="h1">Heading 1</option>
@@ -189,31 +189,31 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: (files:
       <button type="button" className={`${btn} underline ${s.underline ? btnActive : ""}`} title="Underline (Ctrl+U)" onClick={() => editor.chain().focus().toggleUnderline().run()}>U</button>
       <button type="button" className={`${btn} line-through ${s.strike ? btnActive : ""}`} title="Strikethrough" onClick={() => editor.chain().focus().toggleStrike().run()}>S</button>
       {sep}
-      <span className="mr-1 text-[10px] font-medium text-black">Text</span>
+      <span className="mr-1 text-[10px] font-medium text-fg">Text</span>
       {TEXT_COLORS.map((c) => (
         <button
           key={c.value}
           type="button"
           title={`Text color: ${c.name}`}
           aria-label={`Text color ${c.name}`}
-          className={`h-5 w-5 rounded-full border ${(s.color ?? "#000000").toLowerCase() === c.value ? "border-black ring-2 ring-emerald-500" : "border-zinc-300"}`}
+          className={`h-5 w-5 rounded-full border ${(s.color ?? "#000000").toLowerCase() === c.value ? "border-black ring-2 ring-emerald-600" : "border-line-strong"}`}
           style={{ backgroundColor: c.value }}
           onClick={() => (c.value === "#000000" ? editor.chain().focus().unsetColor().run() : editor.chain().focus().setColor(c.value).run())}
         />
       ))}
-      <span className="ml-2 mr-1 text-[10px] font-medium text-black">Highlight</span>
+      <span className="ml-2 mr-1 text-[10px] font-medium text-fg">Highlight</span>
       {HIGHLIGHT_COLORS.map((c) => (
         <button
           key={c.value}
           type="button"
           title={`Highlight: ${c.name}`}
           aria-label={`Highlight ${c.name}`}
-          className="h-5 w-5 rounded border border-zinc-300"
+          className="h-5 w-5 rounded border border-line-strong"
           style={{ backgroundColor: c.value }}
           onClick={() => editor.chain().focus().setHighlight({ color: c.value }).run()}
         />
       ))}
-      <button type="button" title="No highlight" aria-label="No highlight" className="h-5 w-5 rounded border border-zinc-300 bg-white text-[10px] text-black" onClick={() => editor.chain().focus().unsetHighlight().run()}>
+      <button type="button" title="No highlight" aria-label="No highlight" className="h-5 w-5 rounded border border-line-strong bg-surface text-[10px] text-fg" onClick={() => editor.chain().focus().unsetHighlight().run()}>
         ⦸
       </button>
       {sep}
@@ -269,7 +269,7 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: (files:
       </button>
       <button
         type="button"
-        className={`${btn} border-emerald-600 text-emerald-900`}
+        className={`${btn} border-emerald-600 text-success-900`}
         title="Insert a formula table generated from a product's current formula"
         onClick={() => editor.chain().focus().insertFormulaTable({ productId: ctx.defaultProductId }).run()}
       >
@@ -280,28 +280,28 @@ function Toolbar({ editor, onPickImage }: { editor: Editor; onPickImage: (files:
       <button type="button" className={btn} title="Move block down (Alt+Down)" onClick={() => editor.chain().focus().moveBlockDown().run()}>↓ Move down</button>
 
       {linkOpen && (
-        <div className="flex w-full flex-wrap items-center gap-2 border-t border-zinc-200 pt-1.5">
+        <div className="flex w-full flex-wrap items-center gap-2 border-t border-line pt-1.5">
           <input
             autoFocus
             value={linkUrl}
             onChange={(e) => setLinkUrl(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && applyLink()}
             placeholder="https://… or mailto:…"
-            className="h-7 w-72 rounded border border-zinc-300 px-2 text-xs text-black"
+            className="h-7 w-72 rounded border border-line-strong px-2 text-xs text-fg"
           />
-          <button type="button" className={`${btn} border-zinc-300`} onClick={applyLink}>Apply</button>
-          <button type="button" className={`${btn} border-zinc-300`} onClick={() => { editor.chain().focus().extendMarkRange("link").unsetLink().run(); setLinkOpen(false); }}>Remove link</button>
-          {linkError && <span className="text-xs text-red-600">{linkError}</span>}
+          <button type="button" className={`${btn} border-line-strong`} onClick={applyLink}>Apply</button>
+          <button type="button" className={`${btn} border-line-strong`} onClick={() => { editor.chain().focus().extendMarkRange("link").unsetLink().run(); setLinkOpen(false); }}>Remove link</button>
+          {linkError && <span className="text-xs text-danger-600">{linkError}</span>}
         </div>
       )}
       {tableDialog && (
-        <div className="flex w-full flex-wrap items-center gap-2 border-t border-zinc-200 pt-1.5 text-xs text-black">
-          <label>Rows <input type="number" min={1} max={100} value={rows} onChange={(e) => setRows(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} className="ml-1 h-7 w-14 rounded border border-zinc-300 px-1" /></label>
-          <label>Columns <input type="number" min={1} max={20} value={cols} onChange={(e) => setCols(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} className="ml-1 h-7 w-14 rounded border border-zinc-300 px-1" /></label>
+        <div className="flex w-full flex-wrap items-center gap-2 border-t border-line pt-1.5 text-xs text-fg">
+          <label>Rows <input type="number" min={1} max={100} value={rows} onChange={(e) => setRows(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} className="ml-1 h-7 w-14 rounded border border-line-strong px-1" /></label>
+          <label>Columns <input type="number" min={1} max={20} value={cols} onChange={(e) => setCols(Math.max(1, Math.min(20, Number(e.target.value) || 1)))} className="ml-1 h-7 w-14 rounded border border-line-strong px-1" /></label>
           <label className="flex items-center gap-1"><input type="checkbox" checked={withHeader} onChange={(e) => setWithHeader(e.target.checked)} /> Header row</label>
           <button
             type="button"
-            className={`${btn} border-zinc-300`}
+            className={`${btn} border-line-strong`}
             onClick={() => {
               editor.chain().focus().insertTable({ rows, cols, withHeaderRow: withHeader }).run();
               editor.view.focus(); // focus now, so typing goes straight into the first cell
@@ -321,7 +321,7 @@ function TableControls({ editor }: { editor: Editor }) {
   if (!inTable) return null;
   const c = () => editor.chain().focus();
   return (
-    <div className="sop-no-print flex flex-wrap items-center gap-0.5 border-b border-zinc-200 bg-zinc-50 p-1.5 text-xs text-black">
+    <div className="sop-no-print flex flex-wrap items-center gap-0.5 border-b border-line bg-surface-muted p-1.5 text-xs text-fg">
       <span className="mr-1 font-semibold">Table:</span>
       <button type="button" className={btn} onClick={() => c().addRowBefore().run()}>+ Row above</button>
       <button type="button" className={btn} onClick={() => c().addRowAfter().run()}>+ Row below</button>
@@ -334,7 +334,7 @@ function TableControls({ editor }: { editor: Editor }) {
       <button type="button" className={btn} onClick={() => c().toggleHeaderRow().run()}>Header row on/off</button>
       <button type="button" className={btn} onClick={() => c().mergeOrSplit().run()}>Merge/split cells</button>
       {sep}
-      <button type="button" className={`${btn} text-red-700`} onClick={() => c().deleteTable().run()}>Delete table</button>
+      <button type="button" className={`${btn} text-danger-700`} onClick={() => c().deleteTable().run()}>Delete table</button>
     </div>
   );
 }
@@ -371,14 +371,14 @@ function FormulaTableSettings({ editor }: { editor: Editor }) {
   const known = selected.productId ? ctx.products.find((p) => p.id === selected.productId) : null;
 
   return (
-    <div className="sop-no-print flex flex-wrap items-center gap-3 border-b border-emerald-200 bg-emerald-50 p-2 text-xs text-black">
+    <div className="sop-no-print flex flex-wrap items-center gap-3 border-b border-emerald-200 bg-emerald-50 p-2 text-xs text-fg">
       <span className="font-semibold">Formula table settings</span>
       <label className="flex items-center gap-1">
         Product
         <select
           value={selected.productId ?? ""}
           onChange={(e) => update({ productId: e.target.value || null })}
-          className="h-7 rounded border border-zinc-300 bg-white px-1 text-xs text-black"
+          className="h-7 rounded border border-line-strong bg-surface px-1 text-xs text-fg"
         >
           <option value="">Choose a BotanIQals product…</option>
           {selected.productId && !known && <option value={selected.productId}>(removed product)</option>}
@@ -394,10 +394,10 @@ function FormulaTableSettings({ editor }: { editor: Editor }) {
         Show source caption
       </label>
       {live?.status === "ok" && live.bomDiffers && (
-        <span className="rounded border border-amber-400 bg-amber-50 px-2 py-0.5 font-medium text-black">⚠ Products &amp; BOM differs from this formula.</span>
+        <span className="rounded border border-amber-400 bg-amber-50 px-2 py-0.5 font-medium text-fg">⚠ Products &amp; BOM differs from this formula.</span>
       )}
-      <span className="text-black">Columns: 1, 20, 40 … 200 units. Numbers update automatically from the latest finalized formula.</span>
-      <button type="button" className={`${btn} ml-auto text-red-700`} onClick={() => editor.chain().focus().deleteSelection().run()}>
+      <span className="text-fg">Columns: 1, 20, 40 … 200 units. Numbers update automatically from the latest finalized formula.</span>
+      <button type="button" className={`${btn} ml-auto text-danger-700`} onClick={() => editor.chain().focus().deleteSelection().run()}>
         Remove table
       </button>
     </div>

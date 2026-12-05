@@ -31,25 +31,25 @@ export default function CompleteProfilePage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center text-black">
+    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center text-fg">
       <form onSubmit={submit} className="space-y-4" data-testid="complete-profile">
         <div>
-          <h1 className="text-xl font-semibold text-black">Your name</h1>
-          <p className="mt-1 text-sm text-black">Your name is recorded on the logs, reviews and documents you complete. Enter it once to continue.</p>
+          <h1 className="text-xl font-semibold text-fg">Your name</h1>
+          <p className="mt-1 text-sm text-fg">Your name is recorded on the logs, reviews and documents you complete. Enter it once to continue.</p>
         </div>
         <div>
-          <label htmlFor="first-name" className="mb-1 block text-sm font-medium text-black">First name</label>
+          <label htmlFor="first-name" className="mb-1 block text-sm font-medium text-fg">First name</label>
           <input id="first-name" required value={first} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name"
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-black" />
+            className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-fg" />
         </div>
         <div>
-          <label htmlFor="last-name" className="mb-1 block text-sm font-medium text-black">Last name</label>
+          <label htmlFor="last-name" className="mb-1 block text-sm font-medium text-fg">Last name</label>
           <input id="last-name" required value={last} onChange={(e) => setLast(e.target.value)} autoComplete="family-name"
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-black" />
+            className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-fg" />
         </div>
-        {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
+        {error && <p className="text-sm text-danger-700" role="alert">{error}</p>}
         <button type="submit" disabled={saving || !first.trim() || !last.trim()}
-          className="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+          className="w-full rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70">
           {saving ? "Saving…" : "Continue"}
         </button>
       </form>

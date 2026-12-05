@@ -5,15 +5,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { createTestBoxes, FIX } from "./helpers/fulfillmentDb";
+import { applyAddressCheckMigration, markAddressChecked, TEST_ADDRESS } from "./helpers/addressCheckDb";
 import { createBatchDb as createFulfillmentDb, seedBatch, trackProducts } from "./helpers/batchDb";
 
 const h = vi.hoisted(() => ({
   db: null as any,
+  liveAddress: null as Record<string, string | null> | null,
   easypostBuys: 0,
   easypostRefunds: 0,
   shopifyCalls: [] as string[],
 }));
 
+// The live Shopify address the buy-label route compares with the saved Google Maps check.
+vi.mock("@/lib/fulfillmentOrder", async (orig) => ({
+  ...(await orig<typeof import("@/lib/fulfillmentOrder")>()),
+  fetchLiveShippingAddress: async () => h.liveAddress,
+}));
 vi.mock("@/lib/supabaseAdmin", () => ({
   get supabaseAdmin() {
     return h.db;
@@ -94,6 +101,9 @@ beforeEach(async () => {
   const created = await createFulfillmentDb();
   pg = created.pg;
   h.db = created.client;
+  await applyAddressCheckMigration(pg);
+  await markAddressChecked(pg, ["TEST-1", "TEST-2", "TEST-U", "TEST-BIG"]);
+  h.liveAddress = { ...TEST_ADDRESS };
   h.easypostBuys = 0;
   h.easypostRefunds = 0;
   h.shopifyCalls = [];
@@ -154,6 +164,41 @@ describe("Generate Label gating (server side)", () => {
     // bought before this build); it is blocked only by the active-label rule.
     const r = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-INFLIGHT-GEN"));
     expect((await r.json()).code).toBe("label_exists");
+  });
+});
+
+describe("Google Maps address check (server side)", () => {
+  it("rejects a purchase when the address was never checked, before EasyPost is called", async () => {
+    await pick(req({ boxId: boxes[901] }), ctx("TEST-2"));
+    await pg.query(`update order_status set address_verified_at = null, address_verified_hash = null where shopify_order_id = 'TEST-2'`);
+    const r = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-2"));
+    expect(r.status).toBe(409);
+    expect(await r.json()).toMatchObject({ code: "address_not_checked", error: expect.stringMatching(/^Check the address on Google Maps first/) });
+    expect(h.easypostBuys).toBe(0);
+    expect(await status("TEST-2")).toBe("picked");
+    // The refused attempt does not leave a purchase "in progress".
+    await markAddressChecked(pg, ["TEST-2"]);
+    expect((await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-2"))).status).toBe(200);
+    expect(h.easypostBuys).toBe(1);
+  });
+
+  it("rejects a stale check (the address changed after it was checked) and succeeds once the new address is checked", async () => {
+    await pick(req({ boxId: boxes[901] }), ctx("TEST-1"));
+    h.liveAddress = { ...TEST_ADDRESS, zip: "19701" };
+    const stale = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-1"));
+    expect(stale.status).toBe(409);
+    expect((await stale.json()).code).toBe("address_not_checked");
+    expect(h.easypostBuys).toBe(0);
+    await markAddressChecked(pg, ["TEST-1"], h.liveAddress);
+    const ok = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-1"));
+    expect(ok.status).toBe(200);
+    expect(await status("TEST-1")).toBe("label_generated");
+  });
+
+  it("ignores case and spacing differences in the live address", async () => {
+    await pick(req({ boxId: boxes[901] }), ctx("TEST-1"));
+    h.liveAddress = { ...TEST_ADDRESS, address1: "  100  EXAMPLE street ", city: "TESTVILLE" };
+    expect((await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-1"))).status).toBe(200);
   });
 });
 

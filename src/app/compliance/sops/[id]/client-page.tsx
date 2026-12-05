@@ -17,7 +17,7 @@ import "@/components/sop/sopDocument.css";
 // is loaded client-side only — never during SSR.
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <p className="pt-8 text-center text-xs text-black">Loading viewer…</p>,
+  loading: () => <p className="pt-8 text-center text-xs text-fg">Loading viewer…</p>,
 });
 
 type SopDetail = {
@@ -249,20 +249,20 @@ export default function SopViewerPage() {
 
   return (
     <AuthGuard>
-      <div className="sop-print-root mx-auto max-w-5xl space-y-4 text-black">
-        <Link href="/compliance/sops" className="sop-no-print inline-block text-[11px] font-medium text-emerald-800 underline">
+      <div className="sop-print-root mx-auto max-w-5xl space-y-4 text-fg">
+        <Link href="/compliance/sops" className="sop-no-print inline-block text-[11px] font-medium text-success-800 underline">
           ← Back to library
         </Link>
 
         {loading && !sop ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-xs text-red-600" role="alert">{loadError}</p>
+          <p className="text-xs text-danger-600" role="alert">{loadError}</p>
         ) : sop ? (
           <>
             <div className="sop-no-print flex flex-wrap items-center justify-end gap-2">
               {sop.has_draft && (
-                <span className="mr-auto rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-black">
+                <span className="mr-auto rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-fg">
                   A draft with unpublished changes exists.
                 </span>
               )}
@@ -273,7 +273,7 @@ export default function SopViewerPage() {
                 Edit
               </Link>
               {selectedVersion?.has_file && (
-                <button type="button" onClick={handleDownload} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black shadow-sm hover:bg-zinc-50">
+                <button type="button" onClick={handleDownload} className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-sm hover:bg-surface-muted">
                   Download
                 </button>
               )}
@@ -281,16 +281,16 @@ export default function SopViewerPage() {
                 type="button"
                 onClick={handlePrint}
                 disabled={!selectedVersion || printing || (selectedVersion.has_file ? !viewUrl : !showingDoc)}
-                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {printing ? "Preparing…" : selectedVersion?.has_file ? "Print" : "Print / Save as PDF"}
               </button>
             </div>
 
             {/* Document header block (prints on the first page). */}
-            <div className="sop-header-block rounded-md border border-zinc-300 bg-white p-3">
-              <h1 className="text-2xl font-semibold text-black">{sop.title}</h1>
-              <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-black sm:grid-cols-3">
+            <div className="sop-header-block rounded-md border border-line-strong bg-surface p-3">
+              <h1 className="text-2xl font-semibold text-fg">{sop.title}</h1>
+              <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-fg sm:grid-cols-3">
                 <div><dt className="font-semibold">SOP number</dt><dd>{sop.sop_number || "—"}</dd></div>
                 <div><dt className="font-semibold">Version</dt><dd>{selectedVersion ? `v${selectedVersion.version_number}${selectedVersion.is_current ? " (current)" : ""}` : "Not published"}</dd></div>
                 <div><dt className="font-semibold">Effective date</dt><dd>{selectedVersion?.effective_date ? formatDate(selectedVersion.effective_date) : "—"}</dd></div>
@@ -301,7 +301,7 @@ export default function SopViewerPage() {
             </div>
 
             {selectedVersion && !selectedVersion.is_current && currentVersion && (
-              <div className="sop-no-print rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-black">
+              <div className="sop-no-print rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-fg">
                 You are viewing an older version (v{selectedVersion.version_number}). Current version is v{currentVersion.version_number}.{" "}
                 <button type="button" className="font-medium underline" onClick={() => setSelectedVersionId(currentVersion.id)}>
                   View current
@@ -311,10 +311,10 @@ export default function SopViewerPage() {
 
             <div className="flex flex-col gap-4 lg:flex-row-reverse lg:items-start">
               {/* Version history: always visible */}
-              <aside className="sop-no-print w-full shrink-0 rounded-md border border-zinc-200 bg-white p-2 lg:w-72">
-                <h2 className="px-1 pb-1 text-xs font-semibold text-black">Version history ({versions.length})</h2>
+              <aside className="sop-no-print w-full shrink-0 rounded-md border border-line bg-surface p-2 lg:w-72">
+                <h2 className="px-1 pb-1 text-xs font-semibold text-fg">Version history ({versions.length})</h2>
                 {versions.length === 0 ? (
-                  <p className="px-1 text-xs text-black">Not published yet.{sop.has_draft ? " Open the editor to publish the draft." : ""}</p>
+                  <p className="px-1 text-xs text-fg">Not published yet.{sop.has_draft ? " Open the editor to publish the draft." : ""}</p>
                 ) : (
                   <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
                     {versions.map((v) => (
@@ -322,7 +322,7 @@ export default function SopViewerPage() {
                         <button
                           type="button"
                           onClick={() => setSelectedVersionId(v.id)}
-                          className={`w-full rounded px-2 py-1.5 text-left text-xs text-black hover:bg-zinc-50 ${v.id === selectedVersionId ? "bg-emerald-50 ring-1 ring-emerald-500" : ""}`}
+                          className={`w-full rounded px-2 py-1.5 text-left text-xs text-fg hover:bg-surface-muted ${v.id === selectedVersionId ? "bg-emerald-50 ring-1 ring-emerald-600" : ""}`}
                         >
                           <span className="font-semibold">v{v.version_number}</span>
                           {v.is_current && <span className="ml-1 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[10px] text-white">current</span>}
@@ -338,15 +338,15 @@ export default function SopViewerPage() {
 
               <section className="min-w-0 flex-1">
                 {urlLoading ? (
-                  <p className="pt-8 text-center text-xs text-black">Loading…</p>
+                  <p className="pt-8 text-center text-xs text-fg">Loading…</p>
                 ) : urlError ? (
-                  <p className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-red-700" role="alert">
+                  <p className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-danger-700" role="alert">
                     {urlError}
                   </p>
                 ) : selectedVersion?.has_file && viewUrl ? (
                   <PdfViewer key={selectedVersion.id} fileUrl={viewUrl} />
                 ) : showingDoc && docContent ? (
-                  <div className="rounded-md border border-zinc-200 bg-white p-4 print:border-0 print:p-0">
+                  <div className="rounded-md border border-line bg-surface p-4 print:border-0 print:p-0">
                     <SopRenderProvider mode="snapshot" snapshot={docContent.snapshot} products={[]} supabase={supabase} getToken={getToken}>
                       <SopDocumentRenderer doc={docContent.content} />
                     </SopRenderProvider>
@@ -358,7 +358,7 @@ export default function SopViewerPage() {
             <iframe ref={printFrameRef} className="hidden" title="Print" />
           </>
         ) : (
-          <p className="text-xs text-black">SOP not found.</p>
+          <p className="text-xs text-fg">SOP not found.</p>
         )}
       </div>
     </AuthGuard>

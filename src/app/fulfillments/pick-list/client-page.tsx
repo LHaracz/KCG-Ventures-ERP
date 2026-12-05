@@ -199,11 +199,11 @@ export default function PickListPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-6xl space-y-5 text-black">
+      <div className="mx-auto max-w-6xl space-y-5 text-fg">
         <section className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-black">Pick List</h1>
-            <p className="text-sm text-black">
+            <h1 className="mb-1 text-2xl font-semibold text-fg">Pick List</h1>
+            <p className="text-sm text-fg">
               Orders waiting to be picked. Pull the items, put them in a staging box, choose that box, and mark the order picked.
             </p>
           </div>
@@ -212,10 +212,10 @@ export default function PickListPage() {
           </Link>
         </section>
 
-        <section className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="space-y-3 rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
             <div>
-              <label htmlFor="pick-search" className="mb-1 block text-xs font-medium text-black">
+              <label htmlFor="pick-search" className="mb-1 block text-xs font-medium text-fg">
                 Search order # or customer
               </label>
               <input
@@ -227,8 +227,8 @@ export default function PickListPage() {
               />
             </div>
             <div>
-              <span className="mb-1 block text-xs font-medium text-black">Start from</span>
-              <div className="inline-flex overflow-hidden rounded-md border border-zinc-300" role="group" aria-label="Start from">
+              <span className="mb-1 block text-xs font-medium text-fg">Start from</span>
+              <div className="inline-flex overflow-hidden rounded-md border border-line-strong" role="group" aria-label="Start from">
                 {(["Top", "Bottom"] as const).map((label) => {
                   const active = (label === "Bottom") === fromBottom;
                   return (
@@ -237,7 +237,7 @@ export default function PickListPage() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setFromBottom(label === "Bottom")}
-                      className={`px-4 py-2 text-sm font-medium ${active ? "bg-emerald-600 text-white" : "bg-white text-black hover:bg-zinc-50"}`}
+                      className={`px-4 py-2 text-sm font-medium ${active ? "bg-emerald-700 text-white" : "bg-surface text-fg hover:bg-surface-muted"}`}
                     >
                       {label}
                     </button>
@@ -245,7 +245,7 @@ export default function PickListPage() {
                 })}
               </div>
             </div>
-            <label className="flex items-center gap-2 pb-2 text-sm text-black">
+            <label className="flex items-center gap-2 pb-2 text-sm text-fg">
               <input
                 type="checkbox"
                 checked={includeFlagged}
@@ -260,13 +260,13 @@ export default function PickListPage() {
 
         <section className="space-y-3">
           {loading && !data ? (
-            <p className="text-sm text-black">Loading orders…</p>
+            <p className="text-sm text-fg">Loading orders…</p>
           ) : error && !data ? (
-            <p className="text-sm text-red-700" role="alert">
+            <p className="text-sm text-danger-700" role="alert">
               {error}
             </p>
           ) : rows.length === 0 ? (
-            <p className="rounded-lg border border-zinc-200 bg-white p-4 text-sm text-black">Nothing waiting to be picked.</p>
+            <p className="rounded-lg border border-line bg-surface p-4 text-sm text-fg">Nothing waiting to be picked.</p>
           ) : (
             <ul className="space-y-3" aria-label="Orders to pick">
               {rows.map((o) => {
@@ -278,34 +278,34 @@ export default function PickListPage() {
                   <li
                     key={o.orderId}
                     data-testid={`pick-row-${o.orderId}`}
-                    className={`rounded-lg border bg-white p-4 shadow-sm ${o.isFlagged ? "border-red-300" : "border-zinc-200"}`}
+                    className={`rounded-lg border bg-surface p-4 shadow-sm ${o.isFlagged ? "border-red-300" : "border-line"}`}
                   >
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <FeatureLink feature="fulfillment.orders" fallback={<span className="text-base font-semibold text-black">{o.name}</span>} href={`/fulfillments/${o.orderId}`} className="text-base font-semibold text-black underline">
+                          <FeatureLink feature="fulfillment.orders" fallback={<span className="text-base font-semibold text-fg">{o.name}</span>} href={`/fulfillments/${o.orderId}`} className="text-base font-semibold text-fg underline">
                             {o.name}
                           </FeatureLink>
                           {o.isFlagged && <StatusBadge status={o.status} isFlagged flaggedReason={o.flaggedReason} />}
                         </div>
-                        <p className="text-sm text-black">{formatNyDate(o.createdAt)}</p>
-                        <p className="text-sm text-black">{o.customerName}</p>
-                        <p className="text-sm text-black">Product weight: {o.totalProductWeightOz.toFixed(1)} oz</p>
+                        <p className="text-sm text-fg">{formatNyDate(o.createdAt)}</p>
+                        <p className="text-sm text-fg">{o.customerName}</p>
+                        <p className="text-sm text-fg">Product weight: {o.totalProductWeightOz.toFixed(1)} oz</p>
                         <div className="pt-1">
                           <PackageBadge pkg={o.packaging} />
                           {o.packaging.key === "needs_review" && (
-                            <p className="mt-1 text-xs text-black">{o.packaging.reason}</p>
+                            <p className="mt-1 text-xs text-fg">{o.packaging.reason}</p>
                           )}
                         </div>
                       </div>
                       <div>
-                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-black">Pull from shelves</p>
+                        <p className="mb-1 text-xs font-medium uppercase tracking-wide text-fg">Pull from shelves</p>
                         {o.batchPlan?.emptiesBatchIds.length ? (
-                          <span className="mb-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-black" data-testid="box-empties">
+                          <span className="mb-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg" data-testid="box-empties">
                             Box empties with this order
                           </span>
                         ) : null}
-                        <ul className="space-y-1 text-sm text-black">
+                        <ul className="space-y-1 text-sm text-fg">
                           {o.components.map((c) => {
                             const line = o.batchPlan?.lines.find((l) => l.productId === c.productId);
                             const ov = overrides[o.orderId]?.byProduct[c.productId];
@@ -323,10 +323,10 @@ export default function PickListPage() {
                                     {qtyText}x {c.productName}:
                                   </span>{" "}
                                   {parts.length === 1 ? `pull from Batch ${parts[0].batchCode}` : parts.map((p) => `Batch ${p.batchCode} x${p.qty}`).join(", ")}
-                                  {ov && <span className="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-black">Different batch</span>}
+                                  {ov && <span className="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-fg">Different batch</span>}
                                   <button
                                     type="button"
-                                    className="ml-2 text-xs text-emerald-800 underline"
+                                    className="ml-2 text-xs text-success-800 underline"
                                     onClick={() => setOverrideEditor({ order: o, line })}
                                   >
                                     Picked from a different batch
@@ -348,7 +348,7 @@ export default function PickListPage() {
                             );
                           })}
                           {o.unmappedLineItems.map((name) => (
-                            <li key={`u-${name}`} className="rounded bg-amber-50 px-1 text-black">
+                            <li key={`u-${name}`} className="rounded bg-amber-50 px-1 text-fg">
                               ⚠ Unmapped: {name}
                             </li>
                           ))}
@@ -380,37 +380,37 @@ export default function PickListPage() {
                           {busy ? "Marking…" : "Mark as Picked"}
                         </button>
                         {unmapped ? (
-                          <p className="text-xs text-black">
+                          <p className="text-xs text-fg">
                             Map the line item before picking.{" "}
-                            <FeatureLink feature="fulfillment.sales_data" fallback={<span className="text-black">Ask an admin to map this line item</span>}
+                            <FeatureLink feature="fulfillment.sales_data" fallback={<span className="text-fg">Ask an admin to map this line item</span>}
                               href={`/settings/variant-mapping?lineitem=${encodeURIComponent(o.unmappedLineItems[0])}`}
-                              className="font-medium text-emerald-800 underline"
+                              className="font-medium text-success-800 underline"
                             >
                               Variant Mapping
                             </FeatureLink>
                           </p>
                         ) : o.isFlagged && o.flagSource === "auto_out_of_stock" ? (
-                          <p className="text-xs text-black">
+                          <p className="text-xs text-fg">
                             Item(s) out of stock. Picking unlocks once stock is counted or added.{" "}
-                            <Link href={COUNT_BOXES_HREF} className="font-medium text-emerald-800 underline">
+                            <Link href={COUNT_BOXES_HREF} className="font-medium text-success-800 underline">
                               Count boxes
                             </Link>
                           </p>
                         ) : o.isFlagged ? (
-                          <p className="text-xs text-black">Unflag this order before picking.</p>
+                          <p className="text-xs text-fg">Unflag this order before picking.</p>
                         ) : !selectedBox ? (
-                          <p className="text-xs text-black">Choose a staging box first.</p>
+                          <p className="text-xs text-fg">Choose a staging box first.</p>
                         ) : null}
                         {msg && (
                           <p
-                            className={`rounded-md px-2 py-1 text-xs text-black ${msg.tone === "error" ? "bg-red-50 ring-1 ring-red-300" : "bg-amber-50 ring-1 ring-amber-300"}`}
+                            className={`rounded-md px-2 py-1 text-xs text-fg ${msg.tone === "error" ? "bg-red-50 ring-1 ring-red-300" : "bg-amber-50 ring-1 ring-amber-300"}`}
                             role={msg.tone === "error" ? "alert" : "status"}
                           >
                             {msg.text}
                             {msg.link && (
                               <>
                                 {" "}
-                                <Link href={msg.link.href} className="font-medium text-emerald-800 underline">
+                                <Link href={msg.link.href} className="font-medium text-success-800 underline">
                                   {msg.link.label}
                                 </Link>
                               </>
@@ -471,12 +471,12 @@ export default function PickListPage() {
 
         {returnTarget && (
           <Modal title="Return to picking" onClose={() => setReturnTarget(null)}>
-            <p className="text-sm text-black">
+            <p className="text-sm text-fg">
               Return order {returnTarget.orderName} to picking? The items need to go back on the shelves and{" "}
               {returnTarget.boxLabel} will be freed.
             </p>
             {returnError && (
-              <p className="mt-2 text-sm text-red-700" role="alert">
+              <p className="mt-2 text-sm text-danger-700" role="alert">
                 {returnError}
               </p>
             )}
@@ -503,14 +503,14 @@ function RecentlyPicked({
   onReturn: (p: { orderId: string; orderName: string; boxLabel: string }) => void;
 }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-3 text-sm font-semibold text-black">Recently picked</h2>
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+      <h2 className="mb-3 text-sm font-semibold text-fg">Recently picked</h2>
       {picks.length === 0 ? (
-        <p className="text-sm text-black">No picks yet.</p>
+        <p className="text-sm text-fg">No picks yet.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm text-black">
-            <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-black">
+          <table className="min-w-full text-left text-sm text-fg">
+            <thead className="bg-surface-muted text-xs uppercase tracking-wide text-fg">
               <tr>
                 <th className="px-3 py-2 font-medium">Order</th>
                 <th className="px-3 py-2 font-medium">Box</th>
@@ -523,7 +523,7 @@ function RecentlyPicked({
               {picks.map((p) => {
                 const canReturn = p.open && (p.status === "picked" || p.status === null);
                 return (
-                  <tr key={`${p.orderId}-${p.assignedAt}`} className="border-b border-zinc-100">
+                  <tr key={`${p.orderId}-${p.assignedAt}`} className="border-b border-line-soft">
                     <td className="px-3 py-2">
                       <FeatureLink feature="fulfillment.orders" fallback={<span>{p.orderName}</span>} href={`/fulfillments/${p.orderId}`} className="underline">
                         {p.orderName}
@@ -637,15 +637,15 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
   };
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="text-sm font-semibold text-black">Manage staging boxes</span>
-        <span className="text-sm text-black">
+        <span className="text-sm font-semibold text-fg">Manage staging boxes</span>
+        <span className="text-sm text-fg">
           {counts.available} available · {counts.inUse} in use · {counts.retired} retired {open ? "▲" : "▼"}
         </span>
       </button>
@@ -653,7 +653,7 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
         <div className="mt-4 space-y-4">
           <div className="flex flex-wrap items-end gap-2">
             <div>
-              <label htmlFor="box-count" className="mb-1 block text-xs font-medium text-black">
+              <label htmlFor="box-count" className="mb-1 block text-xs font-medium text-fg">
                 Create boxes (1 to 50)
               </label>
               <input
@@ -669,22 +669,22 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
             <button type="button" className={primaryButton} disabled={creating} onClick={create}>
               {creating ? "Creating…" : "Create boxes"}
             </button>
-            <p className="text-xs text-black">Numbering continues from the highest box. Numbers are never reused.</p>
+            <p className="text-xs text-fg">Numbering continues from the highest box. Numbers are never reused.</p>
           </div>
           {message && (
             <p
-              className={`rounded-md px-2 py-1 text-sm text-black ${message.tone === "ok" ? "bg-emerald-50 ring-1 ring-emerald-300" : "bg-red-50 ring-1 ring-red-300"}`}
+              className={`rounded-md px-2 py-1 text-sm text-fg ${message.tone === "ok" ? "bg-emerald-50 ring-1 ring-emerald-300" : "bg-red-50 ring-1 ring-red-300"}`}
               role={message.tone === "error" ? "alert" : "status"}
             >
               {message.text}
             </p>
           )}
           {boxes.length === 0 ? (
-            <p className="text-sm text-black">No staging boxes yet. Create some above, then label them by hand.</p>
+            <p className="text-sm text-fg">No staging boxes yet. Create some above, then label them by hand.</p>
           ) : (
             <div className="max-h-96 overflow-auto">
-              <table className="min-w-full text-left text-sm text-black">
-                <thead className="sticky top-0 bg-zinc-50 text-xs uppercase tracking-wide text-black">
+              <table className="min-w-full text-left text-sm text-fg">
+                <thead className="sticky top-0 bg-surface-muted text-xs uppercase tracking-wide text-fg">
                   <tr>
                     <th className="px-3 py-2 font-medium">Box</th>
                     <th className="px-3 py-2 font-medium">Status</th>
@@ -693,7 +693,7 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
                 </thead>
                 <tbody>
                   {boxes.map((b) => (
-                    <tr key={b.id} className="border-b border-zinc-100" data-testid={`box-row-${b.label}`}>
+                    <tr key={b.id} className="border-b border-line-soft" data-testid={`box-row-${b.label}`}>
                       <td className="px-3 py-2 font-medium">{b.label}</td>
                       <td className="px-3 py-2">
                         {b.archived ? "Retired" : b.inUseByOrderId ? `In use: ${b.inUseByOrderName}` : "Available"}
@@ -729,11 +729,11 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
       )}
       {releaseBox && (
         <Modal title={`Release ${releaseBox.label}`} onClose={() => setReleaseBox(null)}>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             Use this for a lost, damaged or stuck box. Order {releaseBox.inUseByOrderName} goes back to the Pick List, so its
             items need to go back on the shelves.
           </p>
-          <label htmlFor="release-reason" className="mb-1 mt-3 block text-xs font-medium text-black">
+          <label htmlFor="release-reason" className="mb-1 mt-3 block text-xs font-medium text-fg">
             Reason (required)
           </label>
           <textarea
@@ -745,7 +745,7 @@ function ManageBoxes({ boxes, onChanged }: { boxes: StagingBox[]; onChanged: () 
             placeholder="e.g. Box was crushed"
           />
           {releaseError && (
-            <p className="mt-2 text-sm text-red-700" role="alert">
+            <p className="mt-2 text-sm text-danger-700" role="alert">
               {releaseError}
             </p>
           )}
@@ -855,7 +855,7 @@ function OverrideEditor({
           />
         </div>
         {error && (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {error.text}{" "}
             {error.count && (
               <Link href={COUNT_BOXES_HREF} className="font-medium underline">

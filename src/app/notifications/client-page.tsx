@@ -73,10 +73,10 @@ export default function NotificationsPage() {
       <div className="mx-auto max-w-3xl space-y-6">
         <header className="flex items-center justify-between">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">
               Notification center
             </h1>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-fg-muted">
               Low-stock digests and production reminders. Configure recipients and times in Notification settings.
             </p>
           </div>
@@ -84,7 +84,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={markAllRead}
-              className="rounded-md bg-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-300"
+              className="rounded-md bg-surface-stronger px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-strongest"
             >
               Mark all read
             </button>
@@ -92,27 +92,27 @@ export default function NotificationsPage() {
         </header>
 
         {loading ? (
-          <p className="text-sm text-black">Loading…</p>
+          <p className="text-sm text-fg">Loading…</p>
         ) : error ? (
-          <p className="text-sm text-red-600" role="alert">{error}</p>
+          <p className="text-sm text-danger-600" role="alert">{error}</p>
         ) : list.length === 0 ? (
-          <p className="text-sm text-zinc-600">No notifications yet.</p>
+          <p className="text-sm text-fg-muted">No notifications yet.</p>
         ) : (
           <ul className="space-y-2">
             {list.map((n) => (
               <li
                 key={n.id}
                 className={`rounded-md border px-3 py-2 ${
-                  n.read_at ? "border-zinc-100 bg-zinc-50" : "border-emerald-200 bg-emerald-50/50"
+                  n.read_at ? "border-line-soft bg-surface-muted" : "border-emerald-200 bg-emerald-50/50"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-medium text-zinc-900">{n.title}</div>
-                    <div className="mt-0.5 text-[11px] text-zinc-600">
+                    <div className="text-xs font-medium text-fg-1">{n.title}</div>
+                    <div className="mt-0.5 text-[11px] text-fg-muted">
                       {formatDate(n.created_at)}
                     </div>
-                    <div className="mt-1 whitespace-pre-wrap text-xs text-zinc-700 line-clamp-4">
+                    <div className="mt-1 whitespace-pre-wrap text-xs text-fg-3 line-clamp-4">
                       {n.body}
                     </div>
                   </div>
@@ -120,7 +120,7 @@ export default function NotificationsPage() {
                     <button
                       type="button"
                       onClick={() => markRead(n.id)}
-                      className="shrink-0 rounded bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-emerald-700"
+                      className="shrink-0 rounded bg-emerald-700 px-2 py-1 text-[11px] font-medium text-white hover:bg-emerald-800"
                     >
                       Mark read
                     </button>

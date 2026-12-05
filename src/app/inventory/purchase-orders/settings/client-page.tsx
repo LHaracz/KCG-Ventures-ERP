@@ -13,9 +13,9 @@ import {
 import { isAccentColorTooLight } from "@/lib/colorContrast";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
-const labelClassName = "mb-1 block text-xs font-medium text-zinc-800";
-const sectionHeadingClassName = "text-xs font-semibold uppercase tracking-wide text-zinc-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
+const labelClassName = "mb-1 block text-xs font-medium text-fg-2";
+const sectionHeadingClassName = "text-xs font-semibold uppercase tracking-wide text-fg-subtle";
 
 type ProfileDraft = {
   display_name: string;
@@ -151,7 +151,7 @@ function TextAreaField({
         rows={rows}
         className={`${inputClassName} font-mono leading-relaxed`}
       />
-      {hint && <p className="mt-1 text-[11px] text-zinc-500">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-fg-subtle">{hint}</p>}
     </div>
   );
 }
@@ -243,12 +243,12 @@ function LogoUploader({
     <div>
       <label className={labelClassName}>Logo</label>
       <div className="flex items-center gap-3">
-        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-zinc-200 bg-zinc-50">
+        <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-md border border-line bg-surface-muted">
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={previewUrl} alt={`${profile.display_name} logo`} className="h-full w-full object-contain" />
           ) : (
-            <span className="text-[10px] text-zinc-400">No logo</span>
+            <span className="text-[10px] text-fg-faint">No logo</span>
           )}
         </div>
         <div>
@@ -256,16 +256,16 @@ function LogoUploader({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
           >
             {uploading ? "Uploading…" : profile.logo_path ? "Replace logo" : "Upload logo"}
           </button>
           <input ref={fileInputRef} type="file" accept="image/png,image/jpeg" className="hidden" onChange={handleFileChange} />
-          <p className="mt-1 text-[11px] text-zinc-500">PNG or JPG, up to 2 MB.</p>
+          <p className="mt-1 text-[11px] text-fg-subtle">PNG or JPG, up to 2 MB.</p>
         </div>
       </div>
       {error && (
-        <p className="mt-1 text-xs text-red-600" role="alert">
+        <p className="mt-1 text-xs text-danger-600" role="alert">
           {error}
         </p>
       )}
@@ -344,23 +344,23 @@ function ProfileCard({
   };
 
   return (
-    <section className={`rounded-md border bg-white p-4 ${profile.archived_at ? "border-zinc-200 opacity-75" : "border-zinc-200"}`}>
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-zinc-100 pb-3">
+    <section className={`rounded-md border bg-surface p-4 ${profile.archived_at ? "border-line opacity-75" : "border-line"}`}>
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line-soft pb-3">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-900">
+          <h2 className="text-sm font-semibold text-fg-1">
             {profile.display_name}
             {profile.archived_at && (
-              <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600">Archived</span>
+              <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] font-medium text-fg-muted">Archived</span>
             )}
           </h2>
-          <p className="text-[11px] text-zinc-500">Under {profile.legal_name}</p>
+          <p className="text-[11px] text-fg-subtle">Under {profile.legal_name}</p>
         </div>
         <div className="flex items-center gap-2">
-          {saved && !isDirty && <span className="text-[11px] text-emerald-700">Saved</span>}
+          {saved && !isDirty && <span className="text-[11px] text-success-700">Saved</span>}
           <button
             type="button"
             onClick={() => setConfirmArchive(true)}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-sm hover:bg-zinc-50"
+            className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-3 shadow-sm hover:bg-surface-muted"
           >
             {profile.archived_at ? "Restore" : "Archive"}
           </button>
@@ -368,7 +368,7 @@ function ProfileCard({
             type="button"
             onClick={handleSave}
             disabled={saving || !isDirty}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {saving ? "Saving…" : "Save changes"}
           </button>
@@ -376,7 +376,7 @@ function ProfileCard({
       </div>
 
       {saveError && (
-        <p className="mt-3 text-xs text-red-600" role="alert">
+        <p className="mt-3 text-xs text-danger-600" role="alert">
           {saveError}
         </p>
       )}
@@ -389,7 +389,7 @@ function ProfileCard({
           <div>
             <Field label="PO number prefix" value={draft.po_prefix} onChange={(v) => setDraft((d) => ({ ...d, po_prefix: v }))} />
             {prefixChanged && (
-              <p className="mt-1 text-[11px] text-amber-700">
+              <p className="mt-1 text-[11px] text-warning-700">
                 Changing the prefix only affects POs created after you save — existing PO numbers never change.
               </p>
             )}
@@ -402,7 +402,7 @@ function ProfileCard({
                 type="color"
                 value={validAccentHex ? draft.accent_color : "#000000"}
                 onChange={(e) => setDraft((d) => ({ ...d, accent_color: e.target.value }))}
-                className="h-8 w-10 cursor-pointer rounded border border-zinc-300"
+                className="h-8 w-10 cursor-pointer rounded border border-line-strong"
               />
               <input
                 value={draft.accent_color}
@@ -411,9 +411,9 @@ function ProfileCard({
                 placeholder="#1a472a"
               />
             </div>
-            {!validAccentHex && <p className="mt-1 text-[11px] text-red-600">Must be a hex color, like #1a472a.</p>}
+            {!validAccentHex && <p className="mt-1 text-[11px] text-danger-600">Must be a hex color, like #1a472a.</p>}
             {validAccentHex && accentTooLight && (
-              <p className="mt-1 text-[11px] text-amber-700">This color is very close to white — it may be hard to see on the PO.</p>
+              <p className="mt-1 text-[11px] text-warning-700">This color is very close to white — it may be hard to see on the PO.</p>
             )}
           </div>
         </div>
@@ -463,7 +463,7 @@ function ProfileCard({
 
         <div className="space-y-3">
           <p className={sectionHeadingClassName}>Ship-to default</p>
-          <label className="flex items-center gap-1.5 text-xs text-black">
+          <label className="flex items-center gap-1.5 text-xs text-fg">
             <input
               type="checkbox"
               checked={draft.ship_to_default.same_as_bill_to}
@@ -473,7 +473,7 @@ function ProfileCard({
             Ship to the same address as the letterhead address
           </label>
           {!draft.ship_to_default.same_as_bill_to && (
-            <div className="space-y-2 rounded-md border border-zinc-100 bg-zinc-50 p-3">
+            <div className="space-y-2 rounded-md border border-line-soft bg-surface-muted p-3">
               <Field label="Ship-to name" value={draft.ship_to_default.name} onChange={(v) => updateShipTo({ name: v })} />
               <Field label="Contact name" value={draft.ship_to_default.contact_name} onChange={(v) => updateShipTo({ contact_name: v })} />
               <Field label="Phone" value={draft.ship_to_default.phone} onChange={(v) => updateShipTo({ phone: v })} />
@@ -516,11 +516,11 @@ function ProfileCard({
 
       {confirmArchive && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4">
-            <h2 className="text-sm font-semibold text-zinc-900">
+          <div className="w-full max-w-md rounded-md border border-line bg-surface p-4">
+            <h2 className="text-sm font-semibold text-fg-1">
               {profile.archived_at ? "Restore this business profile?" : "Archive this business profile?"}
             </h2>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-fg-muted">
               {profile.archived_at
                 ? `"${profile.display_name}" will be selectable again when creating a new PO.`
                 : `"${profile.display_name}" won't be selectable for new POs. Existing POs under it are unaffected — nothing is deleted.`}
@@ -529,7 +529,7 @@ function ProfileCard({
               <button
                 type="button"
                 onClick={() => setConfirmArchive(false)}
-                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
               >
                 Cancel
               </button>
@@ -537,7 +537,7 @@ function ProfileCard({
                 type="button"
                 onClick={handleArchiveToggle}
                 disabled={archiving}
-                className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-md bg-inverse px-3 py-1.5 text-xs font-medium text-white hover:bg-inverse-hover disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {archiving ? "Saving…" : profile.archived_at ? "Restore" : "Archive"}
               </button>
@@ -583,15 +583,15 @@ function NewProfileModal({ token, onCreated, onClose }: { token: string | null; 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-zinc-900">New business profile</h2>
-        <p className="mt-1 text-xs text-zinc-600">Everything else (address, defaults, logo) can be filled in after it's created.</p>
+      <div className="w-full max-w-md rounded-md border border-line bg-surface p-4">
+        <h2 className="text-sm font-semibold text-fg-1">New business profile</h2>
+        <p className="mt-1 text-xs text-fg-muted">Everything else (address, defaults, logo) can be filled in after it's created.</p>
         <div className="mt-4 space-y-3">
           <Field label="Business name" value={displayName} onChange={setDisplayName} />
           <Field label="Legal name (on the PO)" value={legalName} onChange={setLegalName} />
           <Field label="PO number prefix" value={poPrefix} onChange={setPoPrefix} placeholder="e.g. KCG-PO" />
           {error && (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {error}
             </p>
           )}
@@ -601,7 +601,7 @@ function NewProfileModal({ token, onCreated, onClose }: { token: string | null; 
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
           >
             Cancel
           </button>
@@ -609,7 +609,7 @@ function NewProfileModal({ token, onCreated, onClose }: { token: string | null; 
             type="button"
             onClick={handleCreate}
             disabled={saving}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {saving ? "Creating…" : "Create"}
           </button>
@@ -658,39 +658,39 @@ export default function PurchaseOrderCompanyProfilesSettingsPage() {
       <div className="mx-auto max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <Link href="/inventory/purchase-orders" className="mb-1 inline-block text-[11px] font-medium text-emerald-700 underline">
+            <Link href="/inventory/purchase-orders" className="mb-1 inline-block text-[11px] font-medium text-success-700 underline">
               ← Back to Purchase Orders
             </Link>
-            <h1 className="text-2xl font-semibold text-zinc-900">Purchase Order Business Profiles</h1>
-            <p className="text-sm text-black">
+            <h1 className="text-2xl font-semibold text-fg-1">Purchase Order Business Profiles</h1>
+            <p className="text-sm text-fg">
               Letterhead, defaults, and PO numbering prefix for each business that issues purchase orders.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowNewProfile(true)}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
           >
             New business profile
           </button>
         </div>
 
         {loadError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         )}
 
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : (
           <div className="space-y-4">
             {activeProfiles.map((profile) => (
               <ProfileCard key={profile.id} profile={profile} token={token} onChanged={load} />
             ))}
             {archivedProfiles.length > 0 && (
-              <details className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                <summary className="cursor-pointer text-xs font-medium text-zinc-700">
+              <details className="rounded-md border border-line bg-surface-muted p-3">
+                <summary className="cursor-pointer text-xs font-medium text-fg-3">
                   Archived profiles ({archivedProfiles.length})
                 </summary>
                 <div className="mt-3 space-y-4">

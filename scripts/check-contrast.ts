@@ -1,0 +1,167 @@
+/**
+ * npm run check:contrast
+ *
+ * WCAG 2.1 AA contrast for the Light and Dark themes. Reads the theme tokens
+ * from src/app/globals.css (the :root and .dark blocks) and Tailwind's
+ * palette, computes each foreground/background pair actually used in the
+ * app, prints a table, and exits 1 if any pair is below its threshold:
+ * 4.5 for text, 3.0 for large text, interface boundaries (input borders,
+ * focus rings) and disabled controls.
+ *
+ * Pairs marked "same in both" are accent fills and status chips: they keep
+ * one look in both themes (chips are light "islands" in Dark), so they are
+ * checked with the Light values in both columns.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { blend, ratio, readTokenBlock, resolveColor, type Rgba } from "../src/lib/themeContrast";
+
+const root = path.resolve(__dirname, "..");
+const css = readFileSync(path.join(root, "src/app/globals.css"), "utf8");
+const twCss = readFileSync(path.join(root, "node_modules/tailwindcss/theme.css"), "utf8");
+
+const palette: Record<string, string> = {};
+for (const m of twCss.matchAll(/^\s*(--color-[\w-]+)\s*:\s*([^;]+);/gm)) palette[m[1]] = m[2].trim();
+
+const light = { ...palette, ...readTokenBlock(css, ":root") };
+const dark = { ...light, ...readTokenBlock(css, ".dark") };
+
+type Kind = "text" | "large" | "ui" | "disabled";
+const MIN: Record<Kind, number> = { text: 4.5, large: 3, ui: 3, disabled: 3 };
+
+/**
+ * A color reference: "token" (theme token, e.g. "surface"), "tw:red-600"
+ * (palette, same in both themes) or "#rrggbb".
+ */
+type Ref = string;
+type Pair = {
+  label: string;
+  fg: Ref;
+  bg: Ref;
+  kind: Kind;
+  /** Same look in both themes (accent fills, status chips): Light values in both columns. */
+  fixed?: boolean;
+  /** Element opacity (disabled controls), composited over `over`. */
+  opacity?: number;
+  over?: Ref;
+};
+
+function color(ref: Ref, vars: Record<string, string>): Rgba {
+  const expr = ref.startsWith("#") ? ref : ref.startsWith("tw:") ? `var(--color-${ref.slice(3)})` : `var(--${ref})`;
+  const c = resolveColor(expr, vars);
+  if (!c) throw new Error(`Unknown color "${ref}"`);
+  return c;
+}
+
+function measure(p: Pair, vars: Record<string, string>): number {
+  const over = color(p.over ?? "surface", vars);
+  let bg = color(p.bg, vars);
+  if (bg.a < 1) bg = blend(bg, over);
+  let fg = blend(color(p.fg, vars), bg);
+  if (p.opacity != null) {
+    bg = blend(bg, over, p.opacity);
+    fg = blend(fg, over, p.opacity);
+  }
+  return ratio(fg, bg);
+}
+
+const text = (label: string, fg: Ref, bg: Ref, extra: Partial<Pair> = {}): Pair => ({ label, fg, bg, kind: "text", ...extra });
+const ui = (label: string, fg: Ref, bg: Ref): Pair => ({ label, fg, bg, kind: "ui" });
+const chip = (label: string, fg: Ref, bg: Ref): Pair => ({ label, fg, bg, kind: "text", fixed: true });
+
+const PAIRS: Pair[] = [
+  text("Text on page", "fg", "page"),
+  text("Text on surface (cards, tables, modals, menus, sidebar)", "fg", "surface"),
+  text("Headings on surface", "fg-1", "surface"),
+  text("Body text (zinc-800) on surface", "fg-2", "surface"),
+  text("Body text (zinc-700) on surface", "fg-3", "surface"),
+  text("Text on muted surface (table headers, panels)", "fg", "surface-muted"),
+  text("Body text (zinc-700) on muted surface", "fg-3", "surface-muted"),
+  text("Text on hover / selected rows", "fg", "surface-strong"),
+  text("Text on strong fill (zinc-200)", "fg-2", "surface-stronger"),
+  text("Secondary text on surface", "fg-muted", "surface"),
+  text("Secondary text on muted surface", "fg-muted", "surface-muted"),
+  text("Secondary text on page", "fg-muted", "page"),
+  text("Helper text / timestamps on surface", "fg-subtle", "surface"),
+  text("Helper text / timestamps on muted surface", "fg-subtle", "surface-muted"),
+  text("Helper text on page", "fg-subtle", "page"),
+  text("Helper text (gray) on surface", "fg-subtle-cool", "surface"),
+  text("Faint text (empty states) on surface", "fg-faint", "surface"),
+  text("Placeholder on input", "placeholder", "surface"),
+  text("Link green on page", "success-700", "page"),
+  text("Link green on surface", "success-700", "surface"),
+  text("Link green on muted surface", "success-700", "surface-muted"),
+  text("Green text (800) on surface", "success-800", "surface"),
+  text("Green text (600) on surface", "success-600", "surface"),
+  text("Green text (alt) on surface", "success-alt-700", "surface"),
+  text("Error text (600) on surface", "danger-600", "surface"),
+  text("Error text (600) on muted surface", "danger-600", "surface-muted"),
+  text("Error text (700) on surface", "danger-700", "surface"),
+  text("Error text (700) on page", "danger-700", "page"),
+  text("Error text (800) on surface", "danger-800", "surface"),
+  text("Warning text (500) on surface", "warning-500", "surface"),
+  text("Warning text (700) on surface", "warning-700", "surface"),
+  text("Warning text (800) on surface", "warning-800", "surface"),
+  text("Warning text (900) on surface", "warning-900", "surface"),
+  text("Info text on surface", "info-700", "surface"),
+  text("Chart axis labels and legends on surface", "chart-text", "surface"),
+  text("Text on Stats dashboard panel", "fg", "stats-panel"),
+  text("White text on dark button / toast", "#ffffff", "inverse"),
+  text("White text on dark button (hover)", "#ffffff", "inverse-hover"),
+  { label: "White text on green button", fg: "#ffffff", bg: "tw:emerald-700", kind: "text", fixed: true },
+  { label: "White text on green button (hover)", fg: "#ffffff", bg: "tw:emerald-800", kind: "text", fixed: true },
+  { label: "White text on red button", fg: "#ffffff", bg: "tw:red-600", kind: "text", fixed: true },
+  { label: "White text on blue button", fg: "#ffffff", bg: "tw:blue-600", kind: "text", fixed: true },
+  chip("Chip: Preparing Shipment", "#ffffff", "tw:zinc-500"),
+  chip("Chip: Picked", "#ffffff", "tw:violet-600"),
+  chip("Chip: Label Generated", "#ffffff", "tw:amber-700"),
+  chip("Chip: Label Printed", "#ffffff", "tw:blue-600"),
+  chip("Chip: Fulfilled / Active", "#ffffff", "tw:emerald-700"),
+  chip("Chip: green text on green-50", "tw:emerald-700", "tw:emerald-50"),
+  chip("Chip: green text on green-100", "tw:emerald-800", "tw:emerald-100"),
+  chip("Chip: amber text on amber-50", "tw:amber-800", "tw:amber-50"),
+  chip("Chip: amber text on amber-100", "tw:amber-800", "tw:amber-100"),
+  chip("Chip: In development (amber-700 on amber-50)", "tw:amber-700", "tw:amber-50"),
+  chip("Chip: Flagged / error (red-700 on red-50)", "tw:red-700", "tw:red-50"),
+  chip("Chip: red-800 on red-100", "tw:red-800", "tw:red-100"),
+  chip("Chip: Needs new label (black on amber-200)", "#000000", "tw:amber-200"),
+  chip("Notice: black on amber-50", "#000000", "tw:amber-50"),
+  chip("Notice: black on sky-50", "#000000", "tw:sky-50"),
+  chip("Chip: black on violet-100", "#000000", "tw:violet-100"),
+  chip("Chip: red-700 on amber-200", "tw:red-700", "tw:amber-200"),
+  { label: "Disabled green button (white on green, 70% opacity) on surface", fg: "#ffffff", bg: "tw:emerald-700", kind: "disabled", fixed: false, opacity: 0.7, over: "surface" },
+  { label: "Disabled dark button (70% opacity) on surface", fg: "#ffffff", bg: "inverse", kind: "disabled", opacity: 0.7, over: "surface" },
+  { label: "Disabled secondary button text (70% opacity)", fg: "fg", bg: "surface", kind: "disabled", opacity: 0.7, over: "surface" },
+  { label: "Disabled input text on disabled field", fg: "fg", bg: "surface-strong", kind: "disabled", opacity: 0.7, over: "surface" },
+  { label: "Disabled text (gray)", fg: "fg-subtle-cool", bg: "surface", kind: "disabled" },
+  ui("Focus ring on page", "focus-ring", "page"),
+  ui("Focus ring on surface", "focus-ring", "surface"),
+  ui("Focus ring on muted surface", "focus-ring", "surface-muted"),
+  ui("Input border on surface", "input-border", "surface"),
+  ui("Input border on page", "input-border", "page"),
+  ui("Input border on muted surface", "input-border", "surface-muted"),
+];
+
+const rows = PAIRS.map((p) => {
+  const l = measure(p, light);
+  const d = measure(p, p.fixed ? light : dark);
+  const min = MIN[p.kind];
+  return { ...p, light: l, dark: d, min, ok: l >= min && d >= min };
+});
+
+const pad = (s: string, n: number) => (s.length >= n ? s : s + " ".repeat(n - s.length));
+const fmt = (n: number) => n.toFixed(2).padStart(6);
+const width = Math.max(...rows.map((r) => r.label.length)) + 2;
+console.log(`${pad("Pair", width)}  Light   Dark   Min  Result`);
+console.log("-".repeat(width + 32));
+for (const r of rows) {
+  const note = r.fixed ? " (same in both)" : "";
+  console.log(`${pad(r.label, width)}${fmt(r.light)} ${fmt(r.dark)}  ${r.min.toFixed(1)}  ${r.ok ? "pass" : "FAIL"}${note}`);
+}
+const failed = rows.filter((r) => !r.ok);
+console.log("");
+if (failed.length) {
+  console.error(`check:contrast FAILED: ${failed.length} of ${rows.length} pairs are below their minimum.`);
+  process.exit(1);
+}
+console.log(`check:contrast OK (${rows.length} pairs, Light and Dark).`);

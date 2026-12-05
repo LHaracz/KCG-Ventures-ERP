@@ -17,7 +17,7 @@ import {
 } from "@/lib/complianceLogs";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function slugify(name: string): string {
   return name
@@ -324,37 +324,37 @@ export default function LogTemplateSettingsPage() {
         <div>
           <Link
             href="/compliance/logs"
-            className="mb-1 inline-block text-[11px] font-medium text-emerald-700 underline"
+            className="mb-1 inline-block text-[11px] font-medium text-success-700 underline"
           >
             ← Back to Logs
           </Link>
-          <h1 className="text-2xl font-semibold text-zinc-900">Log Templates</h1>
-          <p className="text-sm text-black">
+          <h1 className="text-2xl font-semibold text-fg-1">Log Templates</h1>
+          <p className="text-sm text-fg">
             Create and edit log types and their fields. Editing a template never changes past
             entries — each one keeps a snapshot of the template as it was when submitted.
           </p>
         </div>
 
         {loadError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         )}
 
         <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          <section className="rounded-md border border-zinc-200 bg-white p-3">
+          <section className="rounded-md border border-line bg-surface p-3">
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-900">Log types</h2>
+              <h2 className="text-sm font-semibold text-fg-1">Log types</h2>
               <button
                 type="button"
                 onClick={handleNewType}
-                className="rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+                className="rounded-md bg-emerald-700 px-2 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
               >
                 New
               </button>
             </div>
             {loading ? (
-              <p className="text-xs text-black">Loading…</p>
+              <p className="text-xs text-fg">Loading…</p>
             ) : (
               <div className="space-y-1">
                 {sortedTypes.map((logType) => (
@@ -364,8 +364,8 @@ export default function LogTemplateSettingsPage() {
                     onClick={() => setSelectedId(logType.id)}
                     className={`block w-full rounded-md px-2 py-1.5 text-left text-xs ${
                       selectedId === logType.id
-                        ? "bg-emerald-600 text-white"
-                        : "text-black hover:bg-zinc-50"
+                        ? "bg-emerald-700 text-white"
+                        : "text-fg hover:bg-surface-muted"
                     }`}
                   >
                     {logType.name}
@@ -380,42 +380,42 @@ export default function LogTemplateSettingsPage() {
 
           <section className="space-y-4">
             {!selectedType ? (
-              <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs text-black">
+              <div className="rounded-md border border-line bg-surface p-4 text-xs text-fg">
                 Select a log type on the left, or create a new one.
               </div>
             ) : (
               <>
-                <div className="rounded-md border border-zinc-200 bg-white p-4">
+                <div className="rounded-md border border-line bg-surface p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-semibold text-zinc-900">{selectedType.name}</h2>
-                      <p className="text-xs text-zinc-600">
+                      <h2 className="text-sm font-semibold text-fg-1">{selectedType.name}</h2>
+                      <p className="text-xs text-fg-muted">
                         /compliance/logs/{selectedType.slug} · {formatScheduleSummary(selectedType)}
                         {selectedType.include_in_release_check ? " · In release check" : ""}
                         {selectedType.special_type === "receiving" ? " · Receiving (special form)" : ""}
                       </p>
                       {selectedType.description && (
-                        <p className="mt-1 text-xs text-zinc-600">{selectedType.description}</p>
+                        <p className="mt-1 text-xs text-fg-muted">{selectedType.description}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleEditType(selectedType)}
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                        className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
                       >
                         Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => handleArchiveType(selectedType)}
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                        className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
                       >
                         {selectedType.archived_at ? "Restore" : "Archive"}
                       </button>
                       <Link
                         href={`/compliance/logs/${selectedType.slug}`}
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                        className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
                       >
                         View entries
                       </Link>
@@ -423,23 +423,23 @@ export default function LogTemplateSettingsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-md border border-zinc-200 bg-white p-4">
+                <div className="rounded-md border border-line bg-surface p-4">
                   <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-zinc-900">Fields</h3>
+                    <h3 className="text-sm font-semibold text-fg-1">Fields</h3>
                     <button
                       type="button"
                       onClick={handleNewField}
-                      className="rounded-md bg-emerald-600 px-2 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+                      className="rounded-md bg-emerald-700 px-2 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
                     >
                       Add field
                     </button>
                   </div>
                   {selectedFields.length === 0 ? (
-                    <p className="text-xs text-black">No fields yet.</p>
+                    <p className="text-xs text-fg">No fields yet.</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="min-w-full border-collapse text-left text-xs">
-                        <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                        <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                           <tr>
                             <th className="px-2 py-1.5 font-medium">Order</th>
                             <th className="px-2 py-1.5 font-medium">Label</th>
@@ -452,13 +452,13 @@ export default function LogTemplateSettingsPage() {
                           {[...selectedFields]
                             .sort((a, b) => a.sort_order - b.sort_order)
                             .map((field) => (
-                              <tr key={field.id} className="border-b border-zinc-100">
+                              <tr key={field.id} className="border-b border-line-soft">
                                 <td className="px-2 py-1.5">
                                   <div className="flex items-center gap-1">
                                     <button
                                       type="button"
                                       onClick={() => handleMoveField(field, "up")}
-                                      className="rounded border border-zinc-300 px-1 text-zinc-700 hover:bg-zinc-50"
+                                      className="rounded border border-line-strong px-1 text-fg-3 hover:bg-surface-muted"
                                       aria-label="Move up"
                                     >
                                       ↑
@@ -466,36 +466,36 @@ export default function LogTemplateSettingsPage() {
                                     <button
                                       type="button"
                                       onClick={() => handleMoveField(field, "down")}
-                                      className="rounded border border-zinc-300 px-1 text-zinc-700 hover:bg-zinc-50"
+                                      className="rounded border border-line-strong px-1 text-fg-3 hover:bg-surface-muted"
                                       aria-label="Move down"
                                     >
                                       ↓
                                     </button>
                                   </div>
                                 </td>
-                                <td className="px-2 py-1.5 text-zinc-900">
+                                <td className="px-2 py-1.5 text-fg-1">
                                   {field.label}
                                   {field.archived_at && (
-                                    <span className="ml-1.5 text-[10px] text-zinc-500">(archived)</span>
+                                    <span className="ml-1.5 text-[10px] text-fg-subtle">(archived)</span>
                                   )}
                                 </td>
-                                <td className="px-2 py-1.5 text-zinc-700">
+                                <td className="px-2 py-1.5 text-fg-3">
                                   {LOG_FIELD_TYPES.find((t) => t.value === field.field_type)?.label ?? field.field_type}
                                 </td>
-                                <td className="px-2 py-1.5 text-zinc-700">{field.required ? "Yes" : "No"}</td>
+                                <td className="px-2 py-1.5 text-fg-3">{field.required ? "Yes" : "No"}</td>
                                 <td className="px-2 py-1.5">
                                   <div className="flex items-center gap-2">
                                     <button
                                       type="button"
                                       onClick={() => handleEditField(field)}
-                                      className="text-emerald-700 underline"
+                                      className="text-success-700 underline"
                                     >
                                       Edit
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleArchiveField(field)}
-                                      className="text-zinc-700 underline"
+                                      className="text-fg-3 underline"
                                     >
                                       {field.archived_at ? "Restore" : "Archive"}
                                     </button>
@@ -507,7 +507,7 @@ export default function LogTemplateSettingsPage() {
                       </table>
                     </div>
                   )}
-                  <p className="mt-2 text-[11px] text-zinc-500">
+                  <p className="mt-2 text-[11px] text-fg-subtle">
                     Fields are archived, never hard-deleted, once they&apos;ve shipped as part of a
                     template — past entries keep their own snapshot either way.
                   </p>
@@ -519,13 +519,13 @@ export default function LogTemplateSettingsPage() {
 
         {typeModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">
+            <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">
                 {typeModal.id ? "Edit Log Type" : "New Log Type"}
               </h2>
               <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-1">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Name</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Name</label>
                   <input
                     value={typeModal.name}
                     onChange={(e) =>
@@ -539,7 +539,7 @@ export default function LogTemplateSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Slug (used in the URL)</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Slug (used in the URL)</label>
                   <input
                     value={typeModal.slug}
                     onChange={(e) => setTypeModal({ ...typeModal, slug: slugify(e.target.value) })}
@@ -547,7 +547,7 @@ export default function LogTemplateSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Description (optional)</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Description (optional)</label>
                   <textarea
                     value={typeModal.description}
                     onChange={(e) => setTypeModal({ ...typeModal, description: e.target.value })}
@@ -556,7 +556,7 @@ export default function LogTemplateSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Linked SOP (optional)</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Linked SOP (optional)</label>
                   <select
                     value={typeModal.linked_sop_id}
                     onChange={(e) => setTypeModal({ ...typeModal, linked_sop_id: e.target.value })}
@@ -571,7 +571,7 @@ export default function LogTemplateSettingsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Schedule</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Schedule</label>
                   <select
                     value={typeModal.schedule_type}
                     onChange={(e) => setTypeModal({ ...typeModal, schedule_type: e.target.value as ScheduleType })}
@@ -586,7 +586,7 @@ export default function LogTemplateSettingsPage() {
                 </div>
                 {typeModal.schedule_type === "daily" && (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Days</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Days</label>
                     <div className="flex flex-wrap gap-2">
                       {WEEKDAY_KEYS.map((day) => (
                         <button
@@ -595,8 +595,8 @@ export default function LogTemplateSettingsPage() {
                           onClick={() => toggleScheduleDay(day)}
                           className={`rounded-md border px-2 py-1 text-xs font-medium ${
                             typeModal.schedule_days.includes(day)
-                              ? "border-emerald-600 bg-emerald-600 text-white"
-                              : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+                              ? "border-emerald-600 bg-emerald-700 text-white"
+                              : "border-line-strong bg-surface text-fg-2 hover:bg-surface-muted"
                           }`}
                         >
                           {WEEKDAY_LABELS[day]}
@@ -605,7 +605,7 @@ export default function LogTemplateSettingsPage() {
                     </div>
                   </div>
                 )}
-                <label className="flex items-center gap-1.5 text-xs text-black">
+                <label className="flex items-center gap-1.5 text-xs text-fg">
                   <input
                     type="checkbox"
                     checked={typeModal.include_in_release_check}
@@ -615,7 +615,7 @@ export default function LogTemplateSettingsPage() {
                   Include in the release-warnings check on Complete Production
                 </label>
                 {typeError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {typeError}
                   </p>
                 )}
@@ -625,7 +625,7 @@ export default function LogTemplateSettingsPage() {
                   type="button"
                   onClick={() => setTypeModal(null)}
                   disabled={typeSaving}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Cancel
                 </button>
@@ -633,7 +633,7 @@ export default function LogTemplateSettingsPage() {
                   type="button"
                   onClick={handleSaveType}
                   disabled={typeSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {typeSaving ? "Saving…" : "Save"}
                 </button>
@@ -644,13 +644,13 @@ export default function LogTemplateSettingsPage() {
 
         {fieldModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">
+            <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">
                 {fieldModal.id ? "Edit Field" : "Add Field"}
               </h2>
               <div className="mt-4 max-h-[70vh] space-y-3 overflow-y-auto pr-1">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Label</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Label</label>
                   <input
                     value={fieldModal.label}
                     onChange={(e) => setFieldModal({ ...fieldModal, label: e.target.value })}
@@ -658,7 +658,7 @@ export default function LogTemplateSettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">
+                  <label className="mb-1 block text-xs font-medium text-fg-2">
                     Key {fieldModal.id ? "(fixed once created)" : "(auto from label, editable)"}
                   </label>
                   <input
@@ -666,16 +666,16 @@ export default function LogTemplateSettingsPage() {
                     disabled={!!fieldModal.id}
                     onChange={(e) => setFieldModal({ ...fieldModal, key: e.target.value })}
                     placeholder={slugify(fieldModal.label)}
-                    className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:opacity-70`}
+                    className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-surface-strong disabled:opacity-70`}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Field type</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Field type</label>
                   <select
                     value={fieldModal.field_type}
                     disabled={!!fieldModal.id}
                     onChange={(e) => setFieldModal({ ...fieldModal, field_type: e.target.value as LogFieldType })}
-                    className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:opacity-70`}
+                    className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-surface-strong disabled:opacity-70`}
                   >
                     {LOG_FIELD_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -684,14 +684,14 @@ export default function LogTemplateSettingsPage() {
                     ))}
                   </select>
                   {fieldModal.id && (
-                    <p className="mt-1 text-[11px] text-zinc-500">
+                    <p className="mt-1 text-[11px] text-fg-subtle">
                       Type can&apos;t change once a field exists — past entries rely on its shape.
                     </p>
                   )}
                 </div>
                 {(fieldModal.field_type === "select" || fieldModal.field_type === "checklist") && (
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Options (one per line)</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Options (one per line)</label>
                     <textarea
                       value={fieldModal.optionsText}
                       onChange={(e) => setFieldModal({ ...fieldModal, optionsText: e.target.value })}
@@ -703,7 +703,7 @@ export default function LogTemplateSettingsPage() {
                 {fieldModal.field_type === "number" && (
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-800">Min</label>
+                      <label className="mb-1 block text-xs font-medium text-fg-2">Min</label>
                       <input
                         value={fieldModal.min_value}
                         onChange={(e) => setFieldModal({ ...fieldModal, min_value: e.target.value })}
@@ -711,7 +711,7 @@ export default function LogTemplateSettingsPage() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-800">Max</label>
+                      <label className="mb-1 block text-xs font-medium text-fg-2">Max</label>
                       <input
                         value={fieldModal.max_value}
                         onChange={(e) => setFieldModal({ ...fieldModal, max_value: e.target.value })}
@@ -719,7 +719,7 @@ export default function LogTemplateSettingsPage() {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-800">Unit</label>
+                      <label className="mb-1 block text-xs font-medium text-fg-2">Unit</label>
                       <input
                         value={fieldModal.unit}
                         onChange={(e) => setFieldModal({ ...fieldModal, unit: e.target.value })}
@@ -729,14 +729,14 @@ export default function LogTemplateSettingsPage() {
                   </div>
                 )}
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Help text (optional)</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Help text (optional)</label>
                   <input
                     value={fieldModal.help_text}
                     onChange={(e) => setFieldModal({ ...fieldModal, help_text: e.target.value })}
                     className={inputClassName}
                   />
                 </div>
-                <label className="flex items-center gap-1.5 text-xs text-black">
+                <label className="flex items-center gap-1.5 text-xs text-fg">
                   <input
                     type="checkbox"
                     checked={fieldModal.required}
@@ -746,7 +746,7 @@ export default function LogTemplateSettingsPage() {
                   Required
                 </label>
                 {fieldError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {fieldError}
                   </p>
                 )}
@@ -756,7 +756,7 @@ export default function LogTemplateSettingsPage() {
                   type="button"
                   onClick={() => setFieldModal(null)}
                   disabled={fieldSaving}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Cancel
                 </button>
@@ -764,7 +764,7 @@ export default function LogTemplateSettingsPage() {
                   type="button"
                   onClick={handleSaveField}
                   disabled={fieldSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {fieldSaving ? "Saving…" : "Save"}
                 </button>

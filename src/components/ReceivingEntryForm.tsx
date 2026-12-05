@@ -27,8 +27,8 @@ import { createSupplierApi } from "@/lib/procurement/client";
 import { EMPTY_SUPPLIER } from "@/lib/procurement/validation";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:bg-zinc-100 disabled:text-black";
-const labelClassName = "mb-1 block text-sm font-medium text-black";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-surface-strong disabled:text-fg";
+const labelClassName = "mb-1 block text-sm font-medium text-fg";
 
 function toDatetimeLocalValue(iso: string): string {
   const d = new Date(iso);
@@ -149,7 +149,7 @@ export function SupplierPicker({
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div className="mt-1 rounded-md border border-zinc-300 bg-white p-2 shadow-sm">
+        <div className="mt-1 rounded-md border border-line-strong bg-surface p-2 shadow-sm">
           <input
             id="receiving-supplier-search"
             value={search}
@@ -159,7 +159,7 @@ export function SupplierPicker({
             autoFocus
           />
           <ul id="receiving-supplier-list" role="listbox" aria-label="Suppliers" className="mt-1 max-h-60 overflow-y-auto">
-            {shown.length === 0 && <li className="p-2 text-xs text-black">No suppliers match.</li>}
+            {shown.length === 0 && <li className="p-2 text-xs text-fg">No suppliers match.</li>}
             {shown.map((s) => (
               <li key={s.id} role="option" aria-selected={s.id === value}>
                 <button
@@ -169,31 +169,31 @@ export function SupplierPicker({
                     setOpen(false);
                     setSearch("");
                   }}
-                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-sm text-black ${s.id === value ? "bg-emerald-50" : "hover:bg-zinc-50"}`}
+                  className={`flex min-h-11 w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-sm text-fg ${s.id === value ? "bg-emerald-50" : "hover:bg-surface-muted"}`}
                   data-testid="supplier-option"
                 >
                   <span>{s.name}</span>
                   {filtered
-                    ? s.is_preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-black">Preferred</span>
-                    : s.listed_for && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-black">Listed</span>}
+                    ? s.is_preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-fg">Preferred</span>
+                    : s.listed_for && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-fg">Listed</span>}
                 </button>
               </li>
             ))}
           </ul>
-          <div className="mt-1 border-t border-zinc-100 pt-2">
+          <div className="mt-1 border-t border-line-soft pt-2">
             {canAdd ? (
-              <button type="button" onClick={onAddNew} className="text-xs font-medium text-emerald-700 underline" data-testid="add-supplier">
+              <button type="button" onClick={onAddNew} className="text-xs font-medium text-success-700 underline" data-testid="add-supplier">
                 + Add new supplier
               </button>
             ) : (
-              <p className="text-[11px] text-black">Ask someone with Procurement access to add a missing supplier.</p>
+              <p className="text-[11px] text-fg">Ask someone with Procurement access to add a missing supplier.</p>
             )}
           </div>
         </div>
       )}
       {below}
       {error && (
-        <p className="mt-1 text-[11px] text-red-700" role="alert">
+        <p className="mt-1 text-[11px] text-danger-700" role="alert">
           {error}
         </p>
       )}
@@ -220,8 +220,8 @@ function AddSupplierModal({ onClose, onCreated }: { onClose: () => void; onCreat
   };
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" role="dialog" aria-modal="true" aria-label="Add new supplier">
-      <div className="w-full max-w-sm space-y-3 rounded-md bg-white p-4 shadow-lg">
-        <h2 className="text-sm font-semibold text-black">Add new supplier</h2>
+      <div className="w-full max-w-sm space-y-3 rounded-md bg-surface p-4 shadow-lg">
+        <h2 className="text-sm font-semibold text-fg">Add new supplier</h2>
         <div>
           <label className={labelClassName} htmlFor="new-supplier-name">
             Supplier name
@@ -235,15 +235,15 @@ function AddSupplierModal({ onClose, onCreated }: { onClose: () => void; onCreat
           <input id="new-supplier-website" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://" className={inputClassName} />
         </div>
         {error && (
-          <p className="text-xs text-red-700" role="alert">
+          <p className="text-xs text-danger-700" role="alert">
             {error}
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-black">
+          <button type="button" onClick={onClose} className="rounded-md border border-line-strong px-3 py-2 text-sm text-fg">
             Cancel
           </button>
-          <button type="button" onClick={save} disabled={saving} className="rounded-md bg-emerald-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="button" onClick={save} disabled={saving} className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-70">
             {saving ? "Saving…" : "Add supplier"}
           </button>
         </div>
@@ -755,10 +755,10 @@ export function ReceivingEntryForm({
     }
   };
 
-  if (loading) return <p className="text-xs text-black">Loading…</p>;
+  if (loading) return <p className="text-xs text-fg">Loading…</p>;
   if (loadError)
     return (
-      <p className="text-xs text-red-700" role="alert">
+      <p className="text-xs text-danger-700" role="alert">
         {loadError}
       </p>
     );
@@ -782,36 +782,36 @@ export function ReceivingEntryForm({
   return (
     <div>
       <div>
-        <h1 className="text-2xl font-semibold text-black">
+        <h1 className="text-2xl font-semibold text-fg">
           {correctsEntryId ? `Correct Receiving Entry${original ? ` #${original.entryNumber}` : ""}` : "New Receiving Entry"}
         </h1>
         {logType.linked_sop_id && (
-          <FeatureLink feature="compliance.sops" href={`/compliance/sops/${logType.linked_sop_id}`} className="mt-1 inline-block text-xs font-medium text-emerald-700 underline">
+          <FeatureLink feature="compliance.sops" href={`/compliance/sops/${logType.linked_sop_id}`} className="mt-1 inline-block text-xs font-medium text-success-700 underline">
             View SOP
           </FeatureLink>
         )}
       </div>
 
       {draft.restoredAt && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-3 text-sm text-black" role="status" data-testid="draft-banner">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-3 text-sm text-fg" role="status" data-testid="draft-banner">
           <span>
             Restored your unsaved draft from {fmtDraftTime(draft.restoredAt)}.{draft.hadFiles ? " Re-attach your documents." : ""}
           </span>
-          <button type="button" onClick={discardDraft} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black">
+          <button type="button" onClick={discardDraft} className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg">
             Discard draft
           </button>
         </div>
       )}
 
-      <div className="mt-4 space-y-4 rounded-md border border-zinc-200 bg-white p-4">
+      <div className="mt-4 space-y-4 rounded-md border border-line bg-surface p-4">
         {correctsEntryId && original && (
           <div className="rounded-md border border-amber-300 bg-amber-50 p-3">
-            <p className="text-sm font-medium text-black">
+            <p className="text-sm font-medium text-fg">
               This creates a new entry linked to the original — the original stays visible and is marked &ldquo;Corrected&rdquo;. Inventory adjusts by the difference between
               the new and original quantity. Material, supplier, and lot number are kept from the original receipt (same physical shipment); lot ID stays{" "}
               <span className="font-mono">{original.internalLotId}</span>.
             </p>
-            <label className="mt-2 block text-sm font-medium text-black">Correction reason (required)</label>
+            <label className="mt-2 block text-sm font-medium text-fg">Correction reason (required)</label>
             <textarea value={correctionReason} onChange={(e) => setCorrectionReason(e.target.value)} rows={2} className={`${inputClassName} mt-1`} />
           </div>
         )}
@@ -823,15 +823,15 @@ export function ReceivingEntryForm({
 
         <YouName label="Received by" />
 
-        <div className="border-t border-zinc-100 pt-4">
+        <div className="border-t border-line-soft pt-4">
           <label className={labelClassName}>Raw material</label>
           {correctsEntryId ? (
             <input value={original?.rawMaterialName ?? ""} disabled className={inputClassName} />
           ) : addingNewMaterial ? (
-            <div className="space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-3">
+            <div className="space-y-3 rounded-md border border-line bg-surface-muted p-3">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-medium text-black">New raw material</p>
-                <button type="button" onClick={() => setAddingNewMaterial(false)} className="text-xs text-emerald-700 underline">
+                <p className="text-xs font-medium text-fg">New raw material</p>
+                <button type="button" onClick={() => setAddingNewMaterial(false)} className="text-xs text-success-700 underline">
                   Choose existing instead
                 </button>
               </div>
@@ -853,7 +853,7 @@ export function ReceivingEntryForm({
                   <input type="number" value={newMaterialParLevel} onChange={(e) => setNewMaterialParLevel(e.target.value)} className={inputClassName} />
                 </div>
               </div>
-              <p className="text-[11px] text-black">
+              <p className="text-[11px] text-fg">
                 Quantity on hand starts at 0 — the quantity received below becomes its starting stock once this receipt is submitted. Nothing is created in Raw Materials until
                 then.
               </p>
@@ -872,19 +872,19 @@ export function ReceivingEntryForm({
                 ))}
               </select>
               {materialsFiltered && (
-                <p className="text-[11px] text-black" data-testid="materials-filter-line">
+                <p className="text-[11px] text-fg" data-testid="materials-filter-line">
                   {listedMaterials!.rows.length === 0 ? "No ingredients are listed for this supplier yet. " : `Showing ingredients listed for ${chosenSupplierName ?? "this supplier"}. `}
-                  <button type="button" onClick={() => setShowAllMaterialsFor(supplierId)} className="text-emerald-700 underline">
+                  <button type="button" onClick={() => setShowAllMaterialsFor(supplierId)} className="text-success-700 underline">
                     Show all ingredients
                   </button>
                 </p>
               )}
               {materialNotListed && (
-                <p className="text-[11px] text-amber-800" data-testid="material-not-listed">
+                <p className="text-[11px] text-warning-800" data-testid="material-not-listed">
                   Not listed for {chosenSupplierName ?? "this supplier"}
                 </p>
               )}
-              <button type="button" onClick={() => setAddingNewMaterial(true)} className="text-xs text-emerald-700 underline">
+              <button type="button" onClick={() => setAddingNewMaterial(true)} className="text-xs text-success-700 underline">
                 + New raw material
               </button>
             </div>
@@ -912,15 +912,15 @@ export function ReceivingEntryForm({
             below={
               <>
                 {suppliersFiltered && (
-                  <p className="mt-1 text-[11px] text-black" data-testid="suppliers-filter-line">
+                  <p className="mt-1 text-[11px] text-fg" data-testid="suppliers-filter-line">
                     {listedSuppliers!.rows.length === 0 ? "No suppliers are listed for this ingredient yet. " : `Showing suppliers listed for ${selectedMaterial?.name ?? "this ingredient"}. `}
-                    <button type="button" onClick={() => setShowAllSuppliersFor(listMaterialId)} className="text-emerald-700 underline">
+                    <button type="button" onClick={() => setShowAllSuppliersFor(listMaterialId)} className="text-success-700 underline">
                       Show all suppliers
                     </button>
                     {listedSuppliers!.rows.length === 0 && canProcurement && (
                       <>
                         {" "}
-                        <FeatureLink feature="inventory.purchase_orders" href="/inventory/procurement" className="text-emerald-700 underline">
+                        <FeatureLink feature="inventory.purchase_orders" href="/inventory/procurement" className="text-success-700 underline">
                           Open Procurement
                         </FeatureLink>
                       </>
@@ -928,7 +928,7 @@ export function ReceivingEntryForm({
                   </p>
                 )}
                 {supplierNotListed && (
-                  <p className="mt-1 text-[11px] text-amber-800" data-testid="supplier-not-listed">
+                  <p className="mt-1 text-[11px] text-warning-800" data-testid="supplier-not-listed">
                     Not listed for {selectedMaterial?.name ?? "this ingredient"}
                   </p>
                 )}
@@ -938,16 +938,16 @@ export function ReceivingEntryForm({
         )}
 
         {!correctsEntryId && (!materialChosen || !supplierId) && (
-          <p className="text-xs text-black" data-testid="choose-first">
+          <p className="text-xs text-fg" data-testid="choose-first">
             Choose the raw material and the supplier to continue.
           </p>
         )}
-        {materialChosen && (correctsEntryId || supplierId) && !mode && <p className="text-xs text-black">Checking the COA policy…</p>}
+        {materialChosen && (correctsEntryId || supplierId) && !mode && <p className="text-xs text-fg">Checking the COA policy…</p>}
 
         {mode === "full" && (
           <div className="space-y-4" data-testid="full-fields">
             {modeInfo?.reason === "forced_full" && (
-              <button type="button" onClick={() => setForcedFull(false)} className="text-xs text-emerald-700 underline">
+              <button type="button" onClick={() => setForcedFull(false)} className="text-xs text-success-700 underline">
                 Use the simple form instead
               </button>
             )}
@@ -963,7 +963,7 @@ export function ReceivingEntryForm({
                 {unitIsMass ? "Quantity received (grams)" : `Quantity received (${effectiveUnit || "unit"})`}
               </label>
               <input id="receiving-qty" type="number" inputMode="decimal" value={quantityText} onChange={(e) => setQuantityText(e.target.value)} className={inputClassName} />
-              <p className="mt-1 text-[11px] font-medium text-black" data-testid="qty-preview">
+              <p className="mt-1 text-[11px] font-medium text-fg" data-testid="qty-preview">
                 Will add {quantityAdded.toLocaleString(undefined, { maximumFractionDigits: 3 })} {effectiveUnit || "unit"} to {materialDisplayName} (currently{" "}
                 {materialCurrentOnHand.toLocaleString(undefined, { maximumFractionDigits: 3 })})
                 {correctsEntryId && original ? ` — replacing the original ${original.quantityAdded} ${original.rawMaterialUnit}` : ""}
@@ -975,7 +975,7 @@ export function ReceivingEntryForm({
                 Expiration / retest date
               </label>
               <input id="receiving-exp" type="date" value={expirationDate} onChange={(e) => setExpirationDate(e.target.value)} className={inputClassName} />
-              {!expirationDate && <p className="mt-1 text-[11px] text-amber-800">Supplement ingredients should carry an expiration or retest date.</p>}
+              {!expirationDate && <p className="mt-1 text-[11px] text-warning-800">Supplement ingredients should carry an expiration or retest date.</p>}
             </div>
 
             <div>
@@ -1004,14 +1004,14 @@ export function ReceivingEntryForm({
                         aria-label={`${label}: ${opt ? "Yes" : "No"}`}
                         onClick={() => setValue(opt)}
                         className={`flex-1 rounded-md border px-3 py-2.5 text-sm font-medium ${
-                          value === opt ? (opt ? "border-emerald-600 bg-emerald-600 text-white" : "border-red-600 bg-red-600 text-white") : "border-zinc-300 bg-white text-black hover:bg-zinc-50"
+                          value === opt ? (opt ? "border-emerald-600 bg-emerald-700 text-white" : "border-red-600 bg-red-600 text-white") : "border-line-strong bg-surface text-fg hover:bg-surface-muted"
                         }`}
                       >
                         {opt ? "Yes" : "No"}
                       </button>
                     ))}
                   </div>
-                  {value === false && <p className="mt-1 text-[11px] text-amber-800">This is flagged for review but does not block saving.</p>}
+                  {value === false && <p className="mt-1 text-[11px] text-warning-800">This is flagged for review but does not block saving.</p>}
                 </div>
               ))}
             </div>
@@ -1023,7 +1023,7 @@ export function ReceivingEntryForm({
               <textarea id="receiving-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputClassName} />
             </div>
 
-            <div className="border-t border-zinc-100 pt-4">
+            <div className="border-t border-line-soft pt-4">
               <label className={labelClassName}>Documents</label>
               <input
                 type="file"
@@ -1033,22 +1033,22 @@ export function ReceivingEntryForm({
                   handleFilesSelected(e.target.files);
                   e.target.value = "";
                 }}
-                className="block w-full text-sm text-black"
+                className="block w-full text-sm text-fg"
                 aria-label="Documents"
               />
-              <p className="mt-1 text-[11px] text-black">PDF, PNG, or JPG, up to 25 MB each.</p>
+              <p className="mt-1 text-[11px] text-fg">PDF, PNG, or JPG, up to 25 MB each.</p>
 
               {pendingFiles.length > 0 && (
                 <div className="mt-3 space-y-2">
                   {pendingFiles.map((pf) => (
-                    <div key={pf.localId} className="grid gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-2.5 sm:grid-cols-[1fr_auto_auto]">
-                      <p className="truncate text-xs text-black" title={pf.file.name}>
+                    <div key={pf.localId} className="grid gap-2 rounded-md border border-line bg-surface-muted p-2.5 sm:grid-cols-[1fr_auto_auto]">
+                      <p className="truncate text-xs text-fg" title={pf.file.name}>
                         {pf.file.name}
                       </p>
                       <select
                         value={pf.documentType}
                         onChange={(e) => updatePendingFile(pf.localId, { documentType: e.target.value as LogEntryFile["document_type"] })}
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+                        className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
                       >
                         {DOCUMENT_TYPES.map((t) => (
                           <option key={t.value} value={t.value}>
@@ -1061,9 +1061,9 @@ export function ReceivingEntryForm({
                           value={pf.label}
                           onChange={(e) => updatePendingFile(pf.localId, { label: e.target.value })}
                           placeholder="Label (optional)"
-                          className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+                          className="w-full rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
                         />
-                        <button type="button" onClick={() => removePendingFile(pf.localId)} className="text-xs text-red-700 underline">
+                        <button type="button" onClick={() => removePendingFile(pf.localId)} className="text-xs text-danger-700 underline">
                           Remove
                         </button>
                       </div>
@@ -1072,7 +1072,7 @@ export function ReceivingEntryForm({
                 </div>
               )}
 
-              {showCoaMissingWarning && <p className="mt-2 text-[11px] text-amber-800">COA received is marked Yes, but no COA-type file is attached.</p>}
+              {showCoaMissingWarning && <p className="mt-2 text-[11px] text-warning-800">COA received is marked Yes, but no COA-type file is attached.</p>}
             </div>
           </div>
         )}
@@ -1092,11 +1092,11 @@ export function ReceivingEntryForm({
                   className={inputClassName}
                   aria-describedby="receiving-simple-unit"
                 />
-                <span id="receiving-simple-unit" className="shrink-0 text-sm text-black">
+                <span id="receiving-simple-unit" className="shrink-0 text-sm text-fg">
                   {effectiveUnit || "unit"}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] font-medium text-black" data-testid="qty-preview">
+              <p className="mt-1 text-[11px] font-medium text-fg" data-testid="qty-preview">
                 Will add {quantityAdded.toLocaleString(undefined, { maximumFractionDigits: 3 })} {effectiveUnit || "unit"} to {materialDisplayName} (currently{" "}
                 {materialCurrentOnHand.toLocaleString(undefined, { maximumFractionDigits: 3 })})
                 {correctsEntryId && original ? ` — replacing the original ${original.quantityAdded} ${original.rawMaterialUnit}` : ""}
@@ -1121,9 +1121,9 @@ export function ReceivingEntryForm({
               <textarea id="receiving-simple-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} className={inputClassName} />
             </div>
             {!correctsEntryId && (
-              <div className="space-y-1 text-[11px] text-black" data-testid="policy-line">
+              <div className="space-y-1 text-[11px] text-fg" data-testid="policy-line">
                 <p>{policyLine}</p>
-                <button type="button" onClick={() => setForcedFull(true)} className="text-emerald-700 underline">
+                <button type="button" onClick={() => setForcedFull(true)} className="text-success-700 underline">
                   Need to record a lot number or COA? Use the full form
                 </button>
               </div>
@@ -1132,7 +1132,7 @@ export function ReceivingEntryForm({
         )}
 
         {submitError && (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {submitError}
           </p>
         )}
@@ -1141,7 +1141,7 @@ export function ReceivingEntryForm({
           type="button"
           onClick={handleSubmit}
           disabled={submitting || !mode}
-          className="w-full rounded-md bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-md bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {submitting ? submitProgress || "Saving…" : "Save Entry"}
         </button>

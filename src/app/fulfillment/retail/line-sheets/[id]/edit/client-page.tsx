@@ -13,7 +13,7 @@ import type { LineSheetWithLines } from "@/lib/retail/lineSheets";
 export default function Page() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <Inner />
       </Suspense>
     </AuthGuard>
@@ -42,9 +42,9 @@ function Inner() {
     };
   }, [user, id]);
   return (
-    <div className="mx-auto max-w-5xl space-y-4 text-black">
+    <div className="mx-auto max-w-5xl space-y-4 text-fg">
       <BackToRetail tab="line-sheets" />
-      <h1 className="text-2xl font-semibold text-black">Edit line sheet</h1>
+      <h1 className="text-2xl font-semibold text-fg">Edit line sheet</h1>
       {error && <p className={errorBox} role="alert">{error}</p>}
       {!data && !error && <p className="text-xs">Loading…</p>}
       {data && sheet?.deleted_at && <p className={errorBox}>This line sheet is deleted. Restore it from the Line sheets tab to edit it.</p>}

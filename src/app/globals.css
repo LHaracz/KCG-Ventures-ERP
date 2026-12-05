@@ -1,8 +1,120 @@
 @import "tailwindcss";
 
+/*
+ * Theme: Light (default) and Dark, chosen per browser on Account Settings.
+ * The `dark` class on <html> is set before first paint (inline script and
+ * the server, from the theme cookie). There is no "follow the system"
+ * option, so nothing here reads prefers-color-scheme.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Semantic color tokens. Light values are exactly the colors the app used
+ * before dark mode (Tailwind palette references), except these WCAG AA
+ * fixes: input borders, placeholder text, faint text (zinc-400 to 500),
+ * and green-600 / amber-500 text (to 700).
+ * Only text, background, neutral border and shadow colors change in Dark.
+ * Accent fills (buttons, status chips, badges, chart series, icons) are not
+ * tokens: they are the same in both themes.
+ * scripts/check-contrast.ts reads these blocks; keep one token per line.
+ */
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Backgrounds */
+  --page: var(--color-zinc-50);
+  --surface: var(--color-white);
+  --surface-muted: var(--color-zinc-50);
+  --surface-strong: var(--color-zinc-100);
+  --surface-stronger: var(--color-zinc-200);
+  --surface-strongest: var(--color-zinc-300);
+  --inverse: var(--color-zinc-900);
+  --inverse-hover: var(--color-zinc-800);
+  --stats-panel: #f4f7f5;
+  /* Text */
+  --fg: var(--color-black);
+  --fg-1: var(--color-zinc-900);
+  --fg-2: var(--color-zinc-800);
+  --fg-3: var(--color-zinc-700);
+  --fg-muted: var(--color-zinc-600);
+  --fg-subtle: var(--color-zinc-500);
+  --fg-subtle-cool: var(--color-gray-500);
+  --fg-faint: var(--color-zinc-500);
+  --placeholder: var(--color-zinc-500);
+  /* Colored text (links, success, error, warning). Lighter in Dark. */
+  --danger-600: var(--color-red-600);
+  --danger-700: var(--color-red-700);
+  --danger-800: var(--color-red-800);
+  --danger-900: var(--color-red-900);
+  --success-600: var(--color-emerald-700);
+  --success-700: var(--color-emerald-700);
+  --success-800: var(--color-emerald-800);
+  --success-900: var(--color-emerald-900);
+  --success-alt-700: var(--color-green-700);
+  --warning-500: var(--color-amber-700);
+  --warning-700: var(--color-amber-700);
+  --warning-800: var(--color-amber-800);
+  --warning-900: var(--color-amber-900);
+  --info-700: var(--color-blue-700);
+  /* Borders */
+  --line: var(--color-zinc-200);
+  --line-soft: var(--color-zinc-100);
+  --line-strong: var(--color-zinc-300);
+  --line-strong-cool: var(--color-gray-300);
+  --line-cool: var(--color-gray-200);
+  --line-stronger: var(--color-zinc-400);
+  --input-border: var(--color-zinc-500);
+  --focus-ring: var(--color-emerald-600);
+  /* Charts (axis labels, grid lines) */
+  --chart-text: #666666;
+  --chart-grid: rgba(0, 0, 0, 0.1);
+}
+
+.dark {
+  --background: #121212;
+  --foreground: #ededed;
+  --page: #121212;
+  --surface: #1e1e1e;
+  --surface-muted: #262626;
+  --surface-strong: #2e2e2e;
+  --surface-stronger: #3a3a3a;
+  --surface-strongest: #4a4a4a;
+  --inverse: var(--color-zinc-700);
+  --inverse-hover: var(--color-zinc-600);
+  --stats-panel: #181c1a;
+  --fg: #ededed;
+  --fg-1: var(--color-zinc-100);
+  --fg-2: var(--color-zinc-200);
+  --fg-3: var(--color-zinc-300);
+  --fg-muted: #c4c4cc;
+  --fg-subtle: #b8b8c0;
+  --fg-subtle-cool: #b8bcc6;
+  --fg-faint: #b8b8c0;
+  --placeholder: #a8a8b0;
+  --danger-600: var(--color-red-400);
+  --danger-700: var(--color-red-300);
+  --danger-800: var(--color-red-200);
+  --danger-900: var(--color-red-200);
+  --success-600: var(--color-emerald-400);
+  --success-700: var(--color-emerald-400);
+  --success-800: var(--color-emerald-300);
+  --success-900: var(--color-emerald-200);
+  --success-alt-700: var(--color-green-400);
+  --warning-500: var(--color-amber-400);
+  --warning-700: var(--color-amber-300);
+  --warning-800: var(--color-amber-200);
+  --warning-900: var(--color-amber-100);
+  --info-700: var(--color-blue-300);
+  --line: #3a3a3a;
+  --line-soft: #2c2c2c;
+  --line-strong: #5c5c5c;
+  --line-strong-cool: #5c5c5c;
+  --line-cool: #3a3a3a;
+  --line-stronger: #8b8b94;
+  --input-border: #8b8b94;
+  --focus-ring: var(--color-emerald-600);
+  --chart-text: #c4c4cc;
+  --chart-grid: rgba(255, 255, 255, 0.16);
 }
 
 @theme inline {
@@ -10,13 +122,47 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-stronger: var(--surface-stronger);
+  --color-surface-strongest: var(--surface-strongest);
+  --color-inverse: var(--inverse);
+  --color-inverse-hover: var(--inverse-hover);
+  --color-stats-panel: var(--stats-panel);
+  --color-fg: var(--fg);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-fg-subtle-cool: var(--fg-subtle-cool);
+  --color-fg-faint: var(--fg-faint);
+  --color-placeholder: var(--placeholder);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-danger-800: var(--danger-800);
+  --color-danger-900: var(--danger-900);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-success-800: var(--success-800);
+  --color-success-900: var(--success-900);
+  --color-success-alt-700: var(--success-alt-700);
+  --color-warning-500: var(--warning-500);
+  --color-warning-700: var(--warning-700);
+  --color-warning-800: var(--warning-800);
+  --color-warning-900: var(--warning-900);
+  --color-info-700: var(--info-700);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-line-strong: var(--line-strong);
+  --color-line-strong-cool: var(--line-strong-cool);
+  --color-line-cool: var(--line-cool);
+  --color-line-stronger: var(--line-stronger);
+  --color-input-border: var(--input-border);
+  --color-focus-ring: var(--focus-ring);
 }
 
 body {
@@ -33,5 +179,151 @@ input[type="date"],
 input[type="search"],
 textarea,
 select {
-  color: #000000;
+  color: var(--fg);
+}
+
+@layer base {
+  /* Form fields: borders at least 3:1 against the field and the card. */
+  :where(input, select, textarea) {
+    --line: var(--input-border);
+    --line-soft: var(--input-border);
+    --line-strong: var(--input-border);
+    --line-strong-cool: var(--input-border);
+    --line-cool: var(--input-border);
+  }
+  ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  /* A visible keyboard focus ring in both themes. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+  /* Autofilled fields stay readable in Dark. */
+  .dark :where(input, textarea, select):autofill,
+  .dark :where(input, textarea, select):-webkit-autofill {
+    -webkit-text-fill-color: var(--fg);
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-strong) inset;
+    caret-color: var(--fg);
+  }
+
+  /*
+   * Light "islands" in Dark: status chips, notices and badges with a light
+   * accent fill keep the same fill and the same text colors in both
+   * themes, so everything inside them uses the Light values. Documents
+   * (SOP pages) are paper, light in both themes, like PDFs.
+   */
+  :where(.dark) :where(
+      .bg-red-50, .bg-red-100, .bg-red-200, .bg-red-300,
+      .bg-amber-50, .bg-amber-100, .bg-amber-200, .bg-amber-300,
+      .bg-yellow-50, .bg-yellow-100, .bg-yellow-200, .bg-yellow-300,
+      .bg-orange-50, .bg-orange-100, .bg-orange-200, .bg-orange-300,
+      .bg-emerald-50, .bg-emerald-100, .bg-emerald-200, .bg-emerald-300, .bg-emerald-50\/50,
+      .bg-green-50, .bg-green-100, .bg-green-200, .bg-green-300,
+      .bg-lime-50, .bg-lime-100, .bg-lime-200, .bg-lime-300,
+      .bg-teal-50, .bg-teal-100, .bg-teal-200, .bg-teal-300,
+      .bg-sky-50, .bg-sky-100, .bg-sky-200, .bg-sky-300,
+      .bg-blue-50, .bg-blue-100, .bg-blue-200, .bg-blue-300,
+      .bg-indigo-50, .bg-indigo-100, .bg-indigo-200, .bg-indigo-300,
+      .bg-violet-50, .bg-violet-100, .bg-violet-200, .bg-violet-300,
+      .bg-purple-50, .bg-purple-100, .bg-purple-200, .bg-purple-300,
+      .bg-pink-50, .bg-pink-100, .bg-pink-200, .bg-pink-300,
+      .bg-rose-50, .bg-rose-100, .bg-rose-200, .bg-rose-300,
+      .theme-light-island, .sop-doc
+    ) {
+    color-scheme: light;
+    color: var(--color-black);
+    --page: var(--color-zinc-50);
+    --surface: var(--color-white);
+    --surface-muted: var(--color-zinc-50);
+    --surface-strong: var(--color-zinc-100);
+    --surface-stronger: var(--color-zinc-200);
+    --surface-strongest: var(--color-zinc-300);
+    --inverse: var(--color-zinc-900);
+    --inverse-hover: var(--color-zinc-800);
+    --fg: var(--color-black);
+    --fg-1: var(--color-zinc-900);
+    --fg-2: var(--color-zinc-800);
+    --fg-3: var(--color-zinc-700);
+    --fg-muted: var(--color-zinc-600);
+    --fg-subtle: var(--color-zinc-500);
+    --fg-subtle-cool: var(--color-gray-500);
+    --fg-faint: var(--color-zinc-500);
+    --placeholder: var(--color-zinc-500);
+    --danger-600: var(--color-red-600);
+    --danger-700: var(--color-red-700);
+    --danger-800: var(--color-red-800);
+    --danger-900: var(--color-red-900);
+    --success-600: var(--color-emerald-700);
+    --success-700: var(--color-emerald-700);
+    --success-800: var(--color-emerald-800);
+    --success-900: var(--color-emerald-900);
+    --success-alt-700: var(--color-green-700);
+    --warning-500: var(--color-amber-700);
+    --warning-700: var(--color-amber-700);
+    --warning-800: var(--color-amber-800);
+    --warning-900: var(--color-amber-900);
+    --info-700: var(--color-blue-700);
+      --line: var(--color-zinc-200);
+    --line-soft: var(--color-zinc-100);
+    --line-strong: var(--color-zinc-300);
+    --line-strong-cool: var(--color-gray-300);
+    --line-cool: var(--color-gray-200);
+    --line-stronger: var(--color-zinc-400);
+    --input-border: var(--color-zinc-500);
+  }
+}
+
+/* Printing from the app always uses the light theme (tokens inherit from <html>). */
+@media print {
+  html.dark {
+    color-scheme: light;
+    --background: #ffffff;
+    --foreground: #171717;
+    --page: var(--color-zinc-50);
+    --surface: var(--color-white);
+    --surface-muted: var(--color-zinc-50);
+    --surface-strong: var(--color-zinc-100);
+    --surface-stronger: var(--color-zinc-200);
+    --surface-strongest: var(--color-zinc-300);
+    --inverse: var(--color-zinc-900);
+    --inverse-hover: var(--color-zinc-800);
+    --stats-panel: #f4f7f5;
+    --fg: var(--color-black);
+    --fg-1: var(--color-zinc-900);
+    --fg-2: var(--color-zinc-800);
+    --fg-3: var(--color-zinc-700);
+    --fg-muted: var(--color-zinc-600);
+    --fg-subtle: var(--color-zinc-500);
+    --fg-subtle-cool: var(--color-gray-500);
+    --fg-faint: var(--color-zinc-500);
+    --placeholder: var(--color-zinc-500);
+    --danger-600: var(--color-red-600);
+    --danger-700: var(--color-red-700);
+    --danger-800: var(--color-red-800);
+    --danger-900: var(--color-red-900);
+    --success-600: var(--color-emerald-700);
+    --success-700: var(--color-emerald-700);
+    --success-800: var(--color-emerald-800);
+    --success-900: var(--color-emerald-900);
+    --success-alt-700: var(--color-green-700);
+    --warning-500: var(--color-amber-700);
+    --warning-700: var(--color-amber-700);
+    --warning-800: var(--color-amber-800);
+    --warning-900: var(--color-amber-900);
+    --info-700: var(--color-blue-700);
+      --line: var(--color-zinc-200);
+    --line-soft: var(--color-zinc-100);
+    --line-strong: var(--color-zinc-300);
+    --line-strong-cool: var(--color-gray-300);
+    --line-cool: var(--color-gray-200);
+    --line-stronger: var(--color-zinc-400);
+    --input-border: var(--color-zinc-500);
+    --chart-text: #666666;
+    --chart-grid: rgba(0, 0, 0, 0.1);
+  }
 }

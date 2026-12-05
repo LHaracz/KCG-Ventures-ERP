@@ -45,20 +45,20 @@ export function LineSheetsTab() {
     }
   };
   return (
-    <section className="space-y-3 text-black">
+    <section className="space-y-3 text-fg">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="inline-flex items-center gap-2 text-xs text-black">
+        <label className="inline-flex items-center gap-2 text-xs text-fg">
           <input type="checkbox" checked={deleted} onChange={(e) => setDeleted(e.target.checked)} /> Show deleted
         </label>
         <Link href="/fulfillment/retail/line-sheets/new" className={btnPrimary}>New line sheet</Link>
       </div>
       {error && <p className={errorBox} role="alert">{error}</p>}
       {!rows && !error && <p className="text-xs">Loading…</p>}
-      {rows && rows.length === 0 && <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">{deleted ? "No deleted line sheets." : "No line sheets yet. Make one to send to a store."}</p>}
+      {rows && rows.length === 0 && <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">{deleted ? "No deleted line sheets." : "No line sheets yet. Make one to send to a store."}</p>}
       {rows && rows.length > 0 && (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-          <table className="min-w-full text-left text-xs text-black" data-testid="line-sheets-table">
-            <thead className="bg-zinc-50">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+          <table className="min-w-full text-left text-xs text-fg" data-testid="line-sheets-table">
+            <thead className="bg-surface-muted">
               <tr>
                 {["Name", "Business", "Prepared for", "Price basis", "Products", "Created"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}
                 <th className="px-3 py-2"><span className="sr-only">Actions</span></th>
@@ -66,7 +66,7 @@ export function LineSheetsTab() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-zinc-100 align-top">
+                <tr key={r.id} className="border-t border-line-soft align-top">
                   <td className="px-3 py-2">
                     <Link href={`/fulfillment/retail/line-sheets/${r.id}`} className="font-medium underline">{r.name}</Link>
                     {r.deleted_at && <div><Badge>Deleted</Badge></div>}

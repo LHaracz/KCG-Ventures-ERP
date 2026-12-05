@@ -17,7 +17,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-sm text-black">
+      <div className="flex min-h-[50vh] items-center justify-center text-sm text-fg">
         Loading session…
       </div>
     );
@@ -26,7 +26,7 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   if (!user && pathname !== "/login") {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-center">
-        <p className="text-sm text-zinc-600">
+        <p className="text-sm text-fg-muted">
           You need to be logged in to access the ERP.
         </p>
       </div>

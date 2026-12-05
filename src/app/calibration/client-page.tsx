@@ -370,22 +370,22 @@ export default function CalibrationPage() {
     <AuthGuard>
       <div className="mx-auto max-w-5xl space-y-8">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Freeze Dryer Calibration
           </h1>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             Maintain machine-level settings and ingredient-specific profiles to
             drive feasibility and tray/schedule planning.
           </p>
         </header>
 
         {/* Machine settings */}
-        <section className="space-y-3 rounded-md border border-zinc-200 bg-white p-4 text-xs">
-          <h2 className="text-sm font-semibold text-zinc-900">
+        <section className="space-y-3 rounded-md border border-line bg-surface p-4 text-xs">
+          <h2 className="text-sm font-semibold text-fg-1">
             Machine / Facility Settings
           </h2>
           {!machine && !isLoading && (
-            <p className="text-[11px] text-black">
+            <p className="text-[11px] text-fg">
               No machine settings found. Create a baseline configuration for
               your freeze dryers.
             </p>
@@ -436,19 +436,19 @@ export default function CalibrationPage() {
               />
             </div>
             {machineError && (
-              <p className="text-[11px] text-red-600" role="alert">
+              <p className="text-[11px] text-danger-600" role="alert">
                 {machineError}
               </p>
             )}
             {machineMessage && (
-              <p className="text-[11px] text-emerald-700" role="status">
+              <p className="text-[11px] text-success-700" role="status">
                 {machineMessage}
               </p>
             )}
             <button
               type="submit"
               disabled={machineSaving}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {machineSaving ? "Saving…" : "Save machine settings"}
             </button>
@@ -456,13 +456,13 @@ export default function CalibrationPage() {
         </section>
 
         {/* Profiles */}
-        <section className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs">
+        <section className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-zinc-900">
+              <h2 className="text-sm font-semibold text-fg-1">
                 Ingredient / Material Freeze Dryer Profiles
               </h2>
-              <p className="text-[11px] text-black">
+              <p className="text-[11px] text-fg">
                 Profiles override machine defaults for specific ingredients and
                 are used to compute cycle times, fresh loads, and dry fractions.
               </p>
@@ -470,7 +470,7 @@ export default function CalibrationPage() {
             <button
               type="button"
               onClick={handleNewProfile}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
             >
               New profile
             </button>
@@ -478,9 +478,9 @@ export default function CalibrationPage() {
 
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <div className="max-h-64 overflow-y-auto rounded-md border border-zinc-200">
+              <div className="max-h-64 overflow-y-auto rounded-md border border-line">
                 <table className="min-w-full border-collapse text-left">
-                  <thead className="bg-zinc-50 text-[11px] text-black">
+                  <thead className="bg-surface-muted text-[11px] text-fg">
                     <tr>
                       <th className="px-2 py-1 font-medium">Name</th>
                       <th className="px-2 py-1 font-medium">Type</th>
@@ -495,7 +495,7 @@ export default function CalibrationPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="px-2 py-3 text-center text-[11px] text-black"
+                          className="px-2 py-3 text-center text-[11px] text-fg"
                         >
                           Loading profiles…
                         </td>
@@ -508,10 +508,10 @@ export default function CalibrationPage() {
                         return (
                           <tr
                             key={p.id}
-                            className={`border-b text-[11px] text-black ${
+                            className={`border-b text-[11px] text-fg ${
                               selectedProfileId === p.id
                                 ? "bg-emerald-50"
-                                : "bg-white"
+                                : "bg-surface"
                             }`}
                           >
                             <td className="px-2 py-1">{p.name}</td>
@@ -528,7 +528,7 @@ export default function CalibrationPage() {
                             <td className="px-2 py-1">
                               <button
                                 type="button"
-                                className="mr-2 text-[11px] text-emerald-700 underline"
+                                className="mr-2 text-[11px] text-success-700 underline"
                                 onClick={() => {
                                   setSelectedProfileId(p.id);
                                   handleEditProfile(p);
@@ -538,7 +538,7 @@ export default function CalibrationPage() {
                               </button>
                               <button
                                 type="button"
-                                className="text-[11px] text-red-600 underline"
+                                className="text-[11px] text-danger-600 underline"
                                 onClick={() => handleDeleteProfile(p.id)}
                               >
                                 Delete
@@ -551,7 +551,7 @@ export default function CalibrationPage() {
                       <tr>
                         <td
                           colSpan={6}
-                          className="px-2 py-3 text-center text-[11px] text-black"
+                          className="px-2 py-3 text-center text-[11px] text-fg"
                         >
                           No profiles yet. Create profiles for key ingredients,
                           raw and dried microgreens.
@@ -564,23 +564,23 @@ export default function CalibrationPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3">
-                <h3 className="mb-2 text-[11px] font-semibold text-zinc-900">
+              <div className="rounded-md border border-line bg-surface-muted p-3">
+                <h3 className="mb-2 text-[11px] font-semibold text-fg-1">
                   Derived metrics (selected profile)
                 </h3>
                 {!effectiveProfileMetrics ? (
-                      <p className="text-[11px] text-black">
+                      <p className="text-[11px] text-fg">
                     Select a profile to see how it overrides machine defaults.
                   </p>
                 ) : (
                   <>
-                    <p className="text-[11px] text-zinc-700">
+                    <p className="text-[11px] text-fg-3">
                       <span className="font-semibold">
                         Hours per cycle:{" "}
                       </span>
                       {effectiveProfileMetrics.hoursPerCycle.toFixed(2)}
                     </p>
-                    <p className="text-[11px] text-zinc-700">
+                    <p className="text-[11px] text-fg-3">
                       <span className="font-semibold">
                         Effective defrost/cleaning (h):{" "}
                       </span>
@@ -589,7 +589,7 @@ export default function CalibrationPage() {
                         .defrost_cleaning_hours_override != null &&
                         "(profile override)"}
                     </p>
-                    <p className="text-[11px] text-zinc-700">
+                    <p className="text-[11px] text-fg-3">
                       <span className="font-semibold">
                         Effective fresh load / tray (g):{" "}
                       </span>
@@ -598,7 +598,7 @@ export default function CalibrationPage() {
                         .fresh_load_per_tray_g_override != null &&
                         "(profile override)"}
                     </p>
-                    <p className="text-[11px] text-zinc-700">
+                    <p className="text-[11px] text-fg-3">
                       <span className="font-semibold">
                         Per-cycle fresh capacity (g):{" "}
                       </span>
@@ -610,16 +610,16 @@ export default function CalibrationPage() {
               {profileEditing && (
                 <form
                   onSubmit={handleProfileSubmit}
-                  className="space-y-2 rounded-md border border-zinc-200 bg-white p-3"
+                  className="space-y-2 rounded-md border border-line bg-surface p-3"
                 >
-                  <h3 className="text-[11px] font-semibold text-zinc-900">
+                  <h3 className="text-[11px] font-semibold text-fg-1">
                     {profileEditing.id
                       ? "Edit freeze dryer profile"
                       : "New freeze dryer profile"}
                   </h3>
                   <div className="space-y-2">
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Name
                       </label>
                       <input
@@ -632,11 +632,11 @@ export default function CalibrationPage() {
                             name: e.target.value,
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Profile type
                       </label>
                       <select
@@ -647,7 +647,7 @@ export default function CalibrationPage() {
                             profile_type: e.target.value,
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       >
                         <option value="raw_microgreen">Raw microgreen</option>
                         <option value="dried_microgreen">Dried microgreen</option>
@@ -656,7 +656,7 @@ export default function CalibrationPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Linked microgreen (optional)
                       </label>
                       <select
@@ -667,7 +667,7 @@ export default function CalibrationPage() {
                             linked_microgreen_id: e.target.value || null,
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       >
                         <option value="">None</option>
                         {microgreens.map((m: any) => (
@@ -678,7 +678,7 @@ export default function CalibrationPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Cycle time (hours)
                       </label>
                       <input
@@ -695,11 +695,11 @@ export default function CalibrationPage() {
                                 : Number(e.target.value),
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Defrost & cleaning override (hours, optional)
                       </label>
                       <input
@@ -718,11 +718,11 @@ export default function CalibrationPage() {
                                 : Number(e.target.value),
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Dry matter fraction (0–1, optional)
                       </label>
                       <input
@@ -738,11 +738,11 @@ export default function CalibrationPage() {
                                 : Number(e.target.value),
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Fresh load per tray override (g, optional)
                       </label>
                       <input
@@ -761,11 +761,11 @@ export default function CalibrationPage() {
                                 : Number(e.target.value),
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+                      <label className="mb-1 block text-[11px] font-medium text-fg-2">
                         Notes
                       </label>
                       <textarea
@@ -777,12 +777,12 @@ export default function CalibrationPage() {
                             notes: e.target.value,
                           }))
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </div>
                   </div>
                   {profileError && (
-                    <p className="text-[11px] text-red-600" role="alert">
+                    <p className="text-[11px] text-danger-600" role="alert">
                       {profileError}
                     </p>
                   )}
@@ -790,13 +790,13 @@ export default function CalibrationPage() {
                     <button
                       type="submit"
                       disabled={profileSaving}
-                      className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                      className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {profileSaving ? "Saving…" : "Save profile"}
                     </button>
                     <button
                       type="button"
-                      className="text-[11px] text-black underline"
+                      className="text-[11px] text-fg underline"
                       onClick={() => setProfileEditing(null)}
                     >
                       Cancel
@@ -823,7 +823,7 @@ function MachineNumberInput({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-[11px] font-medium text-zinc-800">
+      <label className="mb-1 block text-[11px] font-medium text-fg-2">
         {label}
       </label>
       <input
@@ -831,7 +831,7 @@ function MachineNumberInput({
         step="any"
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500 bg-white"
+        className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool bg-surface"
       />
     </div>
   );

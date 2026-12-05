@@ -49,7 +49,7 @@ import {
 export default function ProcurementPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <ProcurementInner />
       </Suspense>
     </AuthGuard>
@@ -63,8 +63,8 @@ type Confirm =
   | { kind: "eq-preferred"; row: EquipmentRow; link: EquipmentLinkWithSupplier };
 
 const pill = (on: boolean) =>
-  `rounded-full px-2.5 py-1 text-xs font-medium text-black ring-1 ${on ? "bg-emerald-100 ring-emerald-500" : "bg-white ring-zinc-300 hover:bg-zinc-50"}`;
-const searchBox = "w-64 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-600 shadow-sm";
+  `rounded-full px-2.5 py-1 text-xs font-medium text-fg ring-1 ${on ? "bg-emerald-100 ring-emerald-600" : "bg-surface ring-line-strong hover:bg-surface-muted"}`;
+const searchBox = "w-64 rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm";
 
 function ProcurementInner() {
   const { user } = useSupabase();
@@ -195,11 +195,11 @@ function ProcurementInner() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">Procurement</h1>
-          <p className="text-sm text-black">Where and how to buy raw materials and equipment, and Purchase Orders.</p>
+          <h1 className="text-2xl font-semibold text-fg">Procurement</h1>
+          <p className="text-sm text-fg">Where and how to buy raw materials and equipment, and Purchase Orders.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={tab === "equipment" ? "/inventory/purchase-orders?tab=equipment" : "/inventory/purchase-orders"} className={btn}>
@@ -214,23 +214,23 @@ function ProcurementInner() {
       <ProcurementTabs tab={tab} onChange={setTab} />
 
       {loadError && (
-        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {loadError}
         </p>
       )}
       {notice && (
-        <p className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-xs text-black" role="status" data-testid="procurement-notice">
+        <p className="rounded-md border border-emerald-300 bg-emerald-50 p-2 text-xs text-fg" role="status" data-testid="procurement-notice">
           {notice}
         </p>
       )}
       {actionError && !confirm && (
-        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {actionError}
         </p>
       )}
 
       {!data && !loadError ? (
-        <p className="text-xs text-black">Loading…</p>
+        <p className="text-xs text-fg">Loading…</p>
       ) : data && tab === "raw" ? (
         <div className="space-y-4" role="tabpanel" aria-label="Raw Materials">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -251,7 +251,7 @@ function ProcurementInner() {
                 {counts.noSupplier} {counts.noSupplier === 1 ? "ingredient with no supplier" : "ingredients with no supplier"}
               </button>
               {quick && (
-                <button type="button" className="text-xs font-medium text-black underline" onClick={() => setQuick(null)}>
+                <button type="button" className="text-xs font-medium text-fg underline" onClick={() => setQuick(null)}>
                   Show all
                 </button>
               )}
@@ -262,27 +262,27 @@ function ProcurementInner() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search material or supplier" aria-label="Search material or supplier" className={searchBox} />
-            <label className="flex items-center gap-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 text-xs text-fg">
               <input type="checkbox" checked={shortagesOnly} onChange={(e) => setShortagesOnly(e.target.checked)} />
               Shortages only
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 text-xs text-fg">
               <input type="checkbox" checked={missingInfo} onChange={(e) => setMissingInfo(e.target.checked)} />
               Missing supplier info
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black" title="The preferred supplier listing has no price">
+            <label className="flex items-center gap-1.5 text-xs text-fg" title="The preferred supplier listing has no price">
               <input type="checkbox" checked={missingPrice} onChange={(e) => setMissingPrice(e.target.checked)} />
               Missing price ({rawMissingPrice})
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black" title="The preferred supplier listing has no lead time">
+            <label className="flex items-center gap-1.5 text-xs text-fg" title="The preferred supplier listing has no lead time">
               <input type="checkbox" checked={missingLeadTime} onChange={(e) => setMissingLeadTime(e.target.checked)} />
               Missing lead time ({rawMissingLeadTime})
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black" title="No supplier listing yet, or its COA policy is Unknown">
+            <label className="flex items-center gap-1.5 text-xs text-fg" title="No supplier listing yet, or its COA policy is Unknown">
               <input type="checkbox" checked={coaUnknown} onChange={(e) => setCoaUnknown(e.target.checked)} />
               COA policy unknown ({rawCoaUnknown})
             </label>
-            <span className="text-xs text-black">
+            <span className="text-xs text-fg">
               Showing {visible.length} of {rows.length}
             </span>
           </div>
@@ -328,7 +328,7 @@ function ProcurementInner() {
                 {eqCounts.missingPrice} missing price
               </button>
               {eqQuick && (
-                <button type="button" className="text-xs font-medium text-black underline" onClick={() => setEqQuick(null)}>
+                <button type="button" className="text-xs font-medium text-fg underline" onClick={() => setEqQuick(null)}>
                   Show all
                 </button>
               )}
@@ -348,7 +348,7 @@ function ProcurementInner() {
               value={eqCategory}
               onChange={(e) => setEqCategory(e.target.value)}
               aria-label="Category"
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
             >
               <option value="">All categories ({eqRows.filter((r) => !r.archived).length})</option>
               {cats.map(({ category, count }) => (
@@ -357,19 +357,19 @@ function ProcurementInner() {
                 </option>
               ))}
             </select>
-            <label className="flex items-center gap-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 text-xs text-fg">
               <input type="checkbox" checked={eqMissingInfo} onChange={(e) => setEqMissingInfo(e.target.checked)} />
               Missing supplier info
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black" title="The preferred supplier listing has no price">
+            <label className="flex items-center gap-1.5 text-xs text-fg" title="The preferred supplier listing has no price">
               <input type="checkbox" checked={eqMissingPrice} onChange={(e) => setEqMissingPrice(e.target.checked)} />
               Missing price
             </label>
-            <label className="flex items-center gap-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 text-xs text-fg">
               <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
               Show archived
             </label>
-            <span className="text-xs text-black">
+            <span className="text-xs text-fg">
               Showing {eqVisible.length} of {eqRows.length}
             </span>
           </div>

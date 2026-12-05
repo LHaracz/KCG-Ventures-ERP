@@ -85,22 +85,22 @@ function LeadInner() {
 
   if (error && !d) {
     return (
-      <div className="mx-auto max-w-5xl space-y-3 text-black">
+      <div className="mx-auto max-w-5xl space-y-3 text-fg">
         <Link href="/growth/prospecting" className="text-xs font-medium underline">← Back to Prospecting</Link>
         <p className={errorBox} role="alert">{error}</p>
       </div>
     );
   }
-  if (!d) return <p className="text-xs text-black">Loading…</p>;
+  if (!d) return <p className="text-xs text-fg">Loading…</p>;
   const l = d.lead;
   const addr = addressLine(l);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 text-black">
+    <div className="mx-auto max-w-5xl space-y-4 text-fg">
       <Link href="/growth/prospecting" className="text-xs font-medium underline">← Back to Prospecting</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">{l.name}</h1>
+          <h1 className="text-2xl font-semibold text-fg">{l.name}</h1>
           <div className="mt-1 flex flex-wrap gap-1">
             <Badge tone={l.status === "won" ? "emerald" : l.status === "lost" ? "red" : "blue"}>{LEAD_STATUS_LABEL[l.status]}</Badge>
             <Badge>{categoryLabel(l.category)}</Badge>
@@ -173,7 +173,7 @@ function LeadInner() {
         ) : (
           <ol className="space-y-2" data-testid="activity-timeline">
             {d.activities.map((a) => (
-              <li key={a.id} className={`rounded-md border border-zinc-200 p-2 text-sm ${a.voided_at ? "opacity-60" : ""}`}>
+              <li key={a.id} className={`rounded-md border border-line p-2 text-sm ${a.voided_at ? "opacity-60" : ""}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className={a.voided_at ? "line-through" : ""}>
                     <span className="font-medium">{fmtDate(a.activity_date)}</span> · {typeLabel(a.type)}
@@ -223,7 +223,7 @@ function LeadInner() {
       )}
       {convert && convert !== "ask" && convert.retailer && (
         <Dialog title="Retailer created" onClose={() => setConvert(null)}>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             <Link href={`/fulfillment/retail/retailers/${convert.retailer.id}`} className="font-medium underline">Open {convert.retailer.name}</Link> to add payment terms and prices.
           </p>
         </Dialog>
@@ -237,7 +237,7 @@ function AddToTripDialog({ lead, trips, onClose, onDone }: { lead: Lead; trips: 
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog title={`Add ${lead.name} to a trip`} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         {trips.length === 0 ? (
           <p className="text-sm">No planned trips. Create one on the Trips tab.</p>
         ) : (
@@ -247,7 +247,7 @@ function AddToTripDialog({ lead, trips, onClose, onDone }: { lead: Lead; trips: 
             ))}
           </select>
         )}
-        {error && <p className="text-xs text-red-700">{error}</p>}
+        {error && <p className="text-xs text-danger-700">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" className={`${btn} ${touch}`} onClick={onClose}>Cancel</button>
           <button

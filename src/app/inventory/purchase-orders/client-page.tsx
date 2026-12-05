@@ -33,7 +33,7 @@ function PaginationControls({
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalItems);
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-600">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-muted">
       <span>
         Showing {start}-{end} of {totalItems}
       </span>
@@ -42,7 +42,7 @@ function PaginationControls({
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           Previous
         </button>
@@ -52,7 +52,7 @@ function PaginationControls({
             type="button"
             onClick={() => onPageChange(p)}
             className={`rounded-md px-2 py-1 font-medium ${
-              p === page ? "bg-emerald-600 text-white" : "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+              p === page ? "bg-emerald-700 text-white" : "border border-line-strong bg-surface text-fg-2 hover:bg-surface-muted"
             }`}
           >
             {p}
@@ -62,7 +62,7 @@ function PaginationControls({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           Next
         </button>
@@ -171,22 +171,22 @@ export default function PurchaseOrdersListPage() {
   return (
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-4">
-        <BackToProcurementLink className="inline-block text-[11px] font-medium text-emerald-700 underline" />
+        <BackToProcurementLink className="inline-block text-[11px] font-medium text-success-700 underline" />
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-semibold text-zinc-900">Purchase Orders</h1>
-            <p className="text-sm text-black">Create, track, and reorder purchase orders for your vendors.</p>
+            <h1 className="text-2xl font-semibold text-fg-1">Purchase Orders</h1>
+            <p className="text-sm text-fg">Create, track, and reorder purchase orders for your vendors.</p>
           </div>
           <div className="flex gap-2">
             <Link
               href="/inventory/purchase-orders/settings"
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Business profiles
             </Link>
             <Link
               href="/inventory/purchase-orders/new"
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
             >
               New Purchase Order
             </Link>
@@ -194,20 +194,20 @@ export default function PurchaseOrdersListPage() {
         </div>
 
         {loadError && (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700" role="alert">
+          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-700" role="alert">
             {loadError}
           </p>
         )}
         {actionError && (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700" role="alert">
+          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-700" role="alert">
             {actionError}
           </p>
         )}
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-end gap-2">
             <div className="min-w-[220px] flex-1">
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Search</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Search</label>
               <input
                 value={search}
                 onChange={(e) => {
@@ -215,18 +215,18 @@ export default function PurchaseOrdersListPage() {
                   setPage(1);
                 }}
                 placeholder="PO number, vendor, reference…"
-                className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Business</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Business</label>
               <select
                 value={businessFilter}
                 onChange={(e) => {
                   setBusinessFilter(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm"
+                className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
               >
                 <option value="all">All businesses</option>
                 {profiles.map((p) => (
@@ -236,7 +236,7 @@ export default function PurchaseOrdersListPage() {
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-1.5 pb-1.5 text-xs text-black">
+            <label className="flex items-center gap-1.5 pb-1.5 text-xs text-fg">
               <input
                 type="checkbox"
                 checked={showDeleted}
@@ -251,16 +251,16 @@ export default function PurchaseOrdersListPage() {
           </div>
 
           {loading ? (
-            <p className="text-xs text-black">Loading purchase orders…</p>
+            <p className="text-xs text-fg">Loading purchase orders…</p>
           ) : filteredOrders.length === 0 ? (
-            <p className="text-xs text-black">
+            <p className="text-xs text-fg">
               {showDeleted ? "No deleted purchase orders." : "No purchase orders yet. Create one to get started."}
             </p>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-left text-xs">
-                  <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                  <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                     <tr>
                       <th className="px-3 py-2 font-medium">Actions</th>
                       <th className="px-3 py-2 font-medium">PO #</th>
@@ -273,12 +273,12 @@ export default function PurchaseOrdersListPage() {
                   </thead>
                   <tbody>
                     {pageRows.map((po) => (
-                      <tr key={po.id} className="border-b border-zinc-100">
+                      <tr key={po.id} className="border-b border-line-soft">
                         <td className="px-3 py-2">
                           <button
                             type="button"
                             onClick={() => setActionsFor(po)}
-                            className="inline-flex items-center rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-black shadow-sm hover:bg-zinc-50"
+                            className="inline-flex items-center rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg shadow-sm hover:bg-surface-muted"
                           >
                             Actions
                           </button>
@@ -286,21 +286,21 @@ export default function PurchaseOrdersListPage() {
                         <td className="px-3 py-2">
                           <Link
                             href={`/inventory/purchase-orders/${po.id}`}
-                            className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800"
+                            className="inline-flex items-center rounded-md bg-inverse px-2.5 py-1 text-[11px] font-medium text-white hover:bg-inverse-hover"
                           >
                             {po.po_number}
                           </Link>
                           {po.deleted_at && (
                             <div className="mt-1">
-                              <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">Deleted</span>
+                              <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">Deleted</span>
                             </div>
                           )}
                         </td>
-                        <td className="px-3 py-2 text-zinc-700">{po.company_snapshot.display_name}</td>
-                        <td className="px-3 py-2 text-zinc-700">{po.vendor_name}</td>
-                        <td className="px-3 py-2 text-zinc-700">{formatDate(po.order_date)}</td>
-                        <td className="px-3 py-2 text-zinc-700">{formatDate(po.needed_by_date)}</td>
-                        <td className="px-3 py-2 text-zinc-700">{formatMoney(po.total)}</td>
+                        <td className="px-3 py-2 text-fg-3">{po.company_snapshot.display_name}</td>
+                        <td className="px-3 py-2 text-fg-3">{po.vendor_name}</td>
+                        <td className="px-3 py-2 text-fg-3">{formatDate(po.order_date)}</td>
+                        <td className="px-3 py-2 text-fg-3">{formatDate(po.needed_by_date)}</td>
+                        <td className="px-3 py-2 text-fg-3">{formatMoney(po.total)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -313,10 +313,10 @@ export default function PurchaseOrdersListPage() {
 
         {actionsFor && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setActionsFor(null)}>
-            <div className="w-full max-w-xs rounded-md border border-zinc-200 bg-white p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="w-full max-w-xs rounded-md border border-line bg-surface p-3" onClick={(e) => e.stopPropagation()}>
               <div className="mb-2 flex items-center justify-between px-1">
-                <h2 className="text-sm font-semibold text-black">{actionsFor.po_number}</h2>
-                <button type="button" onClick={() => setActionsFor(null)} aria-label="Close" className="text-zinc-500 hover:text-zinc-700">
+                <h2 className="text-sm font-semibold text-fg">{actionsFor.po_number}</h2>
+                <button type="button" onClick={() => setActionsFor(null)} aria-label="Close" className="text-fg-subtle hover:text-fg-3">
                   ✕
                 </button>
               </div>
@@ -324,7 +324,7 @@ export default function PurchaseOrdersListPage() {
                 <Link
                   href={`/inventory/purchase-orders/${actionsFor.id}`}
                   onClick={() => setActionsFor(null)}
-                  className="block rounded-md px-3 py-2 text-sm font-medium text-black hover:bg-zinc-50"
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted"
                 >
                   View
                 </Link>
@@ -333,14 +333,14 @@ export default function PurchaseOrdersListPage() {
                     <Link
                       href={`/inventory/purchase-orders/${actionsFor.id}/edit`}
                       onClick={() => setActionsFor(null)}
-                      className="block rounded-md px-3 py-2 text-sm font-medium text-black hover:bg-zinc-50"
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted"
                     >
                       Edit
                     </Link>
                     <Link
                       href={`/inventory/purchase-orders/new?duplicateFrom=${actionsFor.id}`}
                       onClick={() => setActionsFor(null)}
-                      className="block rounded-md px-3 py-2 text-sm font-medium text-black hover:bg-zinc-50"
+                      className="block rounded-md px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted"
                     >
                       Duplicate
                     </Link>
@@ -350,7 +350,7 @@ export default function PurchaseOrdersListPage() {
                         setConfirmDelete(actionsFor);
                         setActionsFor(null);
                       }}
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-zinc-50"
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-danger-600 hover:bg-surface-muted"
                     >
                       Delete
                     </button>
@@ -364,7 +364,7 @@ export default function PurchaseOrdersListPage() {
                       handleRestore(actionsFor);
                       setActionsFor(null);
                     }}
-                    className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {busyId === actionsFor.id ? "Restoring…" : "Restore"}
                   </button>
@@ -376,9 +376,9 @@ export default function PurchaseOrdersListPage() {
 
         {confirmDelete && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setConfirmDelete(null)}>
-            <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4" onClick={(e) => e.stopPropagation()}>
-              <h2 className="text-sm font-semibold text-zinc-900">Delete {confirmDelete.po_number}?</h2>
-              <p className="mt-2 text-xs text-zinc-700">
+            <div className="w-full max-w-md rounded-md border border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
+              <h2 className="text-sm font-semibold text-fg-1">Delete {confirmDelete.po_number}?</h2>
+              <p className="mt-2 text-xs text-fg-3">
                 This PO will be hidden from the active list and marked deleted. Its number is never reused, and you can restore it later with "Show
                 deleted".
               </p>
@@ -386,7 +386,7 @@ export default function PurchaseOrdersListPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(null)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
                 >
                   Keep PO
                 </button>

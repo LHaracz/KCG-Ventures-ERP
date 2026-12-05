@@ -35,10 +35,10 @@ type AdjustmentType = "purchase" | "usage" | "cycle_count" | "correction";
 
 const PAGE_SIZE = 50;
 const inputClass =
-  "w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-black";
-const labelClass = "mb-1 block text-xs font-medium text-black";
-const btn = "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60";
-const btnPrimary = "rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70";
+  "w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg";
+const labelClass = "mb-1 block text-xs font-medium text-fg";
+const btn = "rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
+const btnPrimary = "rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70";
 
 const TYPE_LABEL: Record<string, string> = {
   purchase: "Purchase",
@@ -58,7 +58,7 @@ const fmtDateTime = (iso: string | null | undefined) =>
 export default function InventoryPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="p-6 text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="p-6 text-xs text-fg">Loading…</p>}>
         <RawMaterialsPage />
       </Suspense>
     </AuthGuard>
@@ -169,8 +169,8 @@ function RawMaterialsPage() {
     <div className="mx-auto w-full max-w-[1600px] space-y-6 px-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="mb-1 text-2xl font-semibold text-black">Raw Materials</h1>
-          <p className="text-sm text-black">Manage materials, capture purchases and usage, and run cycle counts.</p>
+          <h1 className="mb-1 text-2xl font-semibold text-fg">Raw Materials</h1>
+          <p className="text-sm text-fg">Manage materials, capture purchases and usage, and run cycle counts.</p>
         </div>
         <button
           type="button"
@@ -181,7 +181,7 @@ function RawMaterialsPage() {
         </button>
       </header>
       {pageError && (
-        <p className="text-xs text-red-700" role="alert">
+        <p className="text-xs text-danger-700" role="alert">
           {pageError}
         </p>
       )}
@@ -196,28 +196,28 @@ function RawMaterialsPage() {
             className={`${inputClass} pr-8 py-2 text-sm`}
           />
           {search && (
-            <button type="button" onClick={clearSearch} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 px-1 text-sm text-black">
+            <button type="button" onClick={clearSearch} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 px-1 text-sm text-fg">
               ✕
             </button>
           )}
         </div>
         {!isLoading && filtered.length > 0 && (
-          <p className="text-xs text-black" data-testid="showing">
+          <p className="text-xs text-fg" data-testid="showing">
             Showing {pg.from + 1} to {pg.to} of {filtered.length}
           </p>
         )}
       </div>
 
-      <section className="rounded-md border border-zinc-200 bg-white text-xs">
-        <h2 className="px-4 pt-4 text-sm font-semibold text-black">Inventory items</h2>
+      <section className="rounded-md border border-line bg-surface text-xs">
+        <h2 className="px-4 pt-4 text-sm font-semibold text-fg">Inventory items</h2>
         {isLoading ? (
-          <p className="p-4 text-xs text-black">Loading items…</p>
+          <p className="p-4 text-xs text-fg">Loading items…</p>
         ) : items.length === 0 ? (
-          <p className="p-4 text-xs text-black">No inventory items yet. Add your first material to start tracking usage and cycle counts.</p>
+          <p className="p-4 text-xs text-fg">No inventory items yet. Add your first material to start tracking usage and cycle counts.</p>
         ) : filtered.length === 0 ? (
-          <p className="p-4 text-sm text-black" data-testid="no-match">
+          <p className="p-4 text-sm text-fg" data-testid="no-match">
             No raw materials match &ldquo;{q}&rdquo;.{" "}
-            <button type="button" onClick={clearSearch} className="text-emerald-700 underline">
+            <button type="button" onClick={clearSearch} className="text-success-700 underline">
               Clear search
             </button>
           </p>
@@ -225,9 +225,9 @@ function RawMaterialsPage() {
           <div className="mt-2 max-lg:overflow-x-auto">
             <table className="min-w-full border-collapse text-left" data-testid="items-table">
               <thead>
-                <tr className="text-[11px] text-black">
+                <tr className="text-[11px] text-fg">
                   {["Name", "QOH", "Cost per unit", "Par level", "Last count", "Actions"].map((h, i) => (
-                    <th key={h} className={`sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 px-3 py-2 font-semibold ${i === 0 ? "left-0 z-20" : ""} ${i === 5 ? "text-right" : ""}`}>
+                    <th key={h} className={`sticky top-0 z-10 border-b border-line bg-surface-muted px-3 py-2 font-semibold ${i === 0 ? "left-0 z-20" : ""} ${i === 5 ? "text-right" : ""}`}>
                       {h === "Actions" ? <span>Actions</span> : h}
                     </th>
                   ))}
@@ -235,8 +235,8 @@ function RawMaterialsPage() {
               </thead>
               <tbody>
                 {rows.map((it: any) => (
-                  <tr key={it.id} className="border-b border-zinc-100 text-black" data-testid="item-row">
-                    <td className="sticky left-0 bg-white px-3 py-2 font-medium">{it.name}</td>
+                  <tr key={it.id} className="border-b border-line-soft text-fg" data-testid="item-row">
+                    <td className="sticky left-0 bg-surface px-3 py-2 font-medium">{it.name}</td>
                     <td className="whitespace-nowrap px-3 py-2">
                       {fmtQty(it.quantity_on_hand)} {it.unit}
                     </td>
@@ -281,7 +281,7 @@ function RawMaterialsPage() {
             </button>
             {pageNumbers(pg.page, pg.pages).map((n, i) =>
               n === "…" ? (
-                <span key={`e${i}`} className="px-1 text-black">
+                <span key={`e${i}`} className="px-1 text-fg">
                   …
                 </span>
               ) : (
@@ -297,12 +297,12 @@ function RawMaterialsPage() {
         )}
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-        <h2 className="mb-2 text-sm font-semibold text-black">Recent adjustments</h2>
+      <section className="rounded-md border border-line bg-surface p-4 text-xs">
+        <h2 className="mb-2 text-sm font-semibold text-fg">Recent adjustments</h2>
         {adjustmentsList.length ? (
           <div className="max-lg:overflow-x-auto">
             <table className="min-w-full border-collapse text-left" data-testid="adjustments-table">
-              <thead className="bg-zinc-50 text-[11px] text-black">
+              <thead className="bg-surface-muted text-[11px] text-fg">
                 <tr>
                   <th className="px-2 py-1.5 font-semibold">Date and time</th>
                   <th className="px-2 py-1.5 font-semibold">Item</th>
@@ -313,7 +313,7 @@ function RawMaterialsPage() {
               </thead>
               <tbody>
                 {adjustmentsList.map((a: any) => (
-                  <tr key={a.id} className="border-b align-top text-[11px] text-black">
+                  <tr key={a.id} className="border-b align-top text-[11px] text-fg">
                     <td className="whitespace-nowrap px-2 py-1.5">{fmtDateTime(a.created_at)}</td>
                     <td className="px-2 py-1.5">{a.itemName}</td>
                     <td className="whitespace-nowrap px-2 py-1.5">{TYPE_LABEL[a.adjustment_type] ?? a.adjustment_type}</td>
@@ -329,7 +329,7 @@ function RawMaterialsPage() {
             </table>
           </div>
         ) : (
-          <p className="text-xs text-black">Adjustments will appear here once they are recorded.</p>
+          <p className="text-xs text-fg">Adjustments will appear here once they are recorded.</p>
         )}
       </section>
 
@@ -378,7 +378,7 @@ function useGuardedClose(dirty: boolean, onClose: () => void) {
   const [asking, setAsking] = useState(false);
   const request = () => (dirty ? setAsking(true) : onClose());
   const bar = asking ? (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-black" role="alert">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg" role="alert">
       <span>Discard your changes?</span>
       <span className="flex gap-2">
         <button type="button" className={btn} onClick={() => setAsking(false)}>
@@ -395,7 +395,7 @@ function useGuardedClose(dirty: boolean, onClose: () => void) {
 
 function DraftBanner({ at, onDiscard }: { at: string; onDiscard: () => void }) {
   return (
-    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-2 text-xs text-black" role="status" data-testid="draft-banner">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-2 text-xs text-fg" role="status" data-testid="draft-banner">
       <span>Restored your unsaved draft from {fmtDateTime(at)}.</span>
       <button type="button" className={btn} onClick={onDiscard}>
         Discard draft
@@ -499,7 +499,7 @@ export function AdjustmentDialog({ item, onClose, onSaved }: { item: any; onClos
   return (
     <Dialog title={`Inventory adjustment: ${item.name}`} onClose={guard.request}>
       {draft.restoredAt && <DraftBanner at={draft.restoredAt} onDiscard={() => { draft.clear(); setAdjustmentType("purchase"); setCountedQty(""); setDeltaQty(""); setNote(""); }} />}
-      <form onSubmit={handleSubmit} className="space-y-3 text-xs text-black" data-testid="adjustment-form">
+      <form onSubmit={handleSubmit} className="space-y-3 text-xs text-fg" data-testid="adjustment-form">
         <p>
           On hand now: <span className="font-semibold">{fmtQty(item.quantity_on_hand)} {item.unit}</span>
         </p>
@@ -554,7 +554,7 @@ export function AdjustmentDialog({ item, onClose, onSaved }: { item: any; onClos
           <textarea id="adj-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className={inputClass} />
         </div>
         {adjError && (
-          <p className="text-xs text-red-700" role="alert">
+          <p className="text-xs text-danger-700" role="alert">
             {adjError}
           </p>
         )}
@@ -636,7 +636,7 @@ export function ItemDialog({ initial, items, onClose, onSaved }: { initial: Item
   return (
     <Dialog title={initial.id ? `Edit inventory item: ${initial.name}` : "New inventory item"} onClose={guard.request}>
       {draft.restoredAt && <DraftBanner at={draft.restoredAt} onDiscard={() => { draft.clear(); setEditing(initial); }} />}
-      <form onSubmit={handleItemSubmit} className="space-y-3 text-xs text-black" data-testid="item-form">
+      <form onSubmit={handleItemSubmit} className="space-y-3 text-xs text-fg" data-testid="item-form">
         <div className="grid gap-2 sm:grid-cols-2">
           <div>
             <label className={labelClass} htmlFor="item-name">
@@ -670,7 +670,7 @@ export function ItemDialog({ initial, items, onClose, onSaved }: { initial: Item
           </div>
         </div>
         {itemError && (
-          <p className="text-xs text-red-700" role="alert">
+          <p className="text-xs text-danger-700" role="alert">
             {itemError}
           </p>
         )}

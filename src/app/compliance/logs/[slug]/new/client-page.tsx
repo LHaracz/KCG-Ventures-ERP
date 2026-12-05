@@ -20,8 +20,8 @@ import { FeatureLink } from "@/components/access/FeatureLink";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-3 py-2.5 text-sm text-black placeholder:text-zinc-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
-const labelClassName = "mb-1 block text-sm font-medium text-zinc-800";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2.5 text-sm text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
+const labelClassName = "mb-1 block text-sm font-medium text-fg-2";
 
 function toDatetimeLocalValue(iso: string): string {
   const d = new Date(iso);
@@ -31,7 +31,7 @@ function toDatetimeLocalValue(iso: string): string {
 
 export default function NewLogEntryPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-2xl p-4 text-xs text-black">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-2xl p-4 text-xs text-fg">Loading…</div>}>
       <NewLogEntryPageInner />
     </Suspense>
   );
@@ -260,13 +260,13 @@ function NewLogEntryPageInner() {
     return (
       <AuthGuard>
         <div className="mx-auto max-w-2xl space-y-4 pb-16">
-          <Link href={`/compliance/logs/${logType.slug}`} className="inline-block text-[11px] font-medium text-emerald-700 underline">
+          <Link href={`/compliance/logs/${logType.slug}`} className="inline-block text-[11px] font-medium text-success-700 underline">
             ← Back
           </Link>
           {loading ? (
-            <p className="text-xs text-black">Loading…</p>
+            <p className="text-xs text-fg">Loading…</p>
           ) : loadError ? (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {loadError}
             </p>
           ) : (
@@ -282,27 +282,27 @@ function NewLogEntryPageInner() {
       <div className="mx-auto max-w-2xl space-y-4 pb-16">
         <Link
           href={logType ? `/compliance/logs/${logType.slug}` : "/compliance/logs"}
-          className="inline-block text-[11px] font-medium text-emerald-700 underline"
+          className="inline-block text-[11px] font-medium text-success-700 underline"
         >
           ← Back
         </Link>
 
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         ) : logType ? (
           <>
             <div>
-              <h1 className="text-2xl font-semibold text-zinc-900">
+              <h1 className="text-2xl font-semibold text-fg-1">
                 {correctsEntryId ? `Correct ${logType.name} Entry` : `New ${logType.name} Entry`}
               </h1>
               {linkedSop && (
                 <FeatureLink feature="compliance.sops"
                   href={`/compliance/sops/${linkedSop.id}`}
-                  className="mt-1 inline-block text-xs font-medium text-emerald-700 underline"
+                  className="mt-1 inline-block text-xs font-medium text-success-700 underline"
                 >
                   View SOP: {linkedSop.title}
                 </FeatureLink>
@@ -310,25 +310,25 @@ function NewLogEntryPageInner() {
             </div>
 
             {draft.restoredAt && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-3 text-sm text-black" role="status" data-testid="draft-banner">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-sky-300 bg-sky-50 p-3 text-sm text-fg" role="status" data-testid="draft-banner">
                 <span>
                   Restored your unsaved draft from{" "}
                   {new Date(draft.restoredAt).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}.
                 </span>
-                <button type="button" onClick={discardDraft} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black">
+                <button type="button" onClick={discardDraft} className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg">
                   Discard draft
                 </button>
               </div>
             )}
 
-            <div className="space-y-4 rounded-md border border-zinc-200 bg-white p-4">
+            <div className="space-y-4 rounded-md border border-line bg-surface p-4">
               {correctsEntryId && (
                 <div className="rounded-md border border-amber-300 bg-amber-50 p-3">
-                  <p className="text-sm font-medium text-amber-900">
+                  <p className="text-sm font-medium text-warning-900">
                     This creates a new entry linked to the original — the original stays visible
                     and is marked &ldquo;Corrected&rdquo;. Values below are prefilled from it.
                   </p>
-                  <label className="mt-2 block text-sm font-medium text-amber-900">
+                  <label className="mt-2 block text-sm font-medium text-warning-900">
                     Correction reason (required)
                   </label>
                   <textarea
@@ -355,8 +355,8 @@ function NewLogEntryPageInner() {
                 <div key={field.id}>
                   <label className={labelClassName}>
                     {field.label}
-                    {field.required && <span className="text-red-600"> *</span>}
-                    {field.unit && <span className="text-zinc-500"> ({field.unit})</span>}
+                    {field.required && <span className="text-danger-600"> *</span>}
+                    {field.unit && <span className="text-fg-subtle"> ({field.unit})</span>}
                   </label>
 
                   {field.field_type === "text" && (
@@ -417,7 +417,7 @@ function NewLogEntryPageInner() {
                       {(field.options ?? []).map((opt) => {
                         const checked = Array.isArray(values[field.key]) && (values[field.key] as string[]).includes(opt);
                         return (
-                          <label key={opt} className="flex items-center gap-2 text-sm text-black">
+                          <label key={opt} className="flex items-center gap-2 text-sm text-fg">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -440,9 +440,9 @@ function NewLogEntryPageInner() {
                           className={`flex-1 rounded-md border px-3 py-2.5 text-sm font-medium ${
                             values[field.key] === opt
                               ? opt === "pass"
-                                ? "border-emerald-600 bg-emerald-600 text-white"
+                                ? "border-emerald-600 bg-emerald-700 text-white"
                                 : "border-red-600 bg-red-600 text-white"
-                              : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+                              : "border-line-strong bg-surface text-fg-2 hover:bg-surface-muted"
                           }`}
                         >
                           {opt === "pass" ? "Pass" : "Fail"}
@@ -459,8 +459,8 @@ function NewLogEntryPageInner() {
                           onClick={() => setFieldValue(field.key, opt)}
                           className={`flex-1 rounded-md border px-3 py-2.5 text-sm font-medium ${
                             values[field.key] === opt
-                              ? "border-emerald-600 bg-emerald-600 text-white"
-                              : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+                              ? "border-emerald-600 bg-emerald-700 text-white"
+                              : "border-line-strong bg-surface text-fg-2 hover:bg-surface-muted"
                           }`}
                         >
                           {opt === "yes" ? "Yes" : "No"}
@@ -522,7 +522,7 @@ function NewLogEntryPageInner() {
                     </select>
                   )}
 
-                  {field.help_text && <p className="mt-1 text-[11px] text-zinc-500">{field.help_text}</p>}
+                  {field.help_text && <p className="mt-1 text-[11px] text-fg-subtle">{field.help_text}</p>}
                 </div>
               ))}
 
@@ -532,15 +532,15 @@ function NewLogEntryPageInner() {
                 if (!preview.isOutOfSpec) return null;
                 return (
                   <div className="rounded-md border border-red-300 bg-red-50 p-3">
-                    <p className="text-sm font-semibold text-red-800">
+                    <p className="text-sm font-semibold text-danger-800">
                       Out of spec — this entry will be flagged.
                     </p>
-                    <ul className="mt-1 list-inside list-disc text-xs text-red-700">
+                    <ul className="mt-1 list-inside list-disc text-xs text-danger-700">
                       {preview.details.map((d) => (
                         <li key={d.key}>{d.label}</li>
                       ))}
                     </ul>
-                    <label className="mt-2 block text-sm font-medium text-red-900">
+                    <label className="mt-2 block text-sm font-medium text-danger-900">
                       Corrective action (required)
                     </label>
                     <textarea
@@ -554,7 +554,7 @@ function NewLogEntryPageInner() {
               })()}
 
               {submitError && (
-                <p className="text-sm text-red-600" role="alert">
+                <p className="text-sm text-danger-600" role="alert">
                   {submitError}
                 </p>
               )}
@@ -563,7 +563,7 @@ function NewLogEntryPageInner() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="w-full rounded-md bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-md bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {submitting ? "Saving…" : "Save Entry"}
               </button>

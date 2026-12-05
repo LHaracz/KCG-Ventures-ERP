@@ -34,7 +34,7 @@ export function FormulaTableGrid({
               <tr key={`${r.name}-${i}`}>
                 <td className="sop-ing">
                   {r.label}
-                  {!r.valid && <span className="ml-1 text-red-600">(invalid amount)</span>}
+                  {!r.valid && <span className="ml-1 text-danger-600">(invalid amount)</span>}
                 </td>
                 {r.cells.map((c) => (
                   <td key={c.count} className="sop-num">{c.display}</td>

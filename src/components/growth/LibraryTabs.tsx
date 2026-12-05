@@ -61,13 +61,13 @@ export function Drawer({ title, onClose, children, footer }: { title: string; on
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-40 flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="flex h-full w-full max-w-4xl flex-col bg-white text-black shadow-xl">
-        <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3">
+      <div className="flex h-full w-full max-w-4xl flex-col bg-surface text-fg shadow-xl">
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h2 className="truncate text-base font-semibold">{title}</h2>
           <button type="button" className={`${btn} ${touch}`} onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className="flex-1 space-y-4 overflow-y-auto p-4">{children}</div>
-        {footer && <div className="border-t border-zinc-200 p-3">{footer}</div>}
+        {footer && <div className="border-t border-line p-3">{footer}</div>}
       </div>
     </div>
   );
@@ -86,7 +86,7 @@ export function Highlighted({ text, hits }: { text: string; hits: Hits }) {
     parts.push(text.slice(last, m.index));
     const isAvoid = phrases.some((x) => x.avoid && x.p.toLowerCase() === m![0].toLowerCase().replace(/\s+/g, " "));
     parts.push(
-      <mark key={m.index} className={isAvoid ? "rounded bg-red-200 px-0.5 text-black" : "rounded bg-amber-200 px-0.5 text-black"}>
+      <mark key={m.index} className={isAvoid ? "rounded bg-red-200 px-0.5 text-fg" : "rounded bg-amber-200 px-0.5 text-fg"}>
         {m[0]}
       </mark>,
     );
@@ -157,11 +157,11 @@ export function PillarsTab({ data, reload }: TabProps) {
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No topics yet. Add one to start the Ad Library.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No topics yet. Add one to start the Ad Library.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full text-left text-xs" data-testid="pillars-table">
-            <thead className="bg-zinc-50">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className="w-8 px-2 py-2"><span className="sr-only">Expand</span></th>
                 {["Letter", "Name", "Description", "Subtopics", "Posts", "Last scheduled", ""].map((h) => <th key={h || "a"} className="px-3 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}
@@ -173,7 +173,7 @@ export function PillarsTab({ data, reload }: TabProps) {
                 const subs = subsOf(p.id);
                 return (
                   <Fragment key={p.id}>
-                    <tr className="border-t border-zinc-100 align-top" data-testid="pillar-row">
+                    <tr className="border-t border-line-soft align-top" data-testid="pillar-row">
                       <td className="px-2 py-2">
                         <button type="button" className={`${btn} px-2`} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} subtopics of ${p.code}`} onClick={() => toggle(p.id)}>{open ? "▾" : "▸"}</button>
                       </td>
@@ -192,17 +192,17 @@ export function PillarsTab({ data, reload }: TabProps) {
                       </td>
                     </tr>
                     {open && (
-                      <tr className="bg-zinc-50" data-testid="subtopic-subtable">
+                      <tr className="bg-surface-muted" data-testid="subtopic-subtable">
                         <td />
                         <td colSpan={7} className="px-3 py-2">
                           {subs.length === 0 ? (
                             <p className="text-xs">No subtopics yet.</p>
                           ) : (
-                            <table className="min-w-full rounded border border-zinc-200 bg-white text-left text-xs">
+                            <table className="min-w-full rounded border border-line bg-surface text-left text-xs">
                               <thead><tr>{["Code", "Subtopic name", "Posts", ""].map((h) => <th key={h || "a"} className="px-3 py-1.5 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
                               <tbody>
                                 {subs.map((s) => (
-                                  <tr key={s.id} className="cursor-pointer border-t border-zinc-100 hover:bg-zinc-50" onClick={() => url.set({ pil_sub: s.id })} data-testid="subtopic-row">
+                                  <tr key={s.id} className="cursor-pointer border-t border-line-soft hover:bg-surface-muted" onClick={() => url.set({ pil_sub: s.id })} data-testid="subtopic-row">
                                     <td className="px-3 py-1.5 font-semibold">{p.code}{s.code ?? "?"}</td>
                                     <td className="px-3 py-1.5">{s.name}{s.archived_at && <> <Badge>Archived</Badge></>}</td>
                                     <td className="px-3 py-1.5">{subPostCount(s.id)}</td>
@@ -325,7 +325,7 @@ function PillarDialog({ data, pillar, onClose, onSaved }: { data: MarketingData;
   };
   return (
     <Dialog title={pillar ? `Edit topic ${pillar.code}` : "New topic"} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <Select name="pillar-code" label="Letter" value={v.code} onChange={(x) => setV({ ...v, code: x })} options={letters.map((c) => ({ value: c, label: c }))} error={errors.code} />
         <TextField name="pillar-name" label="Name" value={v.name} onChange={(x) => setV({ ...v, name: x })} required error={errors.name} />
@@ -401,7 +401,7 @@ function AddSubtopicDialog({ data, pillar, onClose, onDone }: { data: MarketingD
   }
   return (
     <Dialog title={`Add a subtopic to ${pillar.code} · ${pillar.name}`} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         {error && <p className={errorBox} role="alert">{error}</p>}
         <TextField name="sub-name" label="Subtopic name" value={name} onChange={setName} required />
         <p className="text-xs">{letter ? `Will be created as subtopic ${pillar.code}${letter}.` : "This topic already uses all 26 subtopic letters."}</p>
@@ -579,7 +579,7 @@ export function AdLibraryTab({ data, reload }: TabProps) {
   const clearFilters = () => url.set(Object.fromEntries(Object.entries(FILTER_KEY).filter(([k]) => k !== "cat").map(([, v]) => [v, null])));
 
   if (activePillars.length === 0) {
-    return <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">Add a topic on the Pillars tab first. Every library post belongs to a topic.</p>;
+    return <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">Add a topic on the Pillars tab first. Every library post belongs to a topic.</p>;
   }
   return (
     <section className="space-y-3">
@@ -598,7 +598,7 @@ export function AdLibraryTab({ data, reload }: TabProps) {
           <CopyCaptionsButton rowsFor={(both) => copyList(all, f, both)} toast={toast} />
         </div>
       </div>
-      <div className="flex gap-1 border-b border-zinc-200" role="tablist" aria-label="Library category">
+      <div className="flex gap-1 border-b border-line" role="tablist" aria-label="Library category">
         {(["reel", "picture_post"] as const).map((c) => (
           <button key={c} type="button" role="tab" aria-selected={f.cat === c} onClick={() => setF({ cat: c })} className={`border-b-2 px-3 py-2 text-sm font-medium ${f.cat === c ? "border-emerald-600" : "border-transparent"}`} data-testid={`lib-sub-${c}`}>
             {c === "reel" ? "Reels" : "Picture posts"} ({count(c)})
@@ -674,14 +674,14 @@ export function AdLibraryTab({ data, reload }: TabProps) {
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">{all.some((r) => !r.archived_at && r.category === f.cat) ? "Nothing matches these filters." : `No ${f.cat === "reel" ? "reels" : "picture posts"} yet.`}</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">{all.some((r) => !r.archived_at && r.category === f.cat) ? "Nothing matches these filters." : `No ${f.cat === "reel" ? "reels" : "picture posts"} yet.`}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full text-left text-xs" data-testid="library-table">
-            <thead className="bg-zinc-50">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className="px-2 py-2"><input type="checkbox" aria-label="Select all" checked={allSelected} onChange={() => setSelected(allSelected ? [] : rows.map((r) => r.id))} /></th>
-                <th className="sticky left-0 z-10 bg-zinc-50 px-3 py-2 font-semibold">Name</th>
+                <th className="sticky left-0 z-10 bg-surface-muted px-3 py-2 font-semibold">Name</th>
                 <th className="px-3 py-2 font-semibold">Topic</th>
                 <th className="min-w-[420px] px-3 py-2 font-semibold">
                   <span className="flex items-center justify-between gap-2">
@@ -697,9 +697,9 @@ export function AdLibraryTab({ data, reload }: TabProps) {
                 const p = r.post;
                 const flags = p.flags.filter((x) => !x.dismissed_at);
                 return (
-                  <tr key={p.id} className="border-t border-zinc-100 align-top" data-testid="library-row">
+                  <tr key={p.id} className="border-t border-line-soft align-top" data-testid="library-row">
                     <td className="px-2 py-2"><input type="checkbox" aria-label={`Select ${r.name}`} checked={selected.includes(p.id)} onChange={() => setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))} /></td>
-                    <td className="sticky left-0 z-10 max-w-[12rem] bg-white px-3 py-2">
+                    <td className="sticky left-0 z-10 max-w-[12rem] bg-surface px-3 py-2">
                       <button type="button" className="text-left text-sm font-bold underline" onClick={() => url.set({ item: p.id })}>{r.name}</button>
                       {p.title && <div className="text-[11px]">{p.title}</div>}
                       <div className="mt-0.5 flex flex-wrap gap-1">
@@ -803,7 +803,7 @@ export function CaptionCell({ row, expanded, onToggle, onEdit }: { row: { post: 
     return (
       <div data-testid="caption-cell">
         <p className="whitespace-pre-wrap break-words">{view.body}</p>
-        {view.extraTagCount > 0 && <p className="mt-1 text-[11px] text-black">Hashtags added when posted: {view.extraTagCount}</p>}
+        {view.extraTagCount > 0 && <p className="mt-1 text-[11px] text-fg">Hashtags added when posted: {view.extraTagCount}</p>}
         <div className="mt-1 flex gap-2">
           <button type="button" className={btn} onClick={onEdit}>Edit</button>
           {snip.truncated && <button type="button" className="underline" onClick={onToggle}>Show less</button>}
@@ -1216,7 +1216,7 @@ function LibraryEditor({
                   onDragStart={() => setDragFrom(i)}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => { if (dragFrom !== null) moveBeat(dragFrom, i); setDragFrom(null); }}
-                  className="flex items-start gap-2 rounded-md border border-zinc-200 p-2"
+                  className="flex items-start gap-2 rounded-md border border-line p-2"
                   data-testid="script-beat"
                 >
                   <span className="cursor-grab select-none pt-2 text-sm" aria-hidden>⋮⋮</span>
@@ -1255,12 +1255,12 @@ function LibraryEditor({
         <textarea id="f-pm-caption" rows={Math.min(30, Math.max(8, v.caption.split("\n").length + 1))} value={v.caption} onChange={(e) => set("caption")(e.target.value)} className={`${input} [field-sizing:content]`} aria-invalid={!!errors.caption} />
         <p className="text-[11px]">{v.caption.length} characters. Hashtags from the subtopic and products are added automatically when posted.</p>
         {item?.hashtags && !v.clear_extra_hashtags && (
-          <p className="flex flex-wrap items-center gap-2 rounded border border-zinc-200 p-2 text-xs" data-testid="extra-hashtags">
+          <p className="flex flex-wrap items-center gap-2 rounded border border-line p-2 text-xs" data-testid="extra-hashtags">
             Extra hashtags (from before): {item.hashtags}
             <button type="button" className={btn} onClick={() => set("clear_extra_hashtags")(true)}>Clear</button>
           </p>
         )}
-        <div className="rounded-md border border-zinc-200 bg-zinc-50 p-2">
+        <div className="rounded-md border border-line bg-surface-muted p-2">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold">Final caption ({addedTags} hashtag{addedTags === 1 ? "" : "s"} added)</p>
             <CopyButton text={finalCaption} labelText="Copy" />
@@ -1274,7 +1274,7 @@ function LibraryEditor({
           <p className="font-medium">Words to review (these never block saving, only Ready):</p>
           {hits.avoid.length > 0 && <p><Chip tone="red">Avoid list</Chip> {hits.avoid.map((h) => `“${h.phrase}”`).join(", ")}</p>}
           {hits.risky.length > 0 && <p><Chip tone="amber">Watch words</Chip> {hits.risky.map((h) => `“${h.phrase}”`).join(", ")}</p>}
-          <div className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-zinc-200 bg-white p-2 text-xs">
+          <div className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-line bg-surface p-2 text-xs">
             <Highlighted text={[category === "reel" ? v.hook : "", finalCaption, ...(category === "reel" ? v.script_beats.map((b) => b.beat) : [])].filter(Boolean).join("\n\n")} hits={hits} />
           </div>
         </section>
@@ -1395,13 +1395,13 @@ function ClosingLinePicker({ data, onClose, onPick }: { data: MarketingData; onC
   const list = data.closingLines.filter((c) => !c.archived_at && (!q || c.text.toLowerCase().includes(q.toLowerCase())));
   return (
     <Dialog title="Insert a closing line" onClose={onClose} wide>
-      <div className="space-y-2 text-black">
+      <div className="space-y-2 text-fg">
         <input aria-label="Search closing lines" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} className={input} autoFocus />
         <ul className="max-h-80 space-y-1 overflow-y-auto">
           {list.length === 0 && <li className="text-xs">No closing lines. Add them on the Templates tab.</li>}
           {list.map((c) => (
             <li key={c.id}>
-              <button type="button" className={`w-full rounded-md border border-zinc-200 p-2 text-left text-sm hover:bg-zinc-50 ${touch}`} onClick={() => onPick(c.text)}>
+              <button type="button" className={`w-full rounded-md border border-line p-2 text-left text-sm hover:bg-surface-muted ${touch}`} onClick={() => onPick(c.text)}>
                 {c.text}
                 {c.used_with_note && <span className="ml-2 text-[11px]">({c.used_with_note})</span>}
               </button>
@@ -1442,7 +1442,7 @@ export function ClosingLinesSection({ data, reload }: TabProps) {
         </div>
         <button type="button" className={btnPrimary} onClick={() => setEditing({ id: null, text: "", used_with_note: "" })}>Add closing line</button>
       </div>
-      <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white">
+      <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface">
         {rows.length === 0 && <li className="p-3 text-xs">No closing lines.</li>}
         {rows.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
@@ -1457,7 +1457,7 @@ export function ClosingLinesSection({ data, reload }: TabProps) {
       </ul>
       {editing && (
         <Dialog title={editing.id ? "Edit closing line" : "New closing line"} onClose={() => setEditing(null)}>
-          <div className="space-y-3 text-black">
+          <div className="space-y-3 text-fg">
             <TextArea name="cl-text" label={`Closing line (${editing.text.length}/300)`} value={editing.text} onChange={(x) => setEditing({ ...editing, text: x })} rows={3} />
             <TextField name="cl-note" label="Used with (optional)" value={editing.used_with_note} onChange={(x) => setEditing({ ...editing, used_with_note: x })} />
             <div className="flex justify-end gap-2">

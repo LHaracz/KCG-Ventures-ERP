@@ -92,13 +92,13 @@ function SuppliersInner() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div>
         <BackToProcurementLink />
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold text-black">Suppliers</h1>
-            <p className="text-sm text-black">Shared supplier details: website, contact, payment and the address used on Purchase Orders.</p>
+            <h1 className="text-2xl font-semibold text-fg">Suppliers</h1>
+            <p className="text-sm text-fg">Shared supplier details: website, contact, payment and the address used on Purchase Orders.</p>
           </div>
           <button type="button" className={btnPrimary} onClick={() => setEditor({ supplier: null })}>
             + Add supplier
@@ -107,7 +107,7 @@ function SuppliersInner() {
       </div>
 
       {loadError && (
-        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800" role="alert">
+        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800" role="alert">
           {loadError}
         </p>
       )}
@@ -119,22 +119,22 @@ function SuppliersInner() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search suppliers"
           aria-label="Search suppliers"
-          className="w-64 rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-600 shadow-sm"
+          className="w-64 rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm"
         />
-        <label className="flex items-center gap-1.5 text-xs text-black">
+        <label className="flex items-center gap-1.5 text-xs text-fg">
           <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
           Show archived
         </label>
       </div>
 
       {!data && !loadError ? (
-        <p className="text-xs text-black">Loading…</p>
+        <p className="text-xs text-fg">Loading…</p>
       ) : list.length === 0 ? (
-        <p className="rounded-md border border-zinc-200 bg-white p-4 text-sm text-black">{data?.suppliers.length ? "No suppliers match." : "No suppliers yet. Add the first one here or from an ingredient on the Procurement page."}</p>
+        <p className="rounded-md border border-line bg-surface p-4 text-sm text-fg">{data?.suppliers.length ? "No suppliers match." : "No suppliers yet. Add the first one here or from an ingredient on the Procurement page."}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-          <table className="min-w-full border-collapse text-left text-xs text-black" data-testid="suppliers-table">
-            <thead className="bg-zinc-50 text-[11px] text-black">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+          <table className="min-w-full border-collapse text-left text-xs text-fg" data-testid="suppliers-table">
+            <thead className="bg-surface-muted text-[11px] text-fg">
               <tr>
                 <th className="w-6 px-2 py-2" aria-label="Expand" />
                 <th className="px-2 py-2 font-semibold">Supplier</th>
@@ -155,7 +155,7 @@ function SuppliersInner() {
                 const equipment = open ? supplierEquipment(eqRows, s.id) : [];
                 return (
                   <Fragment key={s.id}>
-                    <tr className="border-t border-zinc-100 align-top" data-testid="supplier-row">
+                    <tr className="border-t border-line-soft align-top" data-testid="supplier-row">
                       <td className="px-2 py-2">
                         <button type="button" onClick={() => toggle(s.id)} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} ingredients for ${s.name}`}>
                           <span aria-hidden="true">{open ? "▾" : "▸"}</span>
@@ -163,7 +163,7 @@ function SuppliersInner() {
                       </td>
                       <td className="px-2 py-2 font-medium">
                         {s.name}
-                        {s.archived_at && <span className="ml-2 rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-black">Archived</span>}
+                        {s.archived_at && <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Archived</span>}
                       </td>
                       <td className="px-2 py-2">{s.website_url ? <ExternalLink href={s.website_url}>Website</ExternalLink> : "—"}</td>
                       <td className="px-2 py-2">
@@ -223,13 +223,13 @@ function SuppliersInner() {
                     </tr>
                     {open && (
                       <tr>
-                        <td colSpan={8} className="bg-zinc-50 px-4 py-3">
+                        <td colSpan={8} className="bg-surface-muted px-4 py-3">
                           {materials.length === 0 && equipment.length === 0 ? (
-                            <p className="text-xs text-black">{s.archived_at ? "Archived suppliers supply nothing." : "Not listed for any ingredient or equipment item yet."}</p>
+                            <p className="text-xs text-fg">{s.archived_at ? "Archived suppliers supply nothing." : "Not listed for any ingredient or equipment item yet."}</p>
                           ) : (
                             <div className="space-y-3">
                               {materials.length > 0 && (
-                                <table className="min-w-full text-left text-xs text-black" data-testid="supplier-ingredients">
+                                <table className="min-w-full text-left text-xs text-fg" data-testid="supplier-ingredients">
                                   <thead className="text-[11px]">
                                     <tr>
                                       <th className="px-2 py-1 font-semibold">Ingredient</th>
@@ -241,7 +241,7 @@ function SuppliersInner() {
                                   </thead>
                                   <tbody>
                                     {materials.map(({ row, link }) => (
-                                      <tr key={row.material.id} className="border-t border-zinc-100">
+                                      <tr key={row.material.id} className="border-t border-line-soft">
                                         <td className="px-2 py-1">
                                           <Link className={linkBtn} href={procurementHref("raw", { material: row.material.id })}>
                                             {row.name}
@@ -261,7 +261,7 @@ function SuppliersInner() {
                                 </table>
                               )}
                               {equipment.length > 0 && (
-                                <table className="min-w-full text-left text-xs text-black" data-testid="supplier-equipment">
+                                <table className="min-w-full text-left text-xs text-fg" data-testid="supplier-equipment">
                                   <thead className="text-[11px]">
                                     <tr>
                                       <th className="px-2 py-1 font-semibold">Equipment</th>
@@ -273,7 +273,7 @@ function SuppliersInner() {
                                   </thead>
                                   <tbody>
                                     {equipment.map(({ row, link }) => (
-                                      <tr key={row.item.id} className="border-t border-zinc-100">
+                                      <tr key={row.item.id} className="border-t border-line-soft">
                                         <td className="px-2 py-1">
                                           <Link className={linkBtn} href={procurementHref("equipment", { equipment: row.item.id })}>
                                             {row.name}

@@ -175,7 +175,7 @@ describe("Raw Materials table", () => {
     await click(button);
     const menu = host.querySelector('[role="menu"]')!;
     expect([...menu.querySelectorAll('[role="menuitem"]')].map((m) => m.textContent)).toEqual(["Receive Stock", "Inventory Adjustment", "Edit", "Delete"]);
-    expect(menu.querySelectorAll('[role="menuitem"]')[3].className).toContain("text-red-700");
+    expect(menu.querySelectorAll('[role="menuitem"]')[3].className).toContain("text-danger-700");
     await act(async () => menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
     expect(host.querySelector('[role="menu"]')).toBeNull();
     expect(document.activeElement).toBe(button);

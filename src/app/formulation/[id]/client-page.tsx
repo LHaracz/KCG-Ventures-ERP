@@ -20,6 +20,8 @@ import {
   type TestBatchRow,
 } from "@/lib/formulation";
 import { FeatureLink } from "@/components/access/FeatureLink";
+import { MarginStrip } from "@/components/formulation/MarginStrip";
+import { computeFormulaCostDetail, sellPrices } from "@/lib/formulaMargin";
 
 type EditableLine = {
   id?: string;
@@ -86,6 +88,10 @@ export default function FormulationDetailPage() {
   const [batchForm, setBatchForm] = useState({ batch_date: new Date().toISOString().slice(0, 10), batch_size: "", observations: "", outcome: "" as "" | "pass" | "needs_changes" | "fail" });
   const [batchSaving, setBatchSaving] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
+  const [priceInfo, setPriceInfo] = useState<{
+    productPrice: number | null;
+    variants: { name: string; sale_price: number | null; is_active: boolean | null }[];
+  }>({ productPrice: null, variants: [] });
 
   const load = async () => {
     setIsLoading(true);
@@ -105,6 +111,19 @@ export default function FormulationDetailPage() {
       return;
     }
     const formulationRows = (formulationsRes.data || []) as FormulationRow[];
+    const productId = (fpRes.data as FormulationProductRow | null)?.product_id ?? null;
+    if (productId) {
+      const [productRes, variantsRes] = await Promise.all([
+        supabase.from("products").select("sale_price_per_unit").eq("id", productId).maybeSingle(),
+        supabase.from("product_variants").select("name, sale_price, is_active").eq("product_id", productId).order("size_oz", { ascending: true }),
+      ]);
+      setPriceInfo({
+        productPrice: (productRes.data as { sale_price_per_unit: number | null } | null)?.sale_price_per_unit ?? null,
+        variants: (variantsRes.data || []) as { name: string; sale_price: number | null; is_active: boolean | null }[],
+      });
+    } else {
+      setPriceInfo({ productPrice: null, variants: [] });
+    }
     setFp(fpRes.data as FormulationProductRow);
     setFormulations(formulationRows);
     setItems((itemsRes.data || []) as InventoryItemLite[]);
@@ -216,6 +235,18 @@ export default function FormulationDetailPage() {
     [selected, editLines, selectedLines, items],
   );
   const margin = useMemo(() => computeMargin(cost, assumedSalePrice), [cost, assumedSalePrice]);
+  const costDetail = useMemo(
+    () =>
+      computeFormulaCostDetail(
+        selected?.status === "draft" ? editLines : selected ? linesByFormulationId[selected.id] || [] : [],
+        items,
+      ),
+    [selected, editLines, linesByFormulationId, items],
+  );
+  const prices = useMemo(
+    () => sellPrices({ productPrice: priceInfo.productPrice, draftPrice: fp?.draft_sale_price_per_unit, variants: priceInfo.variants }),
+    [priceInfo, fp?.draft_sale_price_per_unit],
+  );
 
   const diffEntries = useMemo(() => {
     if (!selected || !previousVersion) return [];
@@ -534,7 +565,7 @@ export default function FormulationDetailPage() {
   if (isLoading) {
     return (
       <AuthGuard>
-        <p className="text-xs text-black">Loading…</p>
+        <p className="text-xs text-fg">Loading…</p>
       </AuthGuard>
     );
   }
@@ -542,7 +573,7 @@ export default function FormulationDetailPage() {
   if (loadError || !fp) {
     return (
       <AuthGuard>
-        <p className="text-xs text-red-600" role="alert">
+        <p className="text-xs text-danger-600" role="alert">
           {loadError || "Formulation product not found."}
         </p>
       </AuthGuard>
@@ -556,38 +587,38 @@ export default function FormulationDetailPage() {
       <div className="mx-auto max-w-4xl space-y-6">
         <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">{fp.name}</h1>
-            <p className="text-xs text-black">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">{fp.name}</h1>
+            <p className="text-xs text-fg">
               {fp.status === "active" ? "Active in production" : "In development"}
               {fp.product_id && (
                 <>
                   {" · "}
-                  <FeatureLink feature="production.products_bom" href="/products" className="text-emerald-700 underline">
+                  <FeatureLink feature="production.products_bom" href="/products" className="text-success-700 underline">
                     View in Products & BOM
                   </FeatureLink>
                 </>
               )}
             </p>
           </div>
-          <Link href="/formulation" className="text-xs text-black underline">
+          <Link href="/formulation" className="text-xs text-fg underline">
             ← All formulations
           </Link>
         </header>
 
         {actionError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {actionError}
           </p>
         )}
 
         {fp.product_id && sopUsage && sopUsage.length > 0 && (
-          <section className="rounded-md border border-zinc-200 bg-white p-3 text-xs text-black">
+          <section className="rounded-md border border-line bg-surface p-3 text-xs text-fg">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <h2 className="text-sm font-semibold text-black">SOPs using this formula</h2>
+              <h2 className="text-sm font-semibold text-fg">SOPs using this formula</h2>
               {sopUpdatePending && (
                 <>
-                  <span className="rounded-full border border-amber-400 bg-amber-50 px-2 py-0.5 font-semibold text-black">SOP update pending</span>
-                  <button type="button" onClick={retrySopUpdate} disabled={sopRetrying} className="text-black underline disabled:opacity-60">
+                  <span className="rounded-full border border-amber-400 bg-amber-50 px-2 py-0.5 font-semibold text-fg">SOP update pending</span>
+                  <button type="button" onClick={retrySopUpdate} disabled={sopRetrying} className="text-fg underline disabled:opacity-70">
                     {sopRetrying ? "Updating…" : "Retry now"}
                   </button>
                 </>
@@ -596,7 +627,7 @@ export default function FormulationDetailPage() {
             <ul className="space-y-0.5">
               {sopUsage.map((u) => (
                 <li key={u.sopId}>
-                  <FeatureLink feature="compliance.sops" href={`/compliance/sops/${u.sopId}`} className="text-emerald-800 underline">
+                  <FeatureLink feature="compliance.sops" href={`/compliance/sops/${u.sopId}`} className="text-success-800 underline">
                     {u.sopNumber ? `${u.sopNumber} · ` : ""}
                     {u.title}
                   </FeatureLink>
@@ -608,7 +639,7 @@ export default function FormulationDetailPage() {
           </section>
         )}
         {fp.product_id && sopSyncFailed && (!sopUsage || sopUsage.length === 0) && (
-          <p className="text-xs text-black">
+          <p className="text-xs text-fg">
             <span className="rounded-full border border-amber-400 bg-amber-50 px-2 py-0.5 font-semibold">SOP update pending</span>{" "}
             <button type="button" onClick={retrySopUpdate} disabled={sopRetrying} className="underline">
               Retry now
@@ -617,8 +648,8 @@ export default function FormulationDetailPage() {
         )}
 
         <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
-          <div className="rounded-md border border-zinc-200 bg-white p-3 text-xs">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">Versions</h2>
+          <div className="rounded-md border border-line bg-surface p-3 text-xs">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">Versions</h2>
             <div className="space-y-1">
               {formulations.map((f) => (
                 <button
@@ -626,11 +657,11 @@ export default function FormulationDetailPage() {
                   type="button"
                   onClick={() => setSelectedFormulationId(f.id)}
                   className={`block w-full rounded px-2 py-1.5 text-left ${
-                    selectedFormulationId === f.id ? "border border-emerald-500 bg-emerald-50" : "border border-zinc-100 bg-zinc-50"
+                    selectedFormulationId === f.id ? "border border-emerald-500 bg-emerald-50" : "border border-line-soft bg-surface-muted"
                   }`}
                 >
-                  <div className="font-medium text-zinc-900">v{f.version_number}</div>
-                  <div className="text-[10px] text-black">
+                  <div className="font-medium text-fg-1">v{f.version_number}</div>
+                  <div className="text-[10px] text-fg">
                     {f.status === "draft" ? "Draft" : "Final"} · {f.source.replace("_", " ")}
                   </div>
                 </button>
@@ -641,7 +672,7 @@ export default function FormulationDetailPage() {
                 type="button"
                 onClick={handleStartNewIteration}
                 disabled={startingIteration}
-                className="mt-3 w-full rounded-md bg-emerald-600 px-2 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                className="mt-3 w-full rounded-md bg-emerald-700 px-2 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
               >
                 {startingIteration ? "Starting…" : "Start New Iteration"}
               </button>
@@ -651,9 +682,9 @@ export default function FormulationDetailPage() {
           <div className="space-y-4">
             {selected && (
               <>
-                <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+                <section className="rounded-md border border-line bg-surface p-4 text-xs">
                   <div className="mb-2 flex items-center justify-between">
-                    <h2 className="text-sm font-semibold text-zinc-900">
+                    <h2 className="text-sm font-semibold text-fg-1">
                       v{selected.version_number} — {selected.status === "draft" ? "Draft" : "Final"}
                     </h2>
                     {selected.status === "final" && selected.id !== formulations[0]?.id && !draft && (
@@ -661,14 +692,15 @@ export default function FormulationDetailPage() {
                         type="button"
                         onClick={() => handleRestoreAsNewIteration(selected)}
                         disabled={restoringVersionId === selected.id}
-                        className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-black hover:bg-zinc-50 disabled:opacity-70"
+                        className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg hover:bg-surface-muted disabled:opacity-70"
                       >
                         {restoringVersionId === selected.id ? "Restoring…" : "Restore as new iteration"}
                       </button>
                     )}
                   </div>
-                  {selected.goal_notes && <p className="mb-1 text-[11px] text-black">Goal: {selected.goal_notes}</p>}
-                  {selected.change_summary && <p className="mb-2 text-[11px] text-black">{selected.change_summary}</p>}
+                  <MarginStrip cost={costDetail} prices={prices} />
+                  {selected.goal_notes && <p className="mb-1 text-[11px] text-fg">Goal: {selected.goal_notes}</p>}
+                  {selected.change_summary && <p className="mb-2 text-[11px] text-fg">{selected.change_summary}</p>}
 
                   {selected.status === "draft" ? (
                     <>
@@ -676,11 +708,11 @@ export default function FormulationDetailPage() {
                         {editLines.map((line, idx) => {
                           const item = items.find((i) => i.id === line.raw_material_id);
                           return (
-                            <div key={idx} className="grid gap-2 rounded-md bg-zinc-50 p-2 sm:grid-cols-[110px_1fr_120px_1fr_auto]">
+                            <div key={idx} className="grid gap-2 rounded-md bg-surface-muted p-2 sm:grid-cols-[110px_1fr_120px_1fr_auto]">
                               <select
                                 value={line.line_type}
                                 onChange={(e) => updateEditLine(idx, { line_type: e.target.value as FormulationLineType })}
-                                className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                                className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                               >
                                 <option value="inventory_item">Ingredient</option>
                                 <option value="packaging">Packaging</option>
@@ -694,7 +726,7 @@ export default function FormulationDetailPage() {
                                   }
                                   updateEditLine(idx, { raw_material_id: e.target.value });
                                 }}
-                                className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                                className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                               >
                                 <option value="">Select raw material…</option>
                                 {items.map((i) => (
@@ -710,19 +742,19 @@ export default function FormulationDetailPage() {
                                 placeholder={item ? `Qty per unit (${item.unit})` : "Qty per unit"}
                                 value={line.qty_per_unit}
                                 onChange={(e) => updateEditLine(idx, { qty_per_unit: e.target.value === "" ? "" : Number(e.target.value) })}
-                                className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                                className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                               />
                               <input
                                 type="text"
                                 placeholder="Reason / notes (optional)"
                                 value={line.reason}
                                 onChange={(e) => updateEditLine(idx, { reason: e.target.value })}
-                                className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                                className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                               />
                               <button
                                 type="button"
                                 onClick={() => removeEditLine(idx)}
-                                className="rounded-md px-2 text-[11px] text-red-600 underline"
+                                className="rounded-md px-2 text-[11px] text-danger-600 underline"
                               >
                                 Remove
                               </button>
@@ -733,12 +765,12 @@ export default function FormulationDetailPage() {
                       <button
                         type="button"
                         onClick={addEditLine}
-                        className="mt-2 rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-black hover:bg-zinc-50"
+                        className="mt-2 rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg hover:bg-surface-muted"
                       >
                         Add line
                       </button>
 
-                      <div className="mt-3 flex items-center justify-between rounded-md bg-zinc-50 p-2 text-[11px] text-black">
+                      <div className="mt-3 flex items-center justify-between rounded-md bg-surface-muted p-2 text-[11px] text-fg">
                         <span>Cost per unit: ${cost.toFixed(4)}</span>
                         {margin.salePrice != null && (
                           <span>
@@ -748,7 +780,7 @@ export default function FormulationDetailPage() {
                       </div>
 
                       {finishError && (
-                        <p className="mt-2 text-[11px] text-red-600" role="alert">
+                        <p className="mt-2 text-[11px] text-danger-600" role="alert">
                           {finishError}
                         </p>
                       )}
@@ -758,21 +790,21 @@ export default function FormulationDetailPage() {
                           type="button"
                           onClick={handleSaveDraft}
                           disabled={savingDraft}
-                          className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-[11px] font-medium text-black hover:bg-zinc-50 disabled:opacity-70"
+                          className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-[11px] font-medium text-fg hover:bg-surface-muted disabled:opacity-70"
                         >
                           {savingDraft ? "Saving…" : "Save draft"}
                         </button>
                         <button
                           type="button"
                           onClick={() => setFinishConfirmOpen(true)}
-                          className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+                          className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
                         >
                           Finish Iteration
                         </button>
                         <button
                           type="button"
                           onClick={() => setDiscardConfirmOpen(true)}
-                          className="rounded-md px-3 py-1.5 text-[11px] font-medium text-red-600 underline"
+                          className="rounded-md px-3 py-1.5 text-[11px] font-medium text-danger-600 underline"
                         >
                           Discard draft
                         </button>
@@ -780,7 +812,7 @@ export default function FormulationDetailPage() {
                     </>
                   ) : (
                     <table className="min-w-full border-collapse text-left">
-                      <thead className="bg-zinc-50 text-[11px] text-black">
+                      <thead className="bg-surface-muted text-[11px] text-fg">
                         <tr>
                           <th className="px-2 py-1 font-medium">Material</th>
                           <th className="px-2 py-1 font-medium">Type</th>
@@ -792,7 +824,7 @@ export default function FormulationDetailPage() {
                         {selectedLines.map((l) => {
                           const item = items.find((i) => i.id === l.raw_material_id);
                           return (
-                            <tr key={l.id} className="border-b text-[11px] text-black">
+                            <tr key={l.id} className="border-b text-[11px] text-fg">
                               <td className="px-2 py-1">{item?.name ?? "Unknown material"}</td>
                               <td className="px-2 py-1">{l.line_type === "packaging" ? "Packaging" : "Ingredient"}</td>
                               <td className="px-2 py-1">{l.qty_per_unit}</td>
@@ -806,20 +838,20 @@ export default function FormulationDetailPage() {
                 </section>
 
                 {previousVersion && diffEntries.some((d) => d.change !== "unchanged") && (
-                  <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-                    <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+                  <section className="rounded-md border border-line bg-surface p-4 text-xs">
+                    <h2 className="mb-2 text-sm font-semibold text-fg-1">
                       Changes vs. v{previousVersion.version_number}
                     </h2>
                     <ul className="space-y-1">
                       {diffEntries
                         .filter((d) => d.change !== "unchanged")
                         .map((d) => (
-                          <li key={d.key} className="text-[11px] text-black">
+                          <li key={d.key} className="text-[11px] text-fg">
                             {d.change === "added" && (
-                              <span className="text-emerald-700">+ Added {d.itemName}: {d.currentQty} {d.unit}</span>
+                              <span className="text-success-700">+ Added {d.itemName}: {d.currentQty} {d.unit}</span>
                             )}
                             {d.change === "removed" && (
-                              <span className="text-red-600">− Removed {d.itemName} (was {d.previousQty} {d.unit})</span>
+                              <span className="text-danger-600">− Removed {d.itemName} (was {d.previousQty} {d.unit})</span>
                             )}
                             {d.change === "changed" && (
                               <span>
@@ -832,11 +864,11 @@ export default function FormulationDetailPage() {
                   </section>
                 )}
 
-                <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-                  <h2 className="mb-2 text-sm font-semibold text-zinc-900">Test batches for v{selected.version_number}</h2>
+                <section className="rounded-md border border-line bg-surface p-4 text-xs">
+                  <h2 className="mb-2 text-sm font-semibold text-fg-1">Test batches for v{selected.version_number}</h2>
                   {selectedTestBatches.length > 0 ? (
                     <table className="mb-3 min-w-full border-collapse text-left">
-                      <thead className="bg-zinc-50 text-[11px] text-black">
+                      <thead className="bg-surface-muted text-[11px] text-fg">
                         <tr>
                           <th className="px-2 py-1 font-medium">Date</th>
                           <th className="px-2 py-1 font-medium">Batch size</th>
@@ -846,7 +878,7 @@ export default function FormulationDetailPage() {
                       </thead>
                       <tbody>
                         {selectedTestBatches.map((b) => (
-                          <tr key={b.id} className="border-b text-[11px] text-black">
+                          <tr key={b.id} className="border-b text-[11px] text-fg">
                             <td className="px-2 py-1">{b.batch_date}</td>
                             <td className="px-2 py-1">{b.batch_size ?? "—"}</td>
                             <td className="px-2 py-1">{b.outcome ?? "—"}</td>
@@ -856,27 +888,27 @@ export default function FormulationDetailPage() {
                       </tbody>
                     </table>
                   ) : (
-                    <p className="mb-3 text-[11px] text-black">No test batches logged for this version yet.</p>
+                    <p className="mb-3 text-[11px] text-fg">No test batches logged for this version yet.</p>
                   )}
-                  <form onSubmit={handleLogBatch} className="grid gap-2 rounded-md bg-zinc-50 p-3 sm:grid-cols-4">
+                  <form onSubmit={handleLogBatch} className="grid gap-2 rounded-md bg-surface-muted p-3 sm:grid-cols-4">
                     <input
                       type="date"
                       required
                       value={batchForm.batch_date}
                       onChange={(e) => setBatchForm({ ...batchForm, batch_date: e.target.value })}
-                      className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                      className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                     />
                     <input
                       type="text"
                       placeholder="Batch size"
                       value={batchForm.batch_size}
                       onChange={(e) => setBatchForm({ ...batchForm, batch_size: e.target.value })}
-                      className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                      className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                     />
                     <select
                       value={batchForm.outcome}
                       onChange={(e) => setBatchForm({ ...batchForm, outcome: e.target.value as any })}
-                      className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                      className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                     >
                       <option value="">Outcome (optional)</option>
                       <option value="pass">Pass</option>
@@ -886,7 +918,7 @@ export default function FormulationDetailPage() {
                     <button
                       type="submit"
                       disabled={batchSaving}
-                      className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                      className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
                     >
                       {batchSaving ? "Logging…" : "Log batch"}
                     </button>
@@ -894,12 +926,12 @@ export default function FormulationDetailPage() {
                       placeholder="Observations (optional)"
                       value={batchForm.observations}
                       onChange={(e) => setBatchForm({ ...batchForm, observations: e.target.value })}
-                      className="sm:col-span-4 rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                      className="sm:col-span-4 rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                       rows={2}
                     />
                   </form>
                   {batchError && (
-                    <p className="mt-2 text-[11px] text-red-600" role="alert">
+                    <p className="mt-2 text-[11px] text-danger-600" role="alert">
                       {batchError}
                     </p>
                   )}
@@ -911,19 +943,19 @@ export default function FormulationDetailPage() {
 
         {finishConfirmOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-            <div className="w-full max-w-md rounded-md bg-white p-4 shadow-lg">
-              <h3 className="mb-2 text-sm font-semibold text-zinc-900">Finish this iteration?</h3>
-              <p className="mb-2 text-xs text-black">
+            <div className="w-full max-w-md rounded-md bg-surface p-4 shadow-lg">
+              <h3 className="mb-2 text-sm font-semibold text-fg-1">Finish this iteration?</h3>
+              <p className="mb-2 text-xs text-fg">
                 {fp.product_id
                   ? "This updates the product's Bill of Materials in Products & BOM to match this formula exactly — ingredients and packaging."
                   : "This creates the product in Products & BOM for the first time, with this formula as its Bill of Materials."}
               </p>
-              <p className="mb-3 text-xs text-black">
+              <p className="mb-3 text-xs text-fg">
                 Production cycles read the BOM live: any in-progress cycle will pick up this
                 new formula from now on, not retroactively.
               </p>
               {sopUsage && sopUsage.length > 0 && (
-                <div className="mb-3 text-xs text-black">
+                <div className="mb-3 text-xs text-fg">
                   <p className="font-semibold">These SOPs will receive a new version automatically (only their formula table changes):</p>
                   <ul className="ml-4 list-disc">
                     {sopUsage.map((u) => (
@@ -936,7 +968,7 @@ export default function FormulationDetailPage() {
                 </div>
               )}
               {finishError && (
-                <p className="mb-2 text-xs text-red-600" role="alert">
+                <p className="mb-2 text-xs text-danger-600" role="alert">
                   {finishError}
                 </p>
               )}
@@ -945,11 +977,11 @@ export default function FormulationDetailPage() {
                   type="button"
                   onClick={handleFinishIteration}
                   disabled={finishing}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
                 >
                   {finishing ? "Finishing…" : "Finish Iteration"}
                 </button>
-                <button type="button" onClick={() => setFinishConfirmOpen(false)} className="text-xs text-black underline">
+                <button type="button" onClick={() => setFinishConfirmOpen(false)} className="text-xs text-fg underline">
                   Cancel
                 </button>
               </div>
@@ -959,9 +991,9 @@ export default function FormulationDetailPage() {
 
         {discardConfirmOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-            <div className="w-full max-w-sm rounded-md bg-white p-4 shadow-lg">
-              <h3 className="mb-2 text-sm font-semibold text-zinc-900">Discard this draft?</h3>
-              <p className="mb-3 text-xs text-black">
+            <div className="w-full max-w-sm rounded-md bg-surface p-4 shadow-lg">
+              <h3 className="mb-2 text-sm font-semibold text-fg-1">Discard this draft?</h3>
+              <p className="mb-3 text-xs text-fg">
                 This permanently deletes v{draft?.version_number} and its formula lines. Nothing
                 in Products & BOM is affected.
               </p>
@@ -974,7 +1006,7 @@ export default function FormulationDetailPage() {
                 >
                   {discarding ? "Discarding…" : "Discard draft"}
                 </button>
-                <button type="button" onClick={() => setDiscardConfirmOpen(false)} className="text-xs text-black underline">
+                <button type="button" onClick={() => setDiscardConfirmOpen(false)} className="text-xs text-fg underline">
                   Cancel
                 </button>
               </div>
@@ -984,63 +1016,63 @@ export default function FormulationDetailPage() {
 
         {newItemFor != null && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-            <div className="w-full max-w-sm rounded-md bg-white p-4 shadow-lg">
-              <h3 className="mb-2 text-sm font-semibold text-zinc-900">New raw material</h3>
+            <div className="w-full max-w-sm rounded-md bg-surface p-4 shadow-lg">
+              <h3 className="mb-2 text-sm font-semibold text-fg-1">New raw material</h3>
               <form onSubmit={handleCreateItem} className="space-y-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Name</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Name</label>
                   <input
                     type="text"
                     required
                     value={newItemForm.name}
                     onChange={(e) => setNewItemForm({ ...newItemForm, name: e.target.value })}
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Unit</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Unit</label>
                     <input
                       type="text"
                       required
                       value={newItemForm.unit}
                       onChange={(e) => setNewItemForm({ ...newItemForm, unit: e.target.value })}
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Cost per unit</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Cost per unit</label>
                     <input
                       type="number"
                       step="0.0001"
                       value={newItemForm.cost_per_unit}
                       onChange={(e) => setNewItemForm({ ...newItemForm, cost_per_unit: e.target.value === "" ? "" : Number(e.target.value) })}
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">On hand</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">On hand</label>
                     <input
                       type="number"
                       value={newItemForm.quantity_on_hand}
                       onChange={(e) => setNewItemForm({ ...newItemForm, quantity_on_hand: e.target.value === "" ? "" : Number(e.target.value) })}
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Par level (optional)</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Par level (optional)</label>
                     <input
                       type="number"
                       value={newItemForm.par_level}
                       onChange={(e) => setNewItemForm({ ...newItemForm, par_level: e.target.value === "" ? "" : Number(e.target.value) })}
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                 </div>
                 {newItemError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {newItemError}
                   </p>
                 )}
@@ -1048,11 +1080,11 @@ export default function FormulationDetailPage() {
                   <button
                     type="submit"
                     disabled={newItemSaving}
-                    className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                    className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
                   >
                     {newItemSaving ? "Saving…" : "Create & use"}
                   </button>
-                  <button type="button" onClick={() => setNewItemFor(null)} className="text-xs text-black underline">
+                  <button type="button" onClick={() => setNewItemFor(null)} className="text-xs text-fg underline">
                     Cancel
                   </button>
                 </div>

@@ -194,8 +194,8 @@ export default function FinishedProductsPage() {
       <div className="mx-auto max-w-6xl space-y-4">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-zinc-900">Finished Products Inventory</h1>
-            <p className="text-sm text-black">
+            <h1 className="text-2xl font-semibold text-fg-1">Finished Products Inventory</h1>
+            <p className="text-sm text-fg">
               BotanIQals finished-product quantities: production updates here and push to Shopify; new
               Shopify orders pull Shopify stock into this table so both stay aligned.
             </p>
@@ -204,7 +204,7 @@ export default function FinishedProductsPage() {
             <button
               type="button"
               onClick={fetchInventory}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
             >
               Refresh
             </button>
@@ -212,7 +212,7 @@ export default function FinishedProductsPage() {
               type="button"
               onClick={handleManualSync}
               disabled={isSyncing}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isSyncing ? "Syncing..." : "Sync to Shopify"}
             </button>
@@ -220,19 +220,19 @@ export default function FinishedProductsPage() {
         </header>
 
         {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger-700">
             {error}
           </div>
         )}
         {syncMessage && (
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-success-800">
             {syncMessage}
           </div>
         )}
 
-        <section className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <section className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full border-collapse text-left">
-            <thead className="bg-zinc-50 text-xs text-zinc-700">
+            <thead className="bg-surface-muted text-xs text-fg-3">
               <tr>
                 <th className="px-3 py-2 font-medium">Product Name</th>
                 <th className="px-3 py-2 font-medium">Mapping</th>
@@ -247,25 +247,25 @@ export default function FinishedProductsPage() {
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td className="px-3 py-4 text-sm text-black" colSpan={8}>
+                  <td className="px-3 py-4 text-sm text-fg" colSpan={8}>
                     Loading inventory...
                   </td>
                 </tr>
               ) : sortedRows.length === 0 ? (
                 <tr>
-                  <td className="px-3 py-4 text-sm text-black" colSpan={8}>
+                  <td className="px-3 py-4 text-sm text-fg" colSpan={8}>
                     No BotanIQals finished product inventory records found.
                   </td>
                 </tr>
               ) : (
                 sortedRows.map((row) => (
-                  <tr key={row.id} className="border-t text-sm text-zinc-900">
+                  <tr key={row.id} className="border-t text-sm text-fg-1">
                     <td className="px-3 py-2">{row.product_name}</td>
                     <td className="px-3 py-2">
                       {row.product_id && hasRealShopifyMapping(row) ? (
-                        <span className="text-emerald-700">Mapped</span>
+                        <span className="text-success-700">Mapped</span>
                       ) : (
-                        <span className="font-medium text-red-600">Missing Shopify mapping</span>
+                        <span className="font-medium text-danger-600">Missing Shopify mapping</span>
                       )}
                     </td>
                     <td className="px-3 py-2">{row.units_per_variant ?? 1}</td>
@@ -286,13 +286,13 @@ export default function FinishedProductsPage() {
                               [row.id]: e.target.value,
                             }))
                           }
-                          className="w-24 rounded-md border border-zinc-300 px-2 py-1 text-xs"
+                          className="w-24 rounded-md border border-line-strong px-2 py-1 text-xs"
                         />
                         <button
                           type="button"
                           onClick={() => handleCycleCountSubmit(row)}
                           disabled={countingRowId === row.id}
-                          className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {countingRowId === row.id ? "Saving..." : "Save"}
                         </button>

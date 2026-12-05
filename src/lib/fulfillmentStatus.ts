@@ -27,9 +27,9 @@ const LABELS: Record<FulfillmentStatus, string> = {
 const COLORS: Record<FulfillmentStatus, string> = {
   preparing_shipment: "bg-zinc-500 text-white",
   picked: "bg-violet-600 text-white",
-  label_generated: "bg-amber-500 text-white",
-  label_printed: "bg-blue-500 text-white",
-  fulfilled: "bg-emerald-600 text-white",
+  label_generated: "bg-amber-700 text-white",
+  label_printed: "bg-blue-600 text-white",
+  fulfilled: "bg-emerald-700 text-white",
 };
 
 export function fulfillmentStatusLabel(status: FulfillmentStatus | null | undefined): string {

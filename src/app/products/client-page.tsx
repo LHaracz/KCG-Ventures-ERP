@@ -34,7 +34,7 @@ type BomForm = {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<p className="p-6 text-xs text-black">Loading…</p>}>
+    <Suspense fallback={<p className="p-6 text-xs text-fg">Loading…</p>}>
       <ProductsPageInner />
     </Suspense>
   );
@@ -869,10 +869,10 @@ function ProductsPageInner() {
       <div className="mx-auto max-w-5xl space-y-6">
         <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">
               Products & BOM
             </h1>
-            <p className="text-sm text-black">
+            <p className="text-sm text-fg">
               Define products linked to microgreens and maintain Bills of
               Materials for cost projections.
             </p>
@@ -880,7 +880,7 @@ function ProductsPageInner() {
           <button
             type="button"
             onClick={handleNewProduct}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
           >
             New Product
           </button>
@@ -888,19 +888,19 @@ function ProductsPageInner() {
 
         <section className="grid gap-4 lg:grid-cols-2">
           <div className="space-y-4">
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-black">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg">
                 Products
               </h2>
               <div className="mb-2 space-y-2" data-testid="product-filters">
-                <div className="inline-flex rounded-md border border-zinc-300" role="group" aria-label="Business">
+                <div className="inline-flex rounded-md border border-line-strong" role="group" aria-label="Business">
                   {BUSINESS_TABS.map((t) => (
                     <button
                       key={t.key}
                       type="button"
                       aria-pressed={business === t.key}
                       onClick={() => url.set({ business: t.key === "all" ? null : t.key })}
-                      className={`px-3 py-1.5 text-xs text-black ${business === t.key ? "bg-emerald-100 font-semibold" : "bg-white hover:bg-zinc-50"}`}
+                      className={`px-3 py-1.5 text-xs text-fg ${business === t.key ? "bg-emerald-100 font-semibold" : "bg-surface hover:bg-surface-muted"}`}
                     >
                       {t.label} ({counts[t.key]})
                     </button>
@@ -912,30 +912,30 @@ function ProductsPageInner() {
                     onChange={(e) => setProductSearch(e.target.value)}
                     placeholder="Search products"
                     aria-label="Search products"
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 pr-8 text-xs text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 pr-8 text-xs text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                   {productSearch && (
-                    <button type="button" onClick={() => setProductSearch("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 px-1 text-xs text-black">
+                    <button type="button" onClick={() => setProductSearch("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 px-1 text-xs text-fg">
                       ✕
                     </button>
                   )}
                 </div>
-                <p className="text-[11px] text-black" data-testid="product-count">
+                <p className="text-[11px] text-fg" data-testid="product-count">
                   Showing {visibleProducts.length} of {products.length}
                 </p>
                 {selectedProduct && !visibleProducts.some((p) => p.id === selectedProduct.id) && (
-                  <p className="text-[11px] text-black" data-testid="filtered-out-note">
+                  <p className="text-[11px] text-fg" data-testid="filtered-out-note">
                     This product is not in the current filter.
                   </p>
                 )}
               </div>
               <div className="max-h-64 space-y-2 overflow-y-auto">
                 {isLoading ? (
-                  <p className="text-xs text-black">Loading products…</p>
+                  <p className="text-xs text-fg">Loading products…</p>
                 ) : products.length && !visibleProducts.length ? (
-                  <p className="text-xs text-black" data-testid="no-products-match">
+                  <p className="text-xs text-fg" data-testid="no-products-match">
                     No products match.{" "}
-                    <button type="button" onClick={clearProductFilters} className="text-emerald-700 underline">
+                    <button type="button" onClick={clearProductFilters} className="text-success-700 underline">
                       Clear filters
                     </button>
                   </p>
@@ -952,19 +952,19 @@ function ProductsPageInner() {
                         className={`flex w-full items-start justify-between rounded border px-2 py-1.5 text-left ${
                           selectedProductId === p.id
                             ? "border-emerald-500 bg-emerald-50"
-                            : "border-zinc-100 bg-zinc-50"
+                            : "border-line-soft bg-surface-muted"
                         }`}
                       >
                         <div>
-                          <div className="text-xs font-medium text-black">
+                          <div className="text-xs font-medium text-fg">
                             {p.name}
                             {business === "all" && (
-                              <span className="ml-2 rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-black ring-1 ring-zinc-300" data-testid="business-label">
+                              <span className="ml-2 rounded-full bg-surface-strong px-1.5 py-0.5 text-[10px] font-medium text-fg ring-1 ring-line-strong" data-testid="business-label">
                                 {businessOf(p) === "minileaf" ? "MiniLeaf" : "BotanIQals"}
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-black">
+                          <div className="text-[11px] text-fg">
                             {mg?.name ?? "Unlinked"}
                             {p.is_microgreen
                               ? ` · ${variants.filter((v: any) => v.product_id === p.id).length} variant(s)`
@@ -977,7 +977,7 @@ function ProductsPageInner() {
                         <div className="flex flex-col items-end gap-1 text-[11px]">
                           <button
                             type="button"
-                            className="text-emerald-700 underline"
+                            className="text-success-700 underline"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleEditProduct(p);
@@ -987,7 +987,7 @@ function ProductsPageInner() {
                           </button>
                           <button
                             type="button"
-                            className="text-red-600 underline"
+                            className="text-danger-600 underline"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleOpenDeleteModal(p);
@@ -1000,7 +1000,7 @@ function ProductsPageInner() {
                     );
                   })
                 ) : (
-                  <p className="text-xs text-black">
+                  <p className="text-xs text-fg">
                     No products yet. Create your first one to connect microgreen
                     demand to BOMs and cycles.
                   </p>
@@ -1009,14 +1009,14 @@ function ProductsPageInner() {
             </div>
 
             {editing && (
-              <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-                <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+              <div className="rounded-md border border-line bg-surface p-4 text-xs">
+                <h2 className="mb-2 text-sm font-semibold text-fg-1">
                   {editing.id ? "Edit product" : "New product"}
                 </h2>
                 <form onSubmit={handleProductSubmit} className="space-y-2">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1 block font-medium text-zinc-800">
+                      <label className="mb-1 block font-medium text-fg-2">
                         Name
                       </label>
                       <input
@@ -1026,11 +1026,11 @@ function ProductsPageInner() {
                         onChange={(e) =>
                           setEditing({ ...editing, name: e.target.value })
                         }
-                        className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                        className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-medium text-zinc-800">
+                      <label className="mb-1 block font-medium text-fg-2">
                         Unit (e.g. bottle, pouch)
                       </label>
                       <input
@@ -1040,7 +1040,7 @@ function ProductsPageInner() {
                         onChange={(e) =>
                           setEditing({ ...editing, unit: e.target.value })
                         }
-                        className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                        className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                       />
                     </div>
                     <div className="flex items-center gap-2 sm:col-span-2">
@@ -1055,18 +1055,18 @@ function ProductsPageInner() {
                             microgreen_id: e.target.checked ? editing.microgreen_id : "",
                           })
                         }
-                        className="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                        className="h-4 w-4 rounded border-line-strong-cool text-success-600 focus:ring-emerald-600"
                       />
                       <label
                         htmlFor="is_microgreen"
-                        className="text-xs font-medium text-zinc-800"
+                        className="text-xs font-medium text-fg-2"
                       >
                         Is Microgreen — define size & price per variant in BOM
                       </label>
                     </div>
                     {editing.is_microgreen && (
                       <div className="sm:col-span-2">
-                        <label className="mb-1 block font-medium text-zinc-800">
+                        <label className="mb-1 block font-medium text-fg-2">
                           Microgreen (required for MiniLeaf)
                         </label>
                         <select
@@ -1075,7 +1075,7 @@ function ProductsPageInner() {
                           onChange={(e) =>
                             setEditing({ ...editing, microgreen_id: e.target.value })
                           }
-                          className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                          className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                         >
                           <option value="">Select microgreen…</option>
                           {microgreens.map((m: any) => (
@@ -1088,7 +1088,7 @@ function ProductsPageInner() {
                     )}
                     {!editing.is_microgreen && (
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">
+                        <label className="mb-1 block font-medium text-fg-2">
                           Sale price per unit
                         </label>
                         <input
@@ -1103,12 +1103,12 @@ function ProductsPageInner() {
                                   : Number(e.target.value),
                             })
                           }
-                          className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                          className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                         />
                       </div>
                     )}
                     <div>
-                      <label className="mb-1 block font-medium text-zinc-800">
+                      <label className="mb-1 block font-medium text-fg-2">
                         Shelf life (days, optional)
                       </label>
                       <input
@@ -1123,11 +1123,11 @@ function ProductsPageInner() {
                                 : Number(e.target.value),
                           })
                         }
-                        className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                        className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-medium text-zinc-800">
+                      <label className="mb-1 block font-medium text-fg-2">
                         Target batch size (optional)
                       </label>
                       <input
@@ -1142,11 +1142,11 @@ function ProductsPageInner() {
                                 : Number(e.target.value),
                           })
                         }
-                        className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                        className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block font-medium text-zinc-800">
+                      <label className="mb-1 block font-medium text-fg-2">
                         Target batch unit (optional)
                       </label>
                       <input
@@ -1158,12 +1158,12 @@ function ProductsPageInner() {
                             target_batch_unit: e.target.value,
                           })
                         }
-                        className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                        className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="mb-1 block font-medium text-zinc-800">
+                    <label className="mb-1 block font-medium text-fg-2">
                       Notes
                     </label>
                     <textarea
@@ -1172,11 +1172,11 @@ function ProductsPageInner() {
                       onChange={(e) =>
                         setEditing({ ...editing, notes: e.target.value })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                     />
                   </div>
                   {productError && (
-                    <p className="text-xs text-red-600" role="alert">
+                    <p className="text-xs text-danger-600" role="alert">
                       {productError}
                     </p>
                   )}
@@ -1184,13 +1184,13 @@ function ProductsPageInner() {
                     <button
                       type="submit"
                       disabled={productSaving}
-                      className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                      className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {productSaving ? "Saving…" : "Save product"}
                     </button>
                     <button
                       type="button"
-                      className="text-xs text-black underline"
+                      className="text-xs text-fg underline"
                       onClick={() => setEditing(null)}
                     >
                       Cancel
@@ -1203,25 +1203,25 @@ function ProductsPageInner() {
 
           <div className="space-y-4">
             {selectedProduct?.is_microgreen && (
-              <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+              <div className="rounded-md border border-line bg-surface p-4 text-xs">
                 <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-zinc-900">
+                  <h2 className="text-sm font-semibold text-fg-1">
                     Variants (pack size in oz)
                   </h2>
                   <button
                     type="button"
                     onClick={handleNewVariant}
-                    className="rounded-md bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+                    className="rounded-md bg-emerald-700 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
                   >
                     Add variant
                   </button>
                 </div>
-                <p className="mb-2 text-[11px] text-zinc-600">
+                <p className="mb-2 text-[11px] text-fg-muted">
                   MiniLeaf planner uses variants to convert unit counts into ounces. Product microgreen is from the product link above.
                 </p>
                 {productVariants.length > 0 && (
                   <table className="min-w-full border-collapse text-left">
-                    <thead className="bg-zinc-50 text-[11px] text-black">
+                    <thead className="bg-surface-muted text-[11px] text-fg">
                       <tr>
                         <th className="px-2 py-1 font-medium">Name</th>
                         <th className="px-2 py-1 font-medium">Size (oz)</th>
@@ -1234,7 +1234,7 @@ function ProductsPageInner() {
                     </thead>
                     <tbody>
                       {productVariants.map((v: any) => (
-                        <tr key={v.id} className="border-b text-[11px] text-black">
+                        <tr key={v.id} className="border-b text-[11px] text-fg">
                           <td className="px-2 py-1">{v.name}</td>
                           <td className="px-2 py-1">{v.size_oz}</td>
                           <td className="px-2 py-1">{v.sale_price != null ? `$${Number(v.sale_price).toFixed(2)}` : "—"}</td>
@@ -1244,14 +1244,14 @@ function ProductsPageInner() {
                           <td className="px-2 py-1">
                             <button
                               type="button"
-                              className="mr-2 text-emerald-700 underline"
+                              className="mr-2 text-success-700 underline"
                               onClick={() => handleEditVariant(v)}
                             >
                               Edit
                             </button>
                             <button
                               type="button"
-                              className="text-red-600 underline"
+                              className="text-danger-600 underline"
                               onClick={() => handleVariantDelete(v.id)}
                             >
                               Remove
@@ -1263,20 +1263,20 @@ function ProductsPageInner() {
                   </table>
                 )}
                 {variantEditing && (
-                  <form onSubmit={handleVariantSubmit} className="mt-3 space-y-2 rounded-md bg-zinc-50 p-3">
+                  <form onSubmit={handleVariantSubmit} className="mt-3 space-y-2 rounded-md bg-surface-muted p-3">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">Name</label>
+                        <label className="mb-1 block font-medium text-fg-2">Name</label>
                         <input
                           type="text"
                           required
                           value={variantEditing.name}
                           onChange={(e) => setVariantEditing({ ...variantEditing, name: e.target.value })}
-                          className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">Size (oz) *</label>
+                        <label className="mb-1 block font-medium text-fg-2">Size (oz) *</label>
                         <input
                           type="number"
                           required
@@ -1289,11 +1289,11 @@ function ProductsPageInner() {
                               size_oz: e.target.value === "" ? "" : Number(e.target.value),
                             })
                           }
-                          className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">Sale price ($, optional)</label>
+                        <label className="mb-1 block font-medium text-fg-2">Sale price ($, optional)</label>
                         <input
                           type="number"
                           min={0}
@@ -1305,11 +1305,11 @@ function ProductsPageInner() {
                               sale_price: e.target.value === "" ? "" : Number(e.target.value),
                             })
                           }
-                          className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">Unit cost ($, optional)</label>
+                        <label className="mb-1 block font-medium text-fg-2">Unit cost ($, optional)</label>
                         <input
                           type="number"
                           min={0}
@@ -1321,16 +1321,16 @@ function ProductsPageInner() {
                               unit_cost: e.target.value === "" ? "" : Number(e.target.value),
                             })
                           }
-                          className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block font-medium text-zinc-800">SKU (optional)</label>
+                        <label className="mb-1 block font-medium text-fg-2">SKU (optional)</label>
                         <input
                           type="text"
                           value={variantEditing.sku}
                           onChange={(e) => setVariantEditing({ ...variantEditing, sku: e.target.value })}
-                          className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-xs"
+                          className="w-full rounded-md border border-line-strong px-2 py-1.5 text-xs"
                         />
                       </div>
                       <div className="flex items-center gap-2">
@@ -1341,27 +1341,27 @@ function ProductsPageInner() {
                           onChange={(e) =>
                             setVariantEditing({ ...variantEditing, is_active: e.target.checked })
                           }
-                          className="h-4 w-4 rounded border-zinc-300 text-emerald-600"
+                          className="h-4 w-4 rounded border-line-strong text-success-600"
                         />
-                        <label htmlFor="variant_active" className="text-xs font-medium text-zinc-800">
+                        <label htmlFor="variant_active" className="text-xs font-medium text-fg-2">
                           Active
                         </label>
                       </div>
                     </div>
                     {variantError && (
-                      <p className="text-xs text-red-600" role="alert">{variantError}</p>
+                      <p className="text-xs text-danger-600" role="alert">{variantError}</p>
                     )}
                     <div className="flex gap-2">
                       <button
                         type="submit"
                         disabled={variantSaving}
-                        className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
+                        className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
                       >
                         {variantSaving ? "Saving…" : "Save variant"}
                       </button>
                       <button
                         type="button"
-                        className="text-[11px] text-zinc-600 underline"
+                        className="text-[11px] text-fg-muted underline"
                         onClick={() => setVariantEditing(null)}
                       >
                         Cancel
@@ -1372,34 +1372,34 @@ function ProductsPageInner() {
               </div>
             )}
 
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-900">
+                <h2 className="text-sm font-semibold text-fg-1">
                   Bill of Materials
                 </h2>
                 <button
                   type="button"
                   disabled={!selectedProductId}
                   onClick={handleNewBom}
-                  className="rounded-md bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Add BOM line
                 </button>
               </div>
               {!selectedProduct ? (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Select a product to view and edit its BOM lines.
                 </p>
               ) : (
                 <>
-                  <p className="mb-2 text-[11px] text-black">
+                  <p className="mb-2 text-[11px] text-fg">
                     {selectedProduct.name}
                     {selectedProduct.is_microgreen
                       ? " · Variants in BOM"
                       : ` · ${selectedProduct.sale_price_per_unit ?? "—"} / ${selectedProduct.unit}`}
                   </p>
                   <table className="min-w-full border-collapse text-left">
-                  <thead className="bg-zinc-50 text-[11px] text-black">
+                  <thead className="bg-surface-muted text-[11px] text-fg">
                       <tr>
                       <th className="px-2 py-1 font-medium">Material</th>
                       <th className="px-2 py-1 font-medium">Type</th>
@@ -1415,7 +1415,7 @@ function ProductsPageInner() {
                     <tbody>
                       {productBomLines.length ? (
                         productBomLines.map((b: any) => (
-                          <tr key={b.id} className="border-b text-[11px] text-black">
+                          <tr key={b.id} className="border-b text-[11px] text-fg">
                             <td className="px-2 py-1">{b.itemName}</td>
                           <td className="px-2 py-1">{b.line_type}</td>
                             <td className="px-2 py-1">{b.qty_per_unit}</td>
@@ -1431,7 +1431,7 @@ function ProductsPageInner() {
                             <td className="px-2 py-1">
                               <button
                                 type="button"
-                                className="mr-2 text-[11px] text-emerald-700 underline"
+                                className="mr-2 text-[11px] text-success-700 underline"
                                 onClick={() =>
                                   setBomEditing({
                                     id: b.id,
@@ -1457,7 +1457,7 @@ function ProductsPageInner() {
                               </button>
                               <button
                                 type="button"
-                                className="text-[11px] text-red-600 underline"
+                                className="text-[11px] text-danger-600 underline"
                                 onClick={() => handleBomDelete(b.id)}
                               >
                                 Remove
@@ -1469,7 +1469,7 @@ function ProductsPageInner() {
                         <tr>
                           <td
                             colSpan={4}
-                            className="px-2 py-3 text-center text-[11px] text-black"
+                            className="px-2 py-3 text-center text-[11px] text-fg"
                           >
                             No BOM lines yet. Add ingredients and packaging for
                             this product.
@@ -1481,11 +1481,11 @@ function ProductsPageInner() {
                   {bomEditing && (
                     <form
                       onSubmit={handleBomSubmit}
-                      className="mt-3 space-y-2 rounded-md bg-zinc-50 p-3"
+                      className="mt-3 space-y-2 rounded-md bg-surface-muted p-3"
                     >
                       <div className="grid gap-2 sm:grid-cols-3">
                         <div>
-                          <label className="mb-1 block font-medium text-zinc-800">
+                          <label className="mb-1 block font-medium text-fg-2">
                             Line type
                           </label>
                           <select
@@ -1510,7 +1510,7 @@ function ProductsPageInner() {
                                     : defaultUnit,
                               });
                             }}
-                            className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                            className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                           >
                             <option value="inventory_item">Inventory item</option>
                             <option value="raw_microgreen">Raw microgreen</option>
@@ -1522,7 +1522,7 @@ function ProductsPageInner() {
                           {bomEditing.line_type === "inventory_item" ||
                           bomEditing.line_type === "packaging" ? (
                             <>
-                              <label className="mt-2 mb-1 block font-medium text-zinc-800">
+                              <label className="mt-2 mb-1 block font-medium text-fg-2">
                                 Inventory / packaging item
                               </label>
                               <select
@@ -1531,7 +1531,7 @@ function ProductsPageInner() {
                                 onChange={(e) =>
                                   handleBomItemChange(e.target.value)
                                 }
-                                className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                                className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                               >
                                 <option value="">Select…</option>
                                 {items.map((i: any) => (
@@ -1543,7 +1543,7 @@ function ProductsPageInner() {
                             </>
                           ) : (
                             <>
-                              <label className="mt-2 mb-1 block font-medium text-zinc-800">
+                              <label className="mt-2 mb-1 block font-medium text-fg-2">
                                 Microgreen
                               </label>
                               <select
@@ -1555,7 +1555,7 @@ function ProductsPageInner() {
                                     microgreen_id: e.target.value,
                                   })
                                 }
-                                className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                                className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                               >
                                 <option value="">Select…</option>
                                 {microgreens.map((m: any) => (
@@ -1567,7 +1567,7 @@ function ProductsPageInner() {
                               {selectedProduct?.is_microgreen &&
                                 bomEditing.line_type === "raw_microgreen" && (
                                   <div className="mt-2">
-                                    <label className="mb-1 block font-medium text-zinc-800">
+                                    <label className="mb-1 block font-medium text-fg-2">
                                       Variant sale price
                                     </label>
                                     <input
@@ -1584,13 +1584,13 @@ function ProductsPageInner() {
                                               : Number(e.target.value),
                                         })
                                       }
-                                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                                     />
                                   </div>
                                 )}
                               {bomEditing.line_type === "dried_microgreen" && (
                                 <>
-                                  <label className="mt-2 mb-1 block font-medium text-zinc-800">
+                                  <label className="mt-2 mb-1 block font-medium text-fg-2">
                                     Freeze dryer profile (optional)
                                   </label>
                                   <select
@@ -1602,7 +1602,7 @@ function ProductsPageInner() {
                                           e.target.value,
                                       })
                                     }
-                                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                                   >
                                     <option value="">None</option>
                                     {profiles.map((p: any) => (
@@ -1617,7 +1617,7 @@ function ProductsPageInner() {
                           )}
                         </div>
                         <div>
-                          <label className="mb-1 block font-medium text-zinc-800">
+                          <label className="mb-1 block font-medium text-fg-2">
                             Qty per unit
                           </label>
                           <input
@@ -1633,11 +1633,11 @@ function ProductsPageInner() {
                                     : Number(e.target.value),
                               })
                             }
-                            className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                            className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block font-medium text-zinc-800">
+                          <label className="mb-1 block font-medium text-fg-2">
                             Unit label
                           </label>
                           {(bomEditing.line_type === "inventory_item" ||
@@ -1647,9 +1647,9 @@ function ProductsPageInner() {
                                 type="text"
                                 readOnly
                                 value={bomEditing.unit_label}
-                                className="w-full rounded-md border border-gray-200 bg-zinc-100 px-2 py-1.5 text-[11px] text-black shadow-inner disabled:text-gray-500"
+                                className="w-full rounded-md border border-line-cool bg-surface-strong px-2 py-1.5 text-[11px] text-fg shadow-inner disabled:text-fg-subtle-cool"
                               />
-                              <p className="mt-1 text-[10px] text-black">
+                              <p className="mt-1 text-[10px] text-fg">
                                 Must match the inventory item&apos;s unit
                                 exactly.
                               </p>
@@ -1667,9 +1667,9 @@ function ProductsPageInner() {
                                   })
                                 }
                                 placeholder="oz or g"
-                                className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                               />
-                              <p className="mt-1 text-[10px] text-black">
+                              <p className="mt-1 text-[10px] text-fg">
                                 Use &quot;oz&quot; for fresh (e.g. 2 for 2oz
                                 container) or &quot;g&quot; for dried. Planning
                                 converts to grams.
@@ -1678,7 +1678,7 @@ function ProductsPageInner() {
                           )}
                         </div>
                         <div className="sm:col-span-3">
-                          <label className="mb-1 block font-medium text-zinc-800">
+                          <label className="mb-1 block font-medium text-fg-2">
                             Notes (optional)
                           </label>
                           <textarea
@@ -1690,12 +1690,12 @@ function ProductsPageInner() {
                                 notes: e.target.value,
                               })
                             }
-                            className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                            className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                           />
                         </div>
                       </div>
                       {bomError && (
-                        <p className="text-[11px] text-red-600" role="alert">
+                        <p className="text-[11px] text-danger-600" role="alert">
                           {bomError}
                         </p>
                       )}
@@ -1703,13 +1703,13 @@ function ProductsPageInner() {
                         <button
                           type="submit"
                           disabled={bomSaving}
-                          className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                          className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           {bomSaving ? "Saving…" : "Save BOM line"}
                         </button>
                         <button
                           type="button"
-                          className="text-[11px] text-black underline"
+                          className="text-[11px] text-fg underline"
                           onClick={() => setBomEditing(null)}
                         >
                           Cancel
@@ -1725,28 +1725,28 @@ function ProductsPageInner() {
 
         {deleteTarget && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-            <div className="w-full max-w-md rounded-md bg-white p-4 shadow-lg">
-              <h3 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="w-full max-w-md rounded-md bg-surface p-4 shadow-lg">
+              <h3 className="mb-2 text-sm font-semibold text-fg-1">
                 Delete &quot;{deleteTarget.name}&quot;?
               </h3>
               {deleteImpactLoading ? (
-                <p className="text-xs text-black">Checking where this product is used…</p>
+                <p className="text-xs text-fg">Checking where this product is used…</p>
               ) : deleteImpact ? (
                 deleteImpact.inProgressCycleCount > 0 ? (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     Can&apos;t delete — this product has {deleteImpact.inProgressCycleCount} in-progress
                     production cycle{deleteImpact.inProgressCycleCount === 1 ? "" : "s"}. Complete or
                     reopen-and-cancel those first.
                   </p>
                 ) : (
                   <>
-                    <p className="mb-2 text-xs text-black">
+                    <p className="mb-2 text-xs text-fg">
                       This hides the product everywhere (Products & BOM, planner, Finished
                       Products Inventory, BotanIQals Optimization, Stats&apos; product list) but
                       keeps its BOM and production history intact.
                     </p>
                     {deleteImpact.affectedMappings.length > 0 && (
-                      <p className="mb-2 text-xs text-black">
+                      <p className="mb-2 text-xs text-fg">
                         {deleteImpact.affectedMappings.length} Sales Data mapping
                         {deleteImpact.affectedMappings.length === 1 ? "" : "s"} reference this
                         product ({deleteImpact.affectedMappings.map((m) => m.lineitem_name).join(", ")}
@@ -1755,29 +1755,29 @@ function ProductsPageInner() {
                       </p>
                     )}
                     {deleteImpact.formulationProductId && (
-                      <p className="mb-2 text-xs text-black">
+                      <p className="mb-2 text-xs text-fg">
                         Its Formulation entry will be archived too.
                       </p>
                     )}
                     {deleteImpact.referencingSops.length > 0 && (
-                      <p className="mb-2 text-xs text-black">
+                      <p className="mb-2 text-xs text-fg">
                         {deleteImpact.referencingSops.length} SOP
                         {deleteImpact.referencingSops.length === 1 ? "" : "s"} use this product&apos;s formula in a
                         formula table ({deleteImpact.referencingSops.map((s) => s.title).join(", ")}). They keep
                         their last published tables.
                       </p>
                     )}
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">
+                    <label className="mb-1 block text-xs font-medium text-fg-2">
                       Type &quot;{deleteTarget.name}&quot; to confirm
                     </label>
                     <input
                       type="text"
                       value={deleteConfirmText}
                       onChange={(e) => setDeleteConfirmText(e.target.value)}
-                      className="mb-2 w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="mb-2 w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                     {deleteError && (
-                      <p className="mb-2 text-xs text-red-600" role="alert">
+                      <p className="mb-2 text-xs text-danger-600" role="alert">
                         {deleteError}
                       </p>
                     )}
@@ -1786,7 +1786,7 @@ function ProductsPageInner() {
                         type="button"
                         onClick={handleConfirmDelete}
                         disabled={deleting || deleteConfirmText.trim() !== deleteTarget.name}
-                        className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         {deleting ? "Deleting…" : "Delete product"}
                       </button>
@@ -1796,7 +1796,7 @@ function ProductsPageInner() {
                           setDeleteTarget(null);
                           setDeleteImpact(null);
                         }}
-                        className="text-xs text-black underline"
+                        className="text-xs text-fg underline"
                       >
                         Cancel
                       </button>
@@ -1805,7 +1805,7 @@ function ProductsPageInner() {
                 )
               ) : (
                 deleteError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {deleteError}
                   </p>
                 )
@@ -1818,7 +1818,7 @@ function ProductsPageInner() {
                       setDeleteTarget(null);
                       setDeleteImpact(null);
                     }}
-                    className="text-xs text-black underline"
+                    className="text-xs text-fg underline"
                   >
                     Close
                   </button>

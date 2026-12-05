@@ -7,6 +7,10 @@
   line-height: 1.55;
   word-wrap: break-word;
 }
+/* A document page stays light (paper) in Dark too, like PDFs. */
+:where(.dark) .sop-doc {
+  background-color: #fff;
+}
 .sop-doc .ProseMirror {
   outline: none;
   min-height: 60vh;

@@ -75,8 +75,8 @@ export default function AcceptInvitePage() {
   }, []);
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center text-black">
-      {state.kind === "checking" && <p className="text-sm text-black">Checking your link…</p>}
+    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center text-fg">
+      {state.kind === "checking" && <p className="text-sm text-fg">Checking your link…</p>}
       {state.kind === "ready" && (
         <SetPasswordForm
           title={state.flow === "recovery" ? "Set a new password" : "Welcome! Choose a password"}
@@ -88,7 +88,7 @@ export default function AcceptInvitePage() {
           }}
         />
       )}
-      {state.kind === "done" && <p className="text-sm text-black">Saved. Opening the ERP…</p>}
+      {state.kind === "done" && <p className="text-sm text-fg">Saved. Opening the ERP…</p>}
     </div>
   );
 }

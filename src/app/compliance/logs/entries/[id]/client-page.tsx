@@ -20,7 +20,7 @@ type PendingDocFile = {
 };
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 export default function LogEntryDetailPage() {
   const params = useParams<{ id: string }>();
@@ -228,29 +228,29 @@ export default function LogEntryDetailPage() {
       <div className="mx-auto max-w-3xl space-y-4">
         <Link
           href={logType ? `/compliance/logs/${logType.slug}` : "/compliance/logs"}
-          className="inline-block text-[11px] font-medium text-emerald-700 underline"
+          className="inline-block text-[11px] font-medium text-success-700 underline"
         >
           ← Back to {logType?.name ?? "log"}
         </Link>
 
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         ) : entry && logType ? (
           <>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h1 className="text-2xl font-semibold text-zinc-900">
+                <h1 className="text-2xl font-semibold text-fg-1">
                   {logType.name} — Entry #{entry.entry_number}
                 </h1>
-                <p className="text-sm text-black">
+                <p className="text-sm text-fg">
                   Performed {formatDate(entry.performed_at)} by {entry.performed_by_name}
                 </p>
                 {receiptMode && (
-                  <span className="mt-1 inline-block rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-black ring-1 ring-zinc-300" data-testid="receipt-mode">
+                  <span className="mt-1 inline-block rounded-full bg-surface-strong px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ring-line-strong" data-testid="receipt-mode">
                     {receiptMode.mode === "simple" ? `Simple receipt (COA policy: ${coaPolicyLabel(receiptMode.policy)})` : "Full receipt"}
                   </span>
                 )}
@@ -259,20 +259,20 @@ export default function LogEntryDetailPage() {
                 <button
                   type="button"
                   onClick={() => setAddDocsModalOpen(true)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
                 >
                   Add Documents
                 </button>
                 <button
                   type="button"
                   onClick={() => setReviewModalOpen(true)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
                 >
                   Mark Reviewed
                 </button>
                 <Link
                   href={`/compliance/logs/${logType.slug}/new?correctsEntryId=${entry.id}`}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
                 >
                   Correct This Entry
                 </Link>
@@ -281,17 +281,17 @@ export default function LogEntryDetailPage() {
 
             <div className="flex flex-wrap gap-1.5">
               {entry.is_out_of_spec && (
-                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700">
+                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-700">
                   Out of spec
                 </span>
               )}
               {late && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-warning-800">
                   Late entry
                 </span>
               )}
               {correctingEntry && (
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+                <span className="rounded-full bg-surface-strong px-2 py-0.5 text-[11px] font-medium text-fg-muted">
                   Corrected by{" "}
                   <Link href={`/compliance/logs/entries/${correctingEntry.id}`} className="underline">
                     #{correctingEntry.entry_number}
@@ -301,9 +301,9 @@ export default function LogEntryDetailPage() {
             </div>
 
             {entry.corrects_entry_id && originalEntry && (
-              <div className="rounded-md border border-zinc-200 bg-zinc-50 p-3 text-xs text-zinc-700">
+              <div className="rounded-md border border-line bg-surface-muted p-3 text-xs text-fg-3">
                 This entry corrects{" "}
-                <Link href={`/compliance/logs/entries/${originalEntry.id}`} className="font-medium text-emerald-700 underline">
+                <Link href={`/compliance/logs/entries/${originalEntry.id}`} className="font-medium text-success-700 underline">
                   Entry #{originalEntry.entry_number}
                 </Link>
                 {entry.correction_reason && <> — {entry.correction_reason}</>}
@@ -312,8 +312,8 @@ export default function LogEntryDetailPage() {
 
             {entry.is_out_of_spec && (
               <div className="rounded-md border border-red-300 bg-red-50 p-3">
-                <p className="text-sm font-semibold text-red-800">Out of spec</p>
-                <ul className="mt-1 list-inside list-disc text-xs text-red-700">
+                <p className="text-sm font-semibold text-danger-800">Out of spec</p>
+                <ul className="mt-1 list-inside list-disc text-xs text-danger-700">
                   {(entry.out_of_spec_details ?? []).map((d) => (
                     <li key={d.key}>
                       {d.label}: {String(d.value)}
@@ -324,16 +324,16 @@ export default function LogEntryDetailPage() {
                   ))}
                 </ul>
                 {entry.corrective_action && (
-                  <p className="mt-2 text-xs text-red-900">
+                  <p className="mt-2 text-xs text-danger-900">
                     <span className="font-medium">Corrective action:</span> {entry.corrective_action}
                   </p>
                 )}
               </div>
             )}
 
-            <section className="rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Recorded values</h2>
-              <dl className="divide-y divide-zinc-100 text-xs">
+            <section className="rounded-md border border-line bg-surface p-4">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Recorded values</h2>
+              <dl className="divide-y divide-line-soft text-xs">
                 {(entry.template_snapshot?.fields ?? []).map((field) => {
                   const value = entry.values?.[field.key];
                   const display =
@@ -344,45 +344,45 @@ export default function LogEntryDetailPage() {
                         : String(value);
                   return (
                     <div key={field.key} className="flex justify-between gap-4 py-1.5">
-                      <dt className="text-zinc-500">
+                      <dt className="text-fg-subtle">
                         {field.label}
                         {field.unit ? ` (${field.unit})` : ""}
                       </dt>
-                      <dd className="text-right text-zinc-900">{display}</dd>
+                      <dd className="text-right text-fg-1">{display}</dd>
                     </div>
                   );
                 })}
               </dl>
             </section>
 
-            <section className="rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Documents</h2>
+            <section className="rounded-md border border-line bg-surface p-4">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Documents</h2>
               {files.length === 0 ? (
-                <p className="text-xs text-black">No documents attached.</p>
+                <p className="text-xs text-fg">No documents attached.</p>
               ) : (
                 <ul className="space-y-1 text-xs">
                   {files.map((file) => (
                     <li key={file.id}>
-                      <button type="button" onClick={() => openFileViewer(file)} className="text-emerald-700 underline">
+                      <button type="button" onClick={() => openFileViewer(file)} className="text-success-700 underline">
                         {fileLabel(file)}
                       </button>
-                      {file.added_after_submit && <span className="text-zinc-500"> (added later)</span>}
+                      {file.added_after_submit && <span className="text-fg-subtle"> (added later)</span>}
                     </li>
                   ))}
                 </ul>
               )}
             </section>
 
-            <section className="rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Reviews</h2>
+            <section className="rounded-md border border-line bg-surface p-4">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Reviews</h2>
               {reviews.length === 0 ? (
-                <p className="text-xs text-black">Not yet reviewed.</p>
+                <p className="text-xs text-fg">Not yet reviewed.</p>
               ) : (
-                <ul className="space-y-1.5 text-xs text-zinc-700">
+                <ul className="space-y-1.5 text-xs text-fg-3">
                   {reviews.map((review) => (
                     <li key={review.id}>
                       {review.reviewed_by_name} — {formatDate(review.reviewed_at)}
-                      {review.note && <span className="text-zinc-500"> — {review.note}</span>}
+                      {review.note && <span className="text-fg-subtle"> — {review.note}</span>}
                     </li>
                   ))}
                 </ul>
@@ -393,15 +393,15 @@ export default function LogEntryDetailPage() {
 
         {reviewModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">Mark Reviewed</h2>
-              <p className="mt-1 text-xs text-zinc-600">
+            <div className="w-full max-w-md rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">Mark Reviewed</h2>
+              <p className="mt-1 text-xs text-fg-muted">
                 Records you, the signed-in employee, as the reviewer.
               </p>
               <div className="mt-4 space-y-3">
                 <YouName label="Reviewed by" />
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Note (optional)</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Note (optional)</label>
                   <textarea
                     value={reviewNote}
                     onChange={(e) => setReviewNote(e.target.value)}
@@ -410,7 +410,7 @@ export default function LogEntryDetailPage() {
                   />
                 </div>
                 {reviewError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {reviewError}
                   </p>
                 )}
@@ -420,7 +420,7 @@ export default function LogEntryDetailPage() {
                   type="button"
                   onClick={() => setReviewModalOpen(false)}
                   disabled={reviewSaving}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Cancel
                 </button>
@@ -428,7 +428,7 @@ export default function LogEntryDetailPage() {
                   type="button"
                   onClick={handleMarkReviewed}
                   disabled={reviewSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {reviewSaving ? "Saving…" : "Save Review"}
                 </button>
@@ -439,16 +439,16 @@ export default function LogEntryDetailPage() {
 
         {addDocsModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">Add Documents</h2>
-              <p className="mt-1 text-xs text-zinc-600">
+            <div className="w-full max-w-md rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">Add Documents</h2>
+              <p className="mt-1 text-xs text-fg-muted">
                 This is the only change allowed on a submitted entry — it never alters the
                 entry&rsquo;s recorded values.
               </p>
               <div className="mt-4 space-y-3">
                 <YouName label="Added by" />
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Files</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Files</label>
                   <input
                     type="file"
                     multiple
@@ -457,14 +457,14 @@ export default function LogEntryDetailPage() {
                       handleAddDocsFilesSelected(e.target.files);
                       e.target.value = "";
                     }}
-                    className="block w-full text-xs text-black"
+                    className="block w-full text-xs text-fg"
                   />
                 </div>
                 {pendingDocs.length > 0 && (
                   <div className="space-y-2">
                     {pendingDocs.map((pf) => (
-                      <div key={pf.localId} className="grid gap-2 rounded-md border border-zinc-200 bg-zinc-50 p-2 sm:grid-cols-[1fr_auto]">
-                        <p className="truncate text-[11px] text-zinc-700" title={pf.file.name}>
+                      <div key={pf.localId} className="grid gap-2 rounded-md border border-line bg-surface-muted p-2 sm:grid-cols-[1fr_auto]">
+                        <p className="truncate text-[11px] text-fg-3" title={pf.file.name}>
                           {pf.file.name}
                         </p>
                         <select
@@ -478,7 +478,7 @@ export default function LogEntryDetailPage() {
                               ),
                             )
                           }
-                          className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] text-black shadow-sm"
+                          className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] text-fg shadow-sm"
                         >
                           {DOCUMENT_TYPES.map((t) => (
                             <option key={t.value} value={t.value}>
@@ -491,7 +491,7 @@ export default function LogEntryDetailPage() {
                   </div>
                 )}
                 {addDocsError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {addDocsError}
                   </p>
                 )}
@@ -505,7 +505,7 @@ export default function LogEntryDetailPage() {
                     setAddDocsError(null);
                   }}
                   disabled={addDocsSaving}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Cancel
                 </button>
@@ -513,7 +513,7 @@ export default function LogEntryDetailPage() {
                   type="button"
                   onClick={handleSubmitAddDocs}
                   disabled={addDocsSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {addDocsSaving ? addDocsProgress || "Saving…" : "Add Documents"}
                 </button>

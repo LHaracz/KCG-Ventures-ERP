@@ -33,7 +33,7 @@ import { Badge, Checkbox, Chip, ConfirmDialog, Dialog, ErrorSummary, Select, Tex
 import { assetsWithProducts, type AssetX } from "./LibraryNeeds";
 import { useUrlParams } from "./useUrlParams";
 
-const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-black">Loading…</p> });
+const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
 type TabProps = { data: MarketingData; reload: () => Promise<void> };
 const touch = "min-h-11";
@@ -107,13 +107,13 @@ export function CategoryFields({ data, value, onChange, errors, onNewTag }: { da
         <legend className="mb-1 text-xs font-medium">Category</legend>
         <div className="flex flex-wrap gap-2">
           {data.assetCategories.map(({ key: k, label: l }) => (
-            <label key={k} className={`flex items-center gap-2 rounded-md border px-3 text-sm ${touch} ${c === k ? "border-emerald-500 bg-emerald-50" : "border-zinc-300"}`}>
+            <label key={k} className={`flex items-center gap-2 rounded-md border px-3 text-sm ${touch} ${c === k ? "border-emerald-500 bg-emerald-50" : "border-line-strong"}`}>
               <input type="radio" name="asset-category" checked={c === k} onChange={() => onChange({ ...value, category: k })} /> {l}
             </label>
           ))}
           {data.assetCategories.length === 0 && <p className="text-xs">No categories yet. Add one with Manage categories.</p>}
         </div>
-        {errors.category && <p className="mt-1 text-xs text-red-700">{errors.category}</p>}
+        {errors.category && <p className="mt-1 text-xs text-danger-700">{errors.category}</p>}
       </fieldset>
       <fieldset>
         <legend className="mb-1 text-xs font-medium">
@@ -122,14 +122,14 @@ export function CategoryFields({ data, value, onChange, errors, onNewTag }: { da
         <ul className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
           {data.products.map((p) => (
             <li key={p.id}>
-              <label className={`flex items-center gap-2 rounded-md border border-zinc-300 px-2 text-sm ${touch}`}>
+              <label className={`flex items-center gap-2 rounded-md border border-line-strong px-2 text-sm ${touch}`}>
                 <input type="checkbox" checked={value.product_ids.includes(p.id)} onChange={() => toggle("product_ids", p.id)} /> {p.name}
               </label>
             </li>
           ))}
         </ul>
         {c === "group_product" && <Checkbox name="full-lineup" label="Full lineup" checked={value.is_full_lineup} onChange={(v) => onChange({ ...value, is_full_lineup: v })} />}
-        {errors.products && <p className="mt-1 text-xs text-red-700">{errors.products}</p>}
+        {errors.products && <p className="mt-1 text-xs text-danger-700">{errors.products}</p>}
       </fieldset>
       {(c === "ingredient" || value.ingredient_ids.length > 0) && (
         <fieldset>
@@ -137,7 +137,7 @@ export function CategoryFields({ data, value, onChange, errors, onNewTag }: { da
           <ul className="flex flex-wrap gap-2">
             {data.ingredientTags.filter((t) => !t.archived_at || value.ingredient_ids.includes(t.id)).map((t) => (
               <li key={t.id}>
-                <label className={`flex items-center gap-2 rounded-md border border-zinc-300 px-2 text-sm ${touch}`}>
+                <label className={`flex items-center gap-2 rounded-md border border-line-strong px-2 text-sm ${touch}`}>
                   <input type="checkbox" checked={value.ingredient_ids.includes(t.id)} onChange={() => toggle("ingredient_ids", t.id)} /> {t.name}
                 </label>
               </li>
@@ -163,10 +163,10 @@ export function CategoryFields({ data, value, onChange, errors, onNewTag }: { da
               >
                 New tag
               </button>
-              {tagError && <span className="text-xs text-red-700">{tagError}</span>}
+              {tagError && <span className="text-xs text-danger-700">{tagError}</span>}
             </div>
           )}
-          {errors.ingredients && <p className="mt-1 text-xs text-red-700">{errors.ingredients}</p>}
+          {errors.ingredients && <p className="mt-1 text-xs text-danger-700">{errors.ingredients}</p>}
         </fieldset>
       )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -336,7 +336,7 @@ export function AssetsTab({ data, reload }: TabProps) {
       key={k || "all"}
       type="button"
       onClick={() => url.set({ as_cat: k || null })}
-      className={`rounded-full border px-3 text-xs font-medium ${touch} ${f.cat === k ? "border-emerald-600 bg-emerald-50" : "border-zinc-300 bg-white"}`}
+      className={`rounded-full border px-3 text-xs font-medium ${touch} ${f.cat === k ? "border-emerald-600 bg-emerald-50" : "border-line-strong bg-surface"}`}
       aria-pressed={f.cat === k}
       data-testid={`cat-chip-${k || "all"}`}
     >
@@ -373,7 +373,7 @@ export function AssetsTab({ data, reload }: TabProps) {
         <button type="button" className={`${btnPrimary} ${touch} ml-auto`} onClick={() => setAdding(true)}>Add assets</button>
       </div>
       {selected.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-zinc-300 bg-zinc-50 p-2 text-sm" data-testid="asset-bulk">
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-line-strong bg-surface-muted p-2 text-sm" data-testid="asset-bulk">
           <span className="font-medium">{selected.length} selected</span>
           <button type="button" className={btn} onClick={() => setBulk("category")}>Set category and tags</button>
           <button type="button" className={btn} onClick={() => act(() => assetBulkApi({ ids: selected, action: "set_status", status: "ready" }))}>Mark ready</button>
@@ -396,7 +396,7 @@ export function AssetsTab({ data, reload }: TabProps) {
       )}
       <div ref={gridTop} />
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No assets match.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No assets match.</p>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="assets-grid">
           {pageRows.map((a) => (
@@ -417,12 +417,12 @@ export function AssetsTab({ data, reload }: TabProps) {
                       className="h-36 w-full rounded object-cover"
                     />
                   ) : mediaKind(a) && !a.poster_path && !a.preview_path ? (
-                    <div className="flex h-36 w-full flex-col items-center justify-center gap-1 rounded bg-zinc-100 p-2 text-center text-xs text-black" data-testid="asset-placeholder">
+                    <div className="flex h-36 w-full flex-col items-center justify-center gap-1 rounded bg-surface-strong p-2 text-center text-xs text-fg" data-testid="asset-placeholder">
                       <span>{NO_PREVIEW}</span>
                       {isVideoKind(mediaKind(a)) && <span className="text-[11px]">This browser couldn&apos;t read a frame from the video.</span>}
                     </div>
                   ) : (
-                    <div className="flex h-36 w-full items-center justify-center rounded bg-zinc-100 text-xs">{a.source === "link" ? "Link" : a.mime_type === "application/pdf" ? "PDF" : "File"}</div>
+                    <div className="flex h-36 w-full items-center justify-center rounded bg-surface-strong text-xs">{a.source === "link" ? "Link" : a.mime_type === "application/pdf" ? "PDF" : "File"}</div>
                   )}
                 </button>
               </div>
@@ -468,7 +468,7 @@ export function AssetsTab({ data, reload }: TabProps) {
         </ul>
       )}
       {rows.length > PAGE_SIZE && (
-        <nav className="flex flex-wrap items-center justify-center gap-2 text-sm text-black" aria-label="Asset pages" data-testid="asset-pages">
+        <nav className="flex flex-wrap items-center justify-center gap-2 text-sm text-fg" aria-label="Asset pages" data-testid="asset-pages">
           <button type="button" className={btn} onClick={() => goTo(page - 1)} disabled={page <= 1}>Previous</button>
           <span>
             {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, rows.length)} of {rows.length} · Page {page} of {pageCount}
@@ -505,7 +505,7 @@ export function AssetsTab({ data, reload }: TabProps) {
       {tagsOpen && <IngredientTagsDialog data={data} reload={reload} onClose={() => setTagsOpen(false)} />}
       {viewing && (
         <Dialog title={viewing.asset.title} onClose={() => { if (viewing.asset.mime_type === "application/pdf" && viewing.url) URL.revokeObjectURL(viewing.url); setViewing(null); }} wide>
-          <div className="mb-2 flex items-center gap-2 text-sm text-black">
+          <div className="mb-2 flex items-center gap-2 text-sm text-fg">
             {renaming === `view:${viewing.asset.id}` ? (
               <RenameAsset
                 asset={viewing.asset}
@@ -523,16 +523,16 @@ export function AssetsTab({ data, reload }: TabProps) {
             )}
           </div>
           {mediaKind(viewing.asset) && (
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-black">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-fg">
               {mediaKind(viewing.asset) === "heic" && <Badge tone="zinc">Original: HEIC</Badge>}
               <button type="button" className={btn} onClick={() => open(viewing.asset, true)}>Download original</button>
               {mediaKind(viewing.asset) === "heic" && viewing.asset.preview_path && <button type="button" className={btn} onClick={() => open(viewing.asset, true, "preview")}>Download JPG</button>}
             </div>
           )}
           {!viewing.url ? (
-            <div className="flex h-48 items-center justify-center rounded bg-zinc-100 text-sm text-black" data-testid="viewer-placeholder">{NO_PREVIEW}</div>
+            <div className="flex h-48 items-center justify-center rounded bg-surface-strong text-sm text-fg" data-testid="viewer-placeholder">{NO_PREVIEW}</div>
           ) : viewing.asset.mime_type === "application/pdf" ? (
-            <div className="h-[70vh] overflow-hidden rounded border border-zinc-200"><PdfViewer fileUrl={viewing.url} /></div>
+            <div className="h-[70vh] overflow-hidden rounded border border-line"><PdfViewer fileUrl={viewing.url} /></div>
           ) : isVideoKind(mediaKind(viewing.asset)) ? (
             viewing.playFailed ? (
               <p className={warnBox} role="alert">{CANT_PLAY}</p>
@@ -616,8 +616,8 @@ export function RenameAsset({ asset, assets, onDone }: { asset: { id: string; ti
         onBlur={() => void save()}
         className={`${input} w-full`}
       />
-      {error && <p className="text-xs text-red-700" role="alert">{error}</p>}
-      {!error && hasDuplicateName(assets, value, asset.id) && <p className="text-xs text-amber-800">Another asset has this name</p>}
+      {error && <p className="text-xs text-danger-700" role="alert">{error}</p>}
+      {!error && hasDuplicateName(assets, value, asset.id) && <p className="text-xs text-warning-800">Another asset has this name</p>}
     </div>
   );
 }
@@ -727,7 +727,7 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
   const done = items.length > 0 && items.every((i) => i.state === "done");
   return (
     <Dialog title="Add assets" onClose={done ? onDone : onClose} wide>
-      <div className="space-y-4 text-black">
+      <div className="space-y-4 text-fg">
         <div className={`${card} space-y-2`}>
           <p className="text-xs font-semibold">1. Files and links</p>
           <input type="file" multiple accept={UPLOAD_ACCEPT} aria-label="Files" onChange={(e) => { const files = e.target.files; void addFiles(files).then(() => { e.target.value = ""; }); }} className="text-sm" />
@@ -737,7 +737,7 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
             <button type="button" className={btn} onClick={addLink}>Add link</button>
           </div>
           <p className="text-[11px]">{VIDEO_LINK_HINT}</p>
-          {fileError && <p className="text-xs text-red-700">{fileError}</p>}
+          {fileError && <p className="text-xs text-danger-700">{fileError}</p>}
         </div>
         <div className={`${card} space-y-2`}>
           <p className="text-xs font-semibold">2. Category and tags (applied to every item)</p>
@@ -751,7 +751,7 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
         <div className="space-y-1">
           <p className="text-xs font-semibold">3. Name each item ({items.length})</p>
           {open.length > 1 && (
-            <div className="flex flex-wrap items-end gap-2 rounded-md border border-zinc-200 p-2" data-testid="name-pattern">
+            <div className="flex flex-wrap items-end gap-2 rounded-md border border-line p-2" data-testid="name-pattern">
               <label className="text-xs">
                 Name pattern
                 <input aria-label="Name pattern" placeholder="Gum flat lay {n}" value={pattern} onChange={(e) => setPattern(e.target.value)} className={`${input} ml-2 w-56`} />
@@ -764,10 +764,10 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
             <p className="text-xs">Nothing added yet.</p>
           ) : (
             <table className="min-w-full text-left text-xs" data-testid="add-assets-table">
-              <thead className="bg-zinc-50"><tr>{["", "Item", "Kind", "Name", "Type", "Status", ""].map((h, i) => <th key={i} className="px-2 py-1 font-semibold">{h}</th>)}</tr></thead>
+              <thead className="bg-surface-muted"><tr>{["", "Item", "Kind", "Name", "Type", "Status", ""].map((h, i) => <th key={i} className="px-2 py-1 font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 {items.map((it) => (
-                  <tr key={it.key} className="border-t border-zinc-100 align-top">
+                  <tr key={it.key} className="border-t border-line-soft align-top">
                     <td className="px-2 py-1">{it.state !== "done" && <input type="checkbox" aria-label="Include in name pattern" checked={it.checked} onChange={() => setItem(it.key, { checked: !it.checked })} />}</td>
                     <td className="max-w-40 truncate px-2 py-1">{it.file ? it.file.name : it.url}</td>
                     <td className="whitespace-nowrap px-2 py-1" data-testid="add-kind">{it.file && it.kind ? `${KIND_BADGE[it.kind]} · ${sizeLabel(it.file.size)}` : "Link"}</td>
@@ -782,8 +782,8 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
                         className={`${input} w-48`}
                         disabled={it.state === "done"}
                       />
-                      {nameErrors[it.key] && <p className="text-xs text-red-700" role="alert">{nameErrors[it.key]}</p>}
-                      {!nameErrors[it.key] && it.state !== "done" && hasDuplicateName(data.assets, it.title) && <p className="text-xs text-amber-800">Another asset has this name</p>}
+                      {nameErrors[it.key] && <p className="text-xs text-danger-700" role="alert">{nameErrors[it.key]}</p>}
+                      {!nameErrors[it.key] && it.state !== "done" && hasDuplicateName(data.assets, it.title) && <p className="text-xs text-warning-800">Another asset has this name</p>}
                     </td>
                     <td className="px-2 py-1">
                       <select aria-label="Type" value={it.asset_type} onChange={(e) => setItem(it.key, { asset_type: e.target.value })} className={`${input} w-28`} disabled={it.state === "done"}>
@@ -796,11 +796,11 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
                         {it.state === "converting" && (it.kind === "heic" || it.kind === "gif" || isVideoKind(it.kind) ? "Making preview…" : "Checking…")}
                         {it.state === "uploading" && `Uploading${it.progress !== undefined ? ` ${Math.round(it.progress * 100)}%` : "…"}`}
                         {it.state === "saving" && "Saving…"}
-                        {it.state === "done" && <span className="text-emerald-800">{it.previewFailed ? "Saved (no preview)" : "Saved"}</span>}
-                        {it.state === "error" && <span className="text-red-700">{it.error}</span>}
+                        {it.state === "done" && <span className="text-success-800">{it.previewFailed ? "Saved (no preview)" : "Saved"}</span>}
+                        {it.state === "error" && <span className="text-danger-700">{it.error}</span>}
                       </span>
                       {it.state === "uploading" && it.progress !== undefined && (
-                        <span className="mt-1 block h-1.5 w-24 overflow-hidden rounded bg-zinc-200" aria-hidden="true"><span className="block h-full bg-emerald-600" style={{ width: `${Math.round(it.progress * 100)}%` }} /></span>
+                        <span className="mt-1 block h-1.5 w-24 overflow-hidden rounded bg-surface-stronger" aria-hidden="true"><span className="block h-full bg-emerald-700" style={{ width: `${Math.round(it.progress * 100)}%` }} /></span>
                       )}
                       {it.state === "error" && <button type="button" className={`${btn} mt-1`} onClick={() => void saveAll(it)} disabled={busy}>Retry</button>}
                     </td>
@@ -862,7 +862,7 @@ function EditAssetDialog({ data, asset, onClose, onSaved, reload }: { data: Mark
   };
   return (
     <Dialog title="Edit asset" onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         {!asset.category && <p className={infoBox}>This asset has no category yet. Choose one to sort it.</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -892,7 +892,7 @@ function BulkCategoryDialog({ data, ids, onClose, onDone, reload }: { data: Mark
   const [message, setMessage] = useState<string | null>(null);
   return (
     <Dialog title={`Set category and tags (${ids.length} assets)`} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <CategoryFields data={data} value={cat} onChange={setCat} errors={errors} onNewTag={() => void reload()} />
         <Checkbox name="bulk-replace" label="Replace each asset's product and ingredient tags with these" checked={replaceTags} onChange={setReplaceTags} />
@@ -945,14 +945,14 @@ function IngredientTagsDialog({ data, reload, onClose }: { data: MarketingData; 
   };
   return (
     <Dialog title="Ingredient tags" onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         {error && <p className={errorBox}>{error}</p>}
         <div className="flex flex-wrap items-end gap-2">
           <TextField name="tag-new" label="New tag" value={name} onChange={setName} />
           <button type="button" className={btnPrimary} onClick={async () => { if (await run(() => saveIngredientTagApi(null, { name }))) setName(""); }}>Add</button>
           {data.is_admin && <button type="button" className={btn} onClick={() => setRawOpen(true)}>Add from Raw Materials</button>}
         </div>
-        <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200" data-testid="ingredient-tags">
+        <ul className="divide-y divide-line-soft rounded-md border border-line" data-testid="ingredient-tags">
           {data.ingredientTags.map((t) => (
             <li key={t.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm ${t.archived_at ? "opacity-60" : ""}`}>
               {editing?.id === t.id ? (
@@ -1016,7 +1016,7 @@ function RawMaterialsDialog({ data, onClose, onDone }: { data: MarketingData; on
       <p className="text-xs">Names only. Tags are copies and don&apos;t stay linked to Raw Materials.</p>
       {!names && !error && <p className="text-xs">Loading…</p>}
       {names && (
-        <ul className="max-h-72 space-y-0.5 overflow-y-auto rounded-md border border-zinc-200 p-1" data-testid="raw-material-names">
+        <ul className="max-h-72 space-y-0.5 overflow-y-auto rounded-md border border-line p-1" data-testid="raw-material-names">
           {names.map((n) => {
             const exists = have.has(n.toLowerCase());
             return (
@@ -1082,7 +1082,7 @@ export function ManageCategoriesDialog({ data, reload, onClose, onDeleted }: { d
   };
   return (
     <Dialog title="Asset categories" onClose={onClose} wide>
-      <div className="space-y-3 text-sm text-black" data-testid="manage-categories-dialog">
+      <div className="space-y-3 text-sm text-fg" data-testid="manage-categories-dialog">
         {error && <p className={errorBox} role="alert">{error}</p>}
         {message && <p className={infoBox} role="status">{message}</p>}
         <div className="flex flex-wrap items-end gap-2">
@@ -1102,14 +1102,14 @@ export function ManageCategoriesDialog({ data, reload, onClose, onDeleted }: { d
         </div>
         <p className="text-[11px]">A category can be deleted once no asset is in it, archived assets included. Move assets with Edit or &quot;Set category and tags&quot; first.</p>
         <table className="min-w-full text-left text-xs">
-          <thead className="bg-zinc-50"><tr><th className="px-2 py-1 font-semibold">Category</th><th className="px-2 py-1 font-semibold">Assets</th><th className="px-2 py-1 font-semibold" /></tr></thead>
+          <thead className="bg-surface-muted"><tr><th className="px-2 py-1 font-semibold">Category</th><th className="px-2 py-1 font-semibold">Assets</th><th className="px-2 py-1 font-semibold" /></tr></thead>
           <tbody>
             {data.assetCategories.map((c) => {
               const inUse = data.assets.filter((a) => a.category === c.key);
               const archived = inUse.filter((a) => a.status === "archived").length;
               const blocker = categoryDeleteBlocker(c.key, data.assets);
               return (
-                <tr key={c.key} className="border-t border-zinc-100 align-top" data-testid="category-row">
+                <tr key={c.key} className="border-t border-line-soft align-top" data-testid="category-row">
                   <td className="px-2 py-1 font-medium">{c.label}</td>
                   <td className="px-2 py-1">{inUse.length}{archived ? ` (${archived} archived)` : ""}</td>
                   <td className="px-2 py-1 text-right">

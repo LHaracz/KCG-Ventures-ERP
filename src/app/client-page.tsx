@@ -135,7 +135,7 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-sm text-black">
+      <div className="flex min-h-[60vh] items-center justify-center text-sm text-fg">
         Loading dashboard…
       </div>
     );
@@ -144,17 +144,17 @@ export default function Home() {
   if (!user) {
     return (
       <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col justify-center">
-        <h1 className="mb-3 text-2xl font-semibold text-zinc-900">
+        <h1 className="mb-3 text-2xl font-semibold text-fg-1">
           Welcome to KCG Ventures ERP
         </h1>
-        <p className="mb-6 text-sm text-black">
+        <p className="mb-6 text-sm text-fg">
           Plan production cycles, check freeze dryer feasibility, manage
           inventory, and project cycle-level costs and profit for the shared
           BotanIQals + MiniLeaf facility.
         </p>
         <Link
           href="/login"
-          className="inline-flex w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 sm:w-auto"
         >
           Log in to get started
         </Link>
@@ -166,10 +166,10 @@ export default function Home() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-8">
         <section>
-          <h1 className="mb-2 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-2 text-2xl font-semibold text-fg-1">
             Production Dashboard
           </h1>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             Active production cycles and quick access to your most-used tools.
           </p>
         </section>
@@ -192,7 +192,7 @@ export default function Home() {
             )}
             {botaniqalsCategories.length > 0 && (
               <div>
-                <h2 className="mb-3 text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4">
+                <h2 className="mb-3 text-sm font-semibold text-fg-1 underline decoration-line-strong underline-offset-4">
                   BotanIQals
                 </h2>
                 <div className="space-y-3">
@@ -216,19 +216,19 @@ function CategoryDropdown({ category }: { category: NavCategory }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white shadow-sm">
+    <div className="rounded-lg border border-line bg-surface shadow-sm">
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-zinc-900"
+        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-fg-1"
       >
         <span>{category.title}</span>
         <svg
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-zinc-500 transition-transform ${
+          className={`h-4 w-4 shrink-0 text-fg-subtle transition-transform ${
             isOpen ? "rotate-90" : ""
           }`}
         >
@@ -240,12 +240,12 @@ function CategoryDropdown({ category }: { category: NavCategory }) {
         </svg>
       </button>
       {isOpen && (
-        <div className="flex flex-wrap gap-2 border-t border-zinc-200 px-4 py-3">
+        <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
           {category.items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:border-emerald-500 hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:border-emerald-500 hover:bg-surface-muted"
             >
               {item.label}
             </Link>
@@ -264,21 +264,21 @@ function ActiveCyclesTable({
   loading: boolean;
 }) {
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-      <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+      <h2 className="mb-3 text-sm font-semibold text-fg-1">
         Active Production Cycles
       </h2>
       {loading ? (
-        <p className="text-xs text-black">Loading cycles…</p>
+        <p className="text-xs text-fg">Loading cycles…</p>
       ) : rows.length === 0 ? (
-        <p className="text-xs text-black">
+        <p className="text-xs text-fg">
           No active cycles right now. Cycles marked Draft or Planned will show up
           here.
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-xs">
-            <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+            <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
               <tr>
                 <th className="px-3 py-2 font-medium">Production Cycle</th>
                 <th className="px-3 py-2 font-medium">Start Date</th>
@@ -292,18 +292,18 @@ function ActiveCyclesTable({
               {rows.map(({ cycle, isMiniLeaf, targetCount, feasibility, shortageCount }) => {
                 const badge = feasibilityBadge(feasibility);
                 return (
-                  <tr key={cycle.id} className="border-b border-zinc-100">
+                  <tr key={cycle.id} className="border-b border-line-soft">
                     <td className="px-3 py-2">
                       <Link
                         href={`/cycles/${cycle.id}/plan`}
                         title={cycle.id}
-                        className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800"
+                        className="inline-flex items-center rounded-md bg-inverse px-2.5 py-1 text-[11px] font-medium text-white hover:bg-inverse-hover"
                       >
                         {String(cycle.id).slice(0, 8)}
                       </Link>
                     </td>
-                    <td className="px-3 py-2 text-zinc-700">{formatDate(cycle.start_date)}</td>
-                    <td className="px-3 py-2 text-zinc-700">{formatDate(cycle.end_date)}</td>
+                    <td className="px-3 py-2 text-fg-3">{formatDate(cycle.start_date)}</td>
+                    <td className="px-3 py-2 text-fg-3">{formatDate(cycle.end_date)}</td>
                     <td className="px-3 py-2">
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
@@ -311,13 +311,13 @@ function ActiveCyclesTable({
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-zinc-700">
+                    <td className="px-3 py-2 text-fg-3">
                       {isMiniLeaf ? "MiniLeaf" : "BotanIQals"}
                     </td>
-                    <td className="px-3 py-2 text-zinc-700">
+                    <td className="px-3 py-2 text-fg-3">
                       {targetCount} target{targetCount === 1 ? "" : "s"}
                       {shortageCount > 0 && (
-                        <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
+                        <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-800">
                           {shortageCount} shortage{shortageCount === 1 ? "" : "s"}
                         </span>
                       )}
@@ -342,7 +342,7 @@ function BusinessColumn({
 }) {
   return (
     <div>
-      <h2 className="mb-3 text-sm font-semibold text-zinc-900 underline decoration-zinc-300 underline-offset-4">
+      <h2 className="mb-3 text-sm font-semibold text-fg-1 underline decoration-line-strong underline-offset-4">
         {title}
       </h2>
       <div className="space-y-3">
@@ -366,10 +366,10 @@ function ShortcutCard({
   return (
     <Link
       href={href}
-      className="flex flex-col rounded-lg border border-zinc-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-500 hover:shadow-md"
+      className="flex flex-col rounded-lg border border-line bg-surface p-4 text-left shadow-sm transition hover:border-emerald-500 hover:shadow-md"
     >
-      <span className="mb-1 text-sm font-semibold text-zinc-900">{title}</span>
-      <span className="text-xs text-zinc-600">{description}</span>
+      <span className="mb-1 text-sm font-semibold text-fg-1">{title}</span>
+      <span className="text-xs text-fg-muted">{description}</span>
     </Link>
   );
 }

@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { buyEasyPostRate } from "@/lib/easypost";
 import { syncReplacementTracking } from "@/lib/shopifyTracking";
 import { guardApi } from "@/lib/access/api";
+import { checkAddressVerifiedForPurchase } from "@/lib/addressVerificationServer";
 
 /**
  * Fulfillments Part 2b — purchase-only route. The rates quote (shipment
@@ -59,6 +60,21 @@ export async function POST(
     if (gate.error) {
       const code = gate.error.hint || null;
       return NextResponse.json({ error: gate.error.message, code }, { status: code ? 409 : 500 });
+    }
+
+    // The shipping address must have been checked on Google Maps, and the
+    // checked address must still be the live Shopify address (first label
+    // and replacement labels alike). Nothing is bought otherwise.
+    let addressGate: Awaited<ReturnType<typeof checkAddressVerifiedForPurchase>>;
+    try {
+      addressGate = await checkAddressVerifiedForPurchase(supabaseAdmin, orderId);
+    } catch (err) {
+      await supabaseAdmin.rpc("cancel_label_purchase", { p_order_id: orderId });
+      throw err;
+    }
+    if (!addressGate.ok) {
+      await supabaseAdmin.rpc("cancel_label_purchase", { p_order_id: orderId });
+      return NextResponse.json({ error: addressGate.error, code: addressGate.code }, { status: addressGate.status });
     }
 
     let bought: Awaited<ReturnType<typeof buyEasyPostRate>>;

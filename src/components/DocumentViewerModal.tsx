@@ -14,7 +14,7 @@ import { isImageFilename } from "@/lib/complianceLogs";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <p className="pt-8 text-center text-xs text-zinc-600">Loading viewer…</p>,
+  loading: () => <p className="pt-8 text-center text-xs text-fg-muted">Loading viewer…</p>,
 });
 
 export type DocumentViewerTarget = {
@@ -83,15 +83,15 @@ export function DocumentViewerModal({ target, onClose }: { target: DocumentViewe
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="flex h-full max-h-[90vh] w-full max-w-4xl flex-col rounded-md border border-zinc-200 bg-white">
-        <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2.5">
-          <h2 className="truncate text-sm font-semibold text-zinc-900">{target.title}</h2>
+      <div className="flex h-full max-h-[90vh] w-full max-w-4xl flex-col rounded-md border border-line bg-surface">
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+          <h2 className="truncate text-sm font-semibold text-fg-1">{target.title}</h2>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handleDownload}
               disabled={!viewUrl}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
             >
               Download
             </button>
@@ -99,14 +99,14 @@ export function DocumentViewerModal({ target, onClose }: { target: DocumentViewe
               type="button"
               onClick={handlePrint}
               disabled={!viewUrl || printing}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
             >
               {printing ? "Preparing…" : "Print"}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Close
             </button>
@@ -115,16 +115,16 @@ export function DocumentViewerModal({ target, onClose }: { target: DocumentViewe
 
         <div className="flex-1 overflow-auto">
           {loading ? (
-            <p className="pt-8 text-center text-xs text-zinc-600">Preparing file…</p>
+            <p className="pt-8 text-center text-xs text-fg-muted">Preparing file…</p>
           ) : error ? (
-            <p className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-red-700" role="alert">
+            <p className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-danger-700" role="alert">
               {error}
             </p>
           ) : viewUrl ? (
             isImage ? (
               <div className="flex justify-center p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not a static asset */}
-                <img src={viewUrl} alt={target.fileName} className="max-w-full rounded-md border border-zinc-200" />
+                <img src={viewUrl} alt={target.fileName} className="max-w-full rounded-md border border-line" />
               </div>
             ) : (
               <PdfViewer key={viewUrl} fileUrl={viewUrl} />

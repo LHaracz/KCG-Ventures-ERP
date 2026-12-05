@@ -84,20 +84,20 @@ function TripInner() {
 
   if (error && !trip) {
     return (
-      <div className="mx-auto max-w-4xl space-y-3 text-black">
+      <div className="mx-auto max-w-4xl space-y-3 text-fg">
         <Link href="/growth/prospecting?tab=trips" className="text-xs font-medium underline">← Back to Trips</Link>
         <p className={errorBox} role="alert">{error}</p>
       </div>
     );
   }
-  if (!trip) return <p className="text-xs text-black">Loading…</p>;
+  if (!trip) return <p className="text-xs text-fg">Loading…</p>;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 text-black">
+    <div className="mx-auto max-w-4xl space-y-4 text-fg">
       <Link href="/growth/prospecting?tab=trips" className="text-xs font-medium underline">← Back to Trips</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">{trip.name}</h1>
+          <h1 className="text-2xl font-semibold text-fg">{trip.name}</h1>
           <p className="text-sm">
             {fmtLongDate(trip.trip_date)} · <Badge tone={trip.status === "completed" ? "emerald" : trip.status === "cancelled" ? "zinc" : "blue"}>{trip.status === "planned" ? "Planned" : trip.status === "completed" ? "Completed" : "Cancelled"}</Badge>
           </p>
@@ -139,7 +139,7 @@ function TripInner() {
           </div>
         </div>
         {stops.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">No stops yet.</p>
+          <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">No stops yet.</p>
         ) : (
           <ol className="space-y-2" data-testid="trip-stops">
             {stops.map((s, i) => {
@@ -205,7 +205,7 @@ function AddStopsDialog({ all, existing, onClose, onAdd }: { all: ProspectingDat
   const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   return (
     <Dialog title="Add stores to the trip" onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <div className="flex flex-wrap gap-2">
           <select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className={`${input} ${touch} w-48`}>
             <option value="open">To visit or Follow up</option>
@@ -224,7 +224,7 @@ function AddStopsDialog({ all, existing, onClose, onAdd }: { all: ProspectingDat
           <ul className="max-h-80 space-y-1 overflow-y-auto">
             {leads.map((l) => (
               <li key={l.id}>
-                <label className={`flex items-center gap-2 rounded-md border border-zinc-200 px-3 text-sm ${touch}`}>
+                <label className={`flex items-center gap-2 rounded-md border border-line px-3 text-sm ${touch}`}>
                   <input type="checkbox" checked={picked.has(l.id)} onChange={() => toggle(l.id)} className="h-5 w-5" />
                   <span className="font-medium">{l.name}</span>
                   <span>{[l.city, l.zip].filter(Boolean).join(" ")}</span>
@@ -249,7 +249,7 @@ function EditTripDialog({ trip, onClose, onSave }: { trip: Trip; onClose: () => 
   const [v, setV] = useState({ name: trip.name, trip_date: trip.trip_date, notes: trip.notes ?? "", status: trip.status as string });
   return (
     <Dialog title="Edit trip" onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <TextField name="trip-name" label="Name" value={v.name} onChange={(x) => setV({ ...v, name: x })} required />
         <TextField name="trip-date" label="Date" type="date" value={v.trip_date} onChange={(x) => setV({ ...v, trip_date: x })} required />
         <Select name="trip-status" label="Status" value={v.status} onChange={(x) => setV({ ...v, status: x })} options={[{ value: "planned", label: "Planned" }, { value: "completed", label: "Completed" }, { value: "cancelled", label: "Cancelled" }]} />

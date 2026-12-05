@@ -45,7 +45,7 @@ export function LeadEditor({ lead, employees, onClose, onSaved }: { lead: Lead |
   const e = (k: string) => errors[k];
   return (
     <Dialog title={lead ? `Edit ${lead.name}` : "Add a store"} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <TextField name="lead-name" label="Store name" value={d.name} onChange={set("name")} required error={e("name")} className="sm:col-span-2" />
@@ -117,7 +117,7 @@ export function LogActivityDialog({
   };
   return (
     <Dialog title={`Log activity: ${lead.name}`} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <div className="grid grid-cols-2 gap-3">
           <TextField name="act-date" label="Date" type="date" value={d.activity_date} onChange={set("activity_date")} required error={errors.activity_date} />
@@ -126,7 +126,7 @@ export function LogActivityDialog({
         <fieldset className="space-y-1">
           <legend className="text-xs font-medium">Outcome</legend>
           {outcomes.map((o) => (
-            <label key={o.value} className={`flex items-center gap-2 rounded-md border border-zinc-200 px-3 text-sm ${touch}`}>
+            <label key={o.value} className={`flex items-center gap-2 rounded-md border border-line px-3 text-sm ${touch}`}>
               <input type="radio" name="act-outcome" checked={d.outcome === o.value} onChange={() => set("outcome")(o.value)} className="h-5 w-5" />
               {o.label}
             </label>

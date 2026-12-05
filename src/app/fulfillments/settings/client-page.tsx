@@ -10,7 +10,7 @@ import { useSupabase } from "@/components/InstantProvider";
 const CONFIG_ID = "c0000000-0000-0000-0000-000000000001";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 export default function FulfillmentsSettingsPage() {
   const { user, supabase } = useSupabase();
@@ -91,28 +91,28 @@ export default function FulfillmentsSettingsPage() {
         <header>
           <Link
             href="/fulfillments"
-            className="mb-2 inline-block text-[11px] font-medium text-emerald-700 underline"
+            className="mb-2 inline-block text-[11px] font-medium text-success-700 underline"
           >
             ← Back to Fulfillments
           </Link>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Fulfillments Settings
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-fg-muted">
             This ship-from address is used for every EasyPost label purchase.
             It must be filled in before Buy Label will work.
           </p>
         </header>
 
         {loading ? (
-          <p className="text-sm text-black">Loading…</p>
+          <p className="text-sm text-fg">Loading…</p>
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs"
+            className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs"
           >
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">Ship-from name</label>
+              <label className="mb-1 block font-medium text-fg-2">Ship-from name</label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -121,7 +121,7 @@ export default function FulfillmentsSettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">Address line 1</label>
+              <label className="mb-1 block font-medium text-fg-2">Address line 1</label>
               <input
                 value={address1}
                 onChange={(e) => setAddress1(e.target.value)}
@@ -129,7 +129,7 @@ export default function FulfillmentsSettingsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Address line 2 (optional)
               </label>
               <input
@@ -140,7 +140,7 @@ export default function FulfillmentsSettingsPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">City</label>
+                <label className="mb-1 block font-medium text-fg-2">City</label>
                 <input
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
@@ -148,7 +148,7 @@ export default function FulfillmentsSettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">State</label>
+                <label className="mb-1 block font-medium text-fg-2">State</label>
                 <input
                   value={state}
                   onChange={(e) => setState(e.target.value)}
@@ -156,7 +156,7 @@ export default function FulfillmentsSettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">ZIP</label>
+                <label className="mb-1 block font-medium text-fg-2">ZIP</label>
                 <input
                   value={zip}
                   onChange={(e) => setZip(e.target.value)}
@@ -166,7 +166,7 @@ export default function FulfillmentsSettingsPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Country</label>
+                <label className="mb-1 block font-medium text-fg-2">Country</label>
                 <input
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
@@ -175,7 +175,7 @@ export default function FulfillmentsSettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Phone</label>
+                <label className="mb-1 block font-medium text-fg-2">Phone</label>
                 <input
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
@@ -185,7 +185,7 @@ export default function FulfillmentsSettingsPage() {
             </div>
             {message && (
               <p
-                className={message.type === "ok" ? "text-sm text-green-700" : "text-sm text-red-600"}
+                className={message.type === "ok" ? "text-sm text-success-alt-700" : "text-sm text-danger-600"}
                 role="alert"
               >
                 {message.text}
@@ -194,7 +194,7 @@ export default function FulfillmentsSettingsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
             >
               {saving ? "Saving…" : "Save settings"}
             </button>

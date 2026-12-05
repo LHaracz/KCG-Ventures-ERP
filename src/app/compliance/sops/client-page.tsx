@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/date";
 import { listBotaniqalsProducts, type BotanicalProduct } from "@/lib/sopFormulaData";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-500 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 
@@ -52,7 +52,7 @@ function validatePdfFile(file: File): string | null {
 }
 
 const rowBtn =
-  "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-black shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
 
 export default function SopLibraryPage() {
   const { user, supabase } = useSupabase();
@@ -167,11 +167,11 @@ export default function SopLibraryPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-5xl space-y-4 text-black">
+      <div className="mx-auto max-w-5xl space-y-4 text-fg">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-semibold text-black">SOP Library</h1>
-            <p className="text-sm text-black">Standard operating procedures: write, edit, publish and track versions.</p>
+            <h1 className="text-2xl font-semibold text-fg">SOP Library</h1>
+            <p className="text-sm text-fg">Standard operating procedures: write, edit, publish and track versions.</p>
           </div>
           <button
             type="button"
@@ -189,27 +189,27 @@ export default function SopLibraryPage() {
             placeholder="Search name, SOP # or text…"
             className={`${inputClassName} max-w-xs`}
           />
-          <label className="flex items-center gap-1.5 text-xs text-black">
+          <label className="flex items-center gap-1.5 text-xs text-fg">
             <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="h-3.5 w-3.5" />
             Show archived
           </label>
         </div>
 
         {loadError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         )}
 
-        <section className="rounded-md border border-zinc-200 bg-white p-4">
+        <section className="rounded-md border border-line bg-surface p-4">
           {loading && sops.length === 0 ? (
-            <p className="text-xs text-black">Loading…</p>
+            <p className="text-xs text-fg">Loading…</p>
           ) : visibleSops.length === 0 ? (
-            <p className="text-xs text-black">{sops.length === 0 ? "No SOPs yet." : "No SOPs match your filters."}</p>
+            <p className="text-xs text-fg">{sops.length === 0 ? "No SOPs yet." : "No SOPs match your filters."}</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full border-collapse text-left text-xs text-black">
-                <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-black">
+              <table className="min-w-full border-collapse text-left text-xs text-fg">
+                <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg">
                   <tr>
                     <th className="px-3 py-2 font-semibold">Name</th>
                     <th className="px-3 py-2 font-semibold">SOP #</th>
@@ -223,17 +223,17 @@ export default function SopLibraryPage() {
                   {visibleSops.map((sop) => {
                     const current = currentVersions.get(sop.id);
                     return (
-                      <tr key={sop.id} className="border-b border-zinc-100">
-                        <td className="px-3 py-2 text-black">
+                      <tr key={sop.id} className="border-b border-line-soft">
+                        <td className="px-3 py-2 text-fg">
                           {sop.title}
                           {sop.format === "pdf" && (
-                            <span className="ml-2 rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-semibold text-black">PDF</span>
+                            <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[10px] font-semibold text-fg">PDF</span>
                           )}
                           {sop.draft_type && (
-                            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-black">Draft pending</span>
+                            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-fg">Draft pending</span>
                           )}
                           {sop.archived_at && (
-                            <span className="ml-2 rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-semibold text-black">Archived</span>
+                            <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] font-semibold text-fg">Archived</span>
                           )}
                         </td>
                         <td className="px-3 py-2">{sop.sop_number || "—"}</td>
@@ -282,9 +282,9 @@ export default function SopLibraryPage() {
 
         {archiveConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-black">Archive this SOP?</h2>
-              <p className="mt-1 text-xs text-black">
+            <div className="w-full max-w-md rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg">Archive this SOP?</h2>
+              <p className="mt-1 text-xs text-fg">
                 &ldquo;{archiveConfirm.title}&rdquo; will be hidden from the library by default. It isn&apos;t deleted — compliance documents are
                 retained — and you can restore it anytime with &ldquo;Show archived&rdquo;.
               </p>
@@ -370,8 +370,8 @@ function NewSopModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4 text-black">
-        <h2 className="text-sm font-semibold text-black">New SOP</h2>
+      <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4 text-fg">
+        <h2 className="text-sm font-semibold text-fg">New SOP</h2>
         <div className="mt-4 space-y-3 text-xs">
           <div>
             <label className="mb-1 block font-medium">Name</label>
@@ -412,7 +412,7 @@ function NewSopModal({ onClose }: { onClose: () => void }) {
               </p>
             )}
           </fieldset>
-          {error && <p className="text-red-600" role="alert">{error}</p>}
+          {error && <p className="text-danger-600" role="alert">{error}</p>}
         </div>
         <div className="mt-4 flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={rowBtn}>
@@ -422,7 +422,7 @@ function NewSopModal({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={submit}
             disabled={busy}
-            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
           >
             {busy ? "Creating…" : "Create and open editor"}
           </button>
@@ -567,22 +567,22 @@ function UploadSopModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-black">
+      <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4">
+        <h2 className="text-sm font-semibold text-fg">
           {isNewVersion ? `Upload New Version — ${state.sopTitle}` : "Upload SOP"}
         </h2>
 
         <div className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-black">PDF file</label>
+            <label className="mb-1 block text-xs font-medium text-fg">PDF file</label>
             <input
               type="file"
               accept="application/pdf"
               onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-              className="block w-full text-xs text-black"
+              className="block w-full text-xs text-fg"
             />
             {fileError && (
-              <p className="mt-1 text-xs text-red-600" role="alert">
+              <p className="mt-1 text-xs text-danger-600" role="alert">
                 {fileError}
               </p>
             )}
@@ -591,7 +591,7 @@ function UploadSopModal({
           {!isNewVersion && (
             <>
               <div>
-                <label className="mb-1 block text-xs font-medium text-black">Name</label>
+                <label className="mb-1 block text-xs font-medium text-fg">Name</label>
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
@@ -601,7 +601,7 @@ function UploadSopModal({
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-black">
+                  <label className="mb-1 block text-xs font-medium text-fg">
                     SOP number (optional)
                   </label>
                   <input
@@ -612,7 +612,7 @@ function UploadSopModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-black">
+                  <label className="mb-1 block text-xs font-medium text-fg">
                     Effective date (optional)
                   </label>
                   <input
@@ -624,7 +624,7 @@ function UploadSopModal({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-black">
+                <label className="mb-1 block text-xs font-medium text-fg">
                   Description (optional)
                 </label>
                 <textarea
@@ -640,7 +640,7 @@ function UploadSopModal({
           {isNewVersion && (
             <>
               <div>
-                <label className="mb-1 block text-xs font-medium text-black">
+                <label className="mb-1 block text-xs font-medium text-fg">
                   Effective date (optional)
                 </label>
                 <input
@@ -651,7 +651,7 @@ function UploadSopModal({
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-black">
+                <label className="mb-1 block text-xs font-medium text-fg">
                   What changed?
                 </label>
                 <textarea
@@ -665,9 +665,9 @@ function UploadSopModal({
             </>
           )}
 
-          {progress && <p className="text-xs text-black">{progress}</p>}
+          {progress && <p className="text-xs text-fg">{progress}</p>}
           {submitError && (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {submitError}
             </p>
           )}
@@ -678,7 +678,7 @@ function UploadSopModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
           >
             Cancel
           </button>
@@ -686,7 +686,7 @@ function UploadSopModal({
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {submitting ? progress || "Uploading…" : "Upload"}
           </button>

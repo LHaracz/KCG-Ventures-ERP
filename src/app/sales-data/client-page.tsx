@@ -56,7 +56,7 @@ type BusinessTag = "botaniqals" | "minileaf" | "Mixed" | "Unmapped";
 const PAGE_SIZE = 100;
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function businessLabel(tag: BusinessTag): string {
   if (tag === "botaniqals") return "BotanIQals";
@@ -393,8 +393,8 @@ export default function SalesDataPage() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-6">
         <section>
-          <h1 className="mb-2 text-2xl font-semibold text-zinc-900">Sales Data</h1>
-          <p className="text-sm text-black">
+          <h1 className="mb-2 text-2xl font-semibold text-fg-1">Sales Data</h1>
+          <p className="text-sm text-fg">
             Imported Shopify orders, mapped to products by line item name so sales can be tracked
             by business.
           </p>
@@ -402,10 +402,10 @@ export default function SalesDataPage() {
 
         {duplicateOrderNameGroups.length > 0 && (
           <section className="rounded-lg border border-red-300 bg-red-50 p-4 shadow-sm">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">
               Possible Duplicate Orders ({duplicateOrderNameGroups.length})
             </h2>
-            <p className="mb-3 text-xs text-red-800">
+            <p className="mb-3 text-xs text-danger-800">
               These order numbers appear more than once, each time with a different Shopify order
               ID — almost always the same real order imported twice under two different IDs (a
               common cause: a CSV re-saved in Excel before upload, which mangles large ID numbers).
@@ -413,9 +413,9 @@ export default function SalesDataPage() {
             </p>
             <div className="max-h-48 space-y-1 overflow-y-auto text-xs">
               {duplicateOrderNameGroups.map((rows) => (
-                <div key={rows[0].order_name} className="rounded border border-red-200 bg-white px-2 py-1">
-                  <span className="font-medium text-zinc-900">{rows[0].order_name}</span>
-                  <span className="ml-2 text-zinc-600">
+                <div key={rows[0].order_name} className="rounded border border-red-200 bg-surface px-2 py-1">
+                  <span className="font-medium text-fg-1">{rows[0].order_name}</span>
+                  <span className="ml-2 text-fg-muted">
                     {rows.length} rows — IDs: {rows.map((r) => r.shopify_order_id).join(", ")}
                   </span>
                 </div>
@@ -424,12 +424,12 @@ export default function SalesDataPage() {
           </section>
         )}
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Setup</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Setup</h2>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/settings/variant-mapping"
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
             >
               Variant Mapping
             </Link>
@@ -437,11 +437,11 @@ export default function SalesDataPage() {
         </section>
 
         <section className="rounded-lg border border-amber-300 bg-amber-50 p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">
             Unmapped Line Items {unmapped.length > 0 && `(${unmapped.length})`}
           </h2>
           {unmapped.length === 0 ? (
-            <p className="text-xs text-zinc-700">
+            <p className="text-xs text-fg-3">
               Nothing needs mapping right now — every imported line item resolves to a product.
             </p>
           ) : (
@@ -449,18 +449,18 @@ export default function SalesDataPage() {
               {unmapped.map((u) => (
                 <div
                   key={u.id}
-                  className="flex items-center justify-between rounded border border-amber-200 bg-white px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded border border-amber-200 bg-surface px-3 py-2 text-xs"
                 >
                   <div>
-                    <div className="font-medium text-zinc-900">{u.lineitem_name}</div>
-                    <div className="text-[11px] text-zinc-600">
+                    <div className="font-medium text-fg-1">{u.lineitem_name}</div>
+                    <div className="text-[11px] text-fg-muted">
                       Seen on {u.order_count} order{u.order_count === 1 ? "" : "s"} · first seen{" "}
                       {formatDate(u.first_seen_at)}
                     </div>
                   </div>
                   <Link
                     href={`/settings/variant-mapping?lineitem=${encodeURIComponent(u.lineitem_name)}`}
-                    className="rounded-md bg-amber-500 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-amber-600"
+                    className="rounded-md bg-amber-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-amber-800"
                   >
                     Map this
                   </Link>
@@ -470,16 +470,16 @@ export default function SalesDataPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Import Orders</h2>
-          <p className="mb-3 text-xs text-zinc-600">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Import Orders</h2>
+          <p className="mb-3 text-xs text-fg-muted">
             Pulls from Shopify&apos;s API directly — keeps recent orders current, but Shopify only
             exposes a rolling recent window this way. For anything older, use Import from CSV
             below.
           </p>
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">
+              <label className="mb-1 block text-xs font-medium text-fg-2">
                 Since (blank = since last import)
               </label>
               <input
@@ -490,7 +490,7 @@ export default function SalesDataPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Until (optional)</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Until (optional)</label>
               <input
                 type="date"
                 value={importUntil}
@@ -502,22 +502,22 @@ export default function SalesDataPage() {
               type="button"
               onClick={handleImport}
               disabled={importing}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {importing ? "Importing…" : "Import Orders"}
             </button>
           </div>
-          {importMessage && <p className="mt-2 text-xs text-emerald-700">{importMessage}</p>}
+          {importMessage && <p className="mt-2 text-xs text-success-700">{importMessage}</p>}
           {importError && (
-            <p className="mt-2 text-xs text-red-600" role="alert">
+            <p className="mt-2 text-xs text-danger-600" role="alert">
               {importError}
             </p>
           )}
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Import from CSV</h2>
-          <p className="mb-3 text-xs text-zinc-600">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Import from CSV</h2>
+          <p className="mb-3 text-xs text-fg-muted">
             For order history Shopify&apos;s API won&apos;t return. In Shopify admin, go to Orders
             → Export → export the date range you need as a CSV, then upload that file here as-is.
             Uses the same order de-duplication as Import Orders above, so re-uploading an
@@ -528,28 +528,28 @@ export default function SalesDataPage() {
               type="file"
               accept=".csv"
               onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
-              className="text-xs text-zinc-700 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-zinc-800 hover:file:bg-zinc-200"
+              className="text-xs text-fg-3 file:mr-3 file:rounded-md file:border-0 file:bg-surface-strong file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-fg-2 hover:file:bg-surface-stronger"
             />
             <button
               type="button"
               onClick={handleCsvImport}
               disabled={csvImporting || !csvFile}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {csvImporting ? "Importing…" : "Upload CSV"}
             </button>
           </div>
-          {csvMessage && <p className="mt-2 text-xs text-emerald-700">{csvMessage}</p>}
+          {csvMessage && <p className="mt-2 text-xs text-success-700">{csvMessage}</p>}
           {csvError && (
-            <p className="mt-2 text-xs text-red-600" role="alert">
+            <p className="mt-2 text-xs text-danger-600" role="alert">
               {csvError}
             </p>
           )}
         </section>
 
-        <section className="rounded-lg border border-red-300 bg-white p-4 shadow-sm">
-          <h2 className="mb-1 text-sm font-semibold text-zinc-900">Danger Zone</h2>
-          <p className="mb-3 text-xs text-zinc-600">
+        <section className="rounded-lg border border-red-300 bg-surface p-4 shadow-sm">
+          <h2 className="mb-1 text-sm font-semibold text-fg-1">Danger Zone</h2>
+          <p className="mb-3 text-xs text-fg-muted">
             Permanently deletes every imported order and line item ({orders.length} order
             {orders.length === 1 ? "" : "s"} right now), so you can re-import cleanly after fixing
             duplicates. Does not affect Variant Mapping, and does not reverse any finished-goods
@@ -563,19 +563,19 @@ export default function SalesDataPage() {
           >
             {clearing ? "Clearing…" : "Clear Sales Data"}
           </button>
-          {clearMessage && <p className="mt-2 text-xs text-emerald-700">{clearMessage}</p>}
+          {clearMessage && <p className="mt-2 text-xs text-success-700">{clearMessage}</p>}
           {clearError && (
-            <p className="mt-2 text-xs text-red-600" role="alert">
+            <p className="mt-2 text-xs text-danger-600" role="alert">
               {clearError}
             </p>
           )}
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Filter &amp; Sort</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Filter &amp; Sort</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Order #</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Order #</label>
               <input
                 value={orderNameFilter}
                 onChange={(e) => setOrderNameFilter(e.target.value)}
@@ -584,7 +584,7 @@ export default function SalesDataPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Customer</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Customer</label>
               <input
                 value={customerFilter}
                 onChange={(e) => setCustomerFilter(e.target.value)}
@@ -593,7 +593,7 @@ export default function SalesDataPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Created after</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Created after</label>
               <input
                 type="date"
                 value={dateAfter}
@@ -602,7 +602,7 @@ export default function SalesDataPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Created before</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Created before</label>
               <input
                 type="date"
                 value={dateBefore}
@@ -611,7 +611,7 @@ export default function SalesDataPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Business</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Business</label>
               <select
                 value={businessFilter}
                 onChange={(e) => setBusinessFilter(e.target.value as "all" | BusinessTag)}
@@ -627,22 +627,22 @@ export default function SalesDataPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           {loading ? (
-            <p className="text-xs text-black">Loading orders…</p>
+            <p className="text-xs text-fg">Loading orders…</p>
           ) : loadError ? (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {loadError}
             </p>
           ) : orders.length === 0 ? (
-            <p className="text-xs text-black">No orders imported yet. Use Import Orders above.</p>
+            <p className="text-xs text-fg">No orders imported yet. Use Import Orders above.</p>
           ) : visibleOrders.length === 0 ? (
-            <p className="text-xs text-black">No orders match the current filters.</p>
+            <p className="text-xs text-fg">No orders match the current filters.</p>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-left text-xs">
-                  <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                  <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                     <tr>
                       <th className="px-3 py-2 font-medium">Order</th>
                       <th className="px-3 py-2 font-medium">Date</th>
@@ -657,21 +657,21 @@ export default function SalesDataPage() {
                     {pagedOrders.map((o) => {
                       const items = lineItemsByOrderId.get(o.id) ?? [];
                       return (
-                        <tr key={o.id} className="border-b border-zinc-100">
-                          <td className="px-3 py-2 align-top font-medium text-zinc-900">{o.order_name}</td>
-                          <td className="px-3 py-2 align-top text-zinc-700">{formatDate(o.created_at)}</td>
-                          <td className="px-3 py-2 align-top text-zinc-700">
+                        <tr key={o.id} className="border-b border-line-soft">
+                          <td className="px-3 py-2 align-top font-medium text-fg-1">{o.order_name}</td>
+                          <td className="px-3 py-2 align-top text-fg-3">{formatDate(o.created_at)}</td>
+                          <td className="px-3 py-2 align-top text-fg-3">
                             {o.customer_name || o.customer_email || "—"}
                           </td>
-                          <td className="px-3 py-2 align-top text-zinc-700">{formatTotal(o.total)}</td>
-                          <td className="px-3 py-2 align-top text-zinc-700">
+                          <td className="px-3 py-2 align-top text-fg-3">{formatTotal(o.total)}</td>
+                          <td className="px-3 py-2 align-top text-fg-3">
                             {businessLabel(businessTagByOrderId.get(o.id) ?? "Unmapped")}
                           </td>
-                          <td className="px-3 py-2 align-top text-zinc-700">
+                          <td className="px-3 py-2 align-top text-fg-3">
                             {items.length === 0 ? (
                               "—"
                             ) : (
-                              <div className="divide-y divide-zinc-100">
+                              <div className="divide-y divide-line-soft">
                                 {items.map((li, i) => (
                                   <div key={i} className="py-1 first:pt-0 last:pb-0">
                                     {li.lineitem_name}
@@ -680,17 +680,17 @@ export default function SalesDataPage() {
                               </div>
                             )}
                           </td>
-                          <td className="px-3 py-2 align-top text-zinc-700">
+                          <td className="px-3 py-2 align-top text-fg-3">
                             {items.length === 0 ? (
                               "—"
                             ) : (
-                              <div className="divide-y divide-zinc-100">
+                              <div className="divide-y divide-line-soft">
                                 {items.map((li, i) => {
                                   const components = componentsByLineitemName.get(li.lineitem_name) ?? [];
                                   return (
                                     <div key={i} className="py-1 first:pt-0 last:pb-0">
                                       {components.length === 0 ? (
-                                        <span className="text-zinc-400">Unmapped</span>
+                                        <span className="text-fg-faint">Unmapped</span>
                                       ) : (
                                         <div className="space-y-0.5">
                                           {components.map((c, j) => (
@@ -701,7 +701,7 @@ export default function SalesDataPage() {
                                             // of rows (or drift out of alignment) from this one.
                                             <div key={j} className="flex items-baseline justify-between gap-3">
                                               <span>{productNameById.get(c.product_id) ?? "Unknown product"}</span>
-                                              <span className="shrink-0 tabular-nums text-zinc-500">
+                                              <span className="shrink-0 tabular-nums text-fg-subtle">
                                                 ×{c.qty_per_unit * li.quantity}
                                               </span>
                                             </div>
@@ -720,7 +720,7 @@ export default function SalesDataPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-fg-muted">
                 <span>
                   Page {currentPage} of {totalPages} ({visibleOrders.length} order
                   {visibleOrders.length === 1 ? "" : "s"})
@@ -730,7 +730,7 @@ export default function SalesDataPage() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     Prev
                   </button>
@@ -738,7 +738,7 @@ export default function SalesDataPage() {
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     Next
                   </button>

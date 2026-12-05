@@ -78,7 +78,7 @@ function Thumb({ asset, src, onError }: { asset: CardAsset; src: string | null; 
     );
   }
   return (
-    <div className="flex h-32 w-full items-center justify-center rounded bg-zinc-100 p-2 text-center text-xs text-black" data-testid="card-placeholder">
+    <div className="flex h-32 w-full items-center justify-center rounded bg-surface-strong p-2 text-center text-xs text-fg" data-testid="card-placeholder">
       {asset.source === "link" ? "Link" : KIND_LABEL[fileKindOf(asset)]}
     </div>
   );
@@ -135,15 +135,15 @@ function PreviewDialog({
   const selected = isSelected?.(a.id) ?? false;
   return (
     <Dialog title={a.title} onClose={onClose} wide>
-      <div className="space-y-2 text-black" data-testid="asset-preview">
+      <div className="space-y-2 text-fg" data-testid="asset-preview">
         {a.source === "link" ? (
           <p>
             <a className="underline" href={a.url ?? "#"} target="_blank" rel="noopener noreferrer">Open the link</a>
           </p>
         ) : !shown ? (
-          <div className="flex h-64 items-center justify-center rounded bg-zinc-100 text-sm">Loading…</div>
+          <div className="flex h-64 items-center justify-center rounded bg-surface-strong text-sm">Loading…</div>
         ) : !shown.url ? (
-          <div className="flex h-48 items-center justify-center rounded bg-zinc-100 text-sm">{NO_PREVIEW}</div>
+          <div className="flex h-48 items-center justify-center rounded bg-surface-strong text-sm">{NO_PREVIEW}</div>
         ) : isVideoKind(mediaKind(a)) ? (
           shown.failed ? (
             <p className={warnBox} role="alert">{CANT_PLAY}</p>
@@ -178,7 +178,7 @@ export function AssetCards({ data, ids, onRemove, emptyText = "No assets selecte
     <>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="asset-cards">
         {list.map((a, i) => (
-          <li key={a.id} className="rounded-md border border-zinc-200 bg-white p-1" data-testid="asset-card-selected">
+          <li key={a.id} className="rounded-md border border-line bg-surface p-1" data-testid="asset-card-selected">
             <button type="button" className="block w-full" onClick={() => setOpen(i)} aria-label={`Enlarge ${a.title}`}>
               <Thumb asset={a} src={thumbs.url(a)} onError={() => thumbs.failed(a)} />
             </button>
@@ -263,7 +263,7 @@ export function AssetCardPicker({
   };
   return (
     <Dialog title={title} onClose={onClose} wide>
-      <div className="space-y-3 text-black" data-testid="asset-card-picker">
+      <div className="space-y-3 text-fg" data-testid="asset-card-picker">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-medium" aria-live="polite">{selected.length} selected</p>
           <div className="flex gap-2">
@@ -292,13 +292,13 @@ export function AssetCardPicker({
         {!res ? (
           <p className="text-sm">Loading…</p>
         ) : rows.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No assets match.</p>
+          <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No assets match.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="picker-grid">
             {rows.map((a, i) => {
               const on = selected.includes(a.id);
               return (
-                <li key={a.id} className={`rounded-md border p-1 ${on ? "border-emerald-500 ring-2 ring-emerald-400" : "border-zinc-200"}`} data-testid="picker-card">
+                <li key={a.id} className={`rounded-md border p-1 ${on ? "border-emerald-500 ring-2 ring-emerald-400" : "border-line"}`} data-testid="picker-card">
                   <button type="button" className="block w-full" onClick={() => setPreview(i)} aria-label={`Preview ${a.title}`}>
                     <Thumb asset={a} src={thumbs.url(a)} onError={() => thumbs.failed(a)} />
                   </button>

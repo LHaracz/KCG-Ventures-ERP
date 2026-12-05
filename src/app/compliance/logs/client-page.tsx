@@ -135,21 +135,21 @@ export default function ComplianceLogsHubPage() {
       <div className="mx-auto max-w-5xl space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h1 className="text-2xl font-semibold text-zinc-900">Compliance Logs</h1>
-            <p className="text-sm text-black">
+            <h1 className="text-2xl font-semibold text-fg-1">Compliance Logs</h1>
+            <p className="text-sm text-fg">
               Sanitation, equipment, receiving, batch records, training, and calibration logs.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <FeatureLink admin
               href="/employees"
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Employees
             </FeatureLink>
             <FeatureLink admin
               href="/compliance/logs/settings"
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Template Settings
             </FeatureLink>
@@ -157,21 +157,21 @@ export default function ComplianceLogsHubPage() {
         </div>
 
         {loadError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         )}
 
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : (
           <>
             {overdueCards.length > 0 && (
               <section className="rounded-md border border-amber-300 bg-amber-50 p-4">
-                <h2 className="mb-2 text-sm font-semibold text-amber-900">
+                <h2 className="mb-2 text-sm font-semibold text-warning-900">
                   Overdue ({overdueCards.length})
                 </h2>
-                <ul className="space-y-1.5 text-xs text-amber-900">
+                <ul className="space-y-1.5 text-xs text-warning-900">
                   {overdueCards.map(({ logType, overdueDetail, lastEntryAt }) => (
                     <li key={logType.id}>
                       <Link href={`/compliance/logs/${logType.slug}`} className="font-medium underline">
@@ -187,9 +187,9 @@ export default function ComplianceLogsHubPage() {
             )}
 
             {logTypes.length === 0 ? (
-              <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs text-black">
+              <section className="rounded-md border border-line bg-surface p-4 text-xs text-fg">
                 No log types yet.{" "}
-                <FeatureLink admin fallback={<span>Ask an admin to create one</span>} href="/compliance/logs/settings" className="font-medium text-emerald-700 underline">
+                <FeatureLink admin fallback={<span>Ask an admin to create one</span>} href="/compliance/logs/settings" className="font-medium text-success-700 underline">
                   Create one in Template Settings
                 </FeatureLink>
                 .
@@ -200,18 +200,18 @@ export default function ComplianceLogsHubPage() {
                   <Link
                     key={logType.id}
                     href={`/compliance/logs/${logType.slug}`}
-                    className="rounded-md border border-zinc-200 bg-white p-4 shadow-sm hover:border-emerald-300"
+                    className="rounded-md border border-line bg-surface p-4 shadow-sm hover:border-emerald-300"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-900">{logType.name}</h3>
+                      <h3 className="text-sm font-semibold text-fg-1">{logType.name}</h3>
                       {isOverdue && (
-                        <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+                        <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-warning-800">
                           Overdue
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 text-[11px] text-zinc-500">{formatScheduleSummary(logType)}</p>
-                    <p className="mt-2 text-xs text-zinc-700">
+                    <p className="mt-1 text-[11px] text-fg-subtle">{formatScheduleSummary(logType)}</p>
+                    <p className="mt-2 text-xs text-fg-3">
                       Last entry: {lastEntryAt ? formatDate(lastEntryAt) : "never"}
                     </p>
                   </Link>
@@ -219,14 +219,14 @@ export default function ComplianceLogsHubPage() {
               </section>
             )}
 
-            <section className="rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Recent entries</h2>
+            <section className="rounded-md border border-line bg-surface p-4">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Recent entries</h2>
               {recentEntries.length === 0 ? (
-                <p className="text-xs text-black">No entries yet.</p>
+                <p className="text-xs text-fg">No entries yet.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full border-collapse text-left text-xs">
-                    <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                    <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                       <tr>
                         <th className="px-2 py-1.5 font-medium">Log</th>
                         <th className="px-2 py-1.5 font-medium">Entry #</th>
@@ -237,18 +237,18 @@ export default function ComplianceLogsHubPage() {
                     </thead>
                     <tbody>
                       {recentEntries.map(({ entry, logType }) => (
-                        <tr key={entry.id} className="border-b border-zinc-100">
-                          <td className="px-2 py-1.5 text-zinc-900">{logType?.name ?? "—"}</td>
-                          <td className="px-2 py-1.5 text-zinc-700">
-                            <Link href={`/compliance/logs/entries/${entry.id}`} className="text-emerald-700 underline">
+                        <tr key={entry.id} className="border-b border-line-soft">
+                          <td className="px-2 py-1.5 text-fg-1">{logType?.name ?? "—"}</td>
+                          <td className="px-2 py-1.5 text-fg-3">
+                            <Link href={`/compliance/logs/entries/${entry.id}`} className="text-success-700 underline">
                               #{entry.entry_number}
                             </Link>
                           </td>
-                          <td className="px-2 py-1.5 text-zinc-700">{formatDate(entry.performed_at)}</td>
-                          <td className="px-2 py-1.5 text-zinc-700">{entry.performed_by_name}</td>
+                          <td className="px-2 py-1.5 text-fg-3">{formatDate(entry.performed_at)}</td>
+                          <td className="px-2 py-1.5 text-fg-3">{entry.performed_by_name}</td>
                           <td className="px-2 py-1.5">
                             {entry.is_out_of_spec && (
-                              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
+                              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">
                                 Out of spec
                               </span>
                             )}

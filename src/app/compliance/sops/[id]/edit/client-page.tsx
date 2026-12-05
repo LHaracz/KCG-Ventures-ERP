@@ -26,7 +26,7 @@ type SopInfo = {
 type SaveState = "idle" | "dirty" | "saving" | "saved" | "error" | "conflict";
 
 const input =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function todayNY(): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -270,36 +270,36 @@ export default function SopEditPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-6xl space-y-3 text-black">
-        <Link href={`/compliance/sops/${sopId}`} className="inline-block text-[11px] font-medium text-emerald-800 underline">
+      <div className="mx-auto max-w-6xl space-y-3 text-fg">
+        <Link href={`/compliance/sops/${sopId}`} className="inline-block text-[11px] font-medium text-success-800 underline">
           ← Back to SOP
         </Link>
         {loading && !sop ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-xs text-red-600" role="alert">{loadError}</p>
+          <p className="text-xs text-danger-600" role="alert">{loadError}</p>
         ) : sop && initial ? (
           <SopRenderProvider mode="live" products={products} defaultProductId={sop.product_id} supabase={supabase} getToken={getToken}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h1 className="text-xl font-semibold text-black">Edit: {sop.title}</h1>
-                <p className="text-xs text-black">
+                <h1 className="text-xl font-semibold text-fg">Edit: {sop.title}</h1>
+                <p className="text-xs text-fg">
                   {sop.sop_number ? `${sop.sop_number} · ` : ""}
                   {currentVersion ? `Editing a draft based on v${currentVersion.version_number}. The published version is not affected until you publish.` : "Not published yet."}
                 </p>
                 {sop.format === "pdf" && (
-                  <p className="mt-1 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-black">
+                  <p className="mt-1 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-fg">
                     This SOP is currently a PDF. Publishing here creates its first editable version. The PDF versions stay in the history.
                   </p>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-black" aria-live="polite">{statusText}</span>
+                <span className="text-xs font-medium text-fg" aria-live="polite">{statusText}</span>
                 <button
                   type="button"
                   onClick={() => setDiscardOpen(true)}
                   disabled={!hasDraft && !dirtyRef.current}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50 disabled:opacity-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted disabled:opacity-70"
                 >
                   Discard draft
                 </button>
@@ -312,25 +312,25 @@ export default function SopEditPage() {
                     else if (ok) setSaveError("Make a change before publishing.");
                   }}
                   disabled={saveState === "conflict"}
-                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
                 >
                   Publish…
                 </button>
               </div>
             </div>
-            {saveError && <p className="text-xs text-red-600" role="alert">{saveError}</p>}
+            {saveError && <p className="text-xs text-danger-600" role="alert">{saveError}</p>}
 
             <SopEditor key={editorKey} initialContent={initial} onChange={onChange} onBlur={onBlur} onUploadImage={uploadImage} editorRef={editorRef} />
 
             {conflict && (
               <Modal title="This SOP was changed in another session">
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Someone saved this draft from another tab or device after you started editing. Reload to see their version, or keep yours and replace it.
                 </p>
                 <div className="mt-4 flex justify-end gap-2">
                   <button
                     type="button"
-                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50"
+                    className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted"
                     onClick={async () => {
                       setConflict(null);
                       dirtyRef.current = false;
@@ -361,9 +361,9 @@ export default function SopEditPage() {
 
             {discardOpen && (
               <Modal title="Discard this draft?">
-                <p className="text-xs text-black">All unpublished changes will be thrown away. The published version stays exactly as it is.</p>
+                <p className="text-xs text-fg">All unpublished changes will be thrown away. The published version stays exactly as it is.</p>
                 <div className="mt-4 flex justify-end gap-2">
-                  <button type="button" className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black" onClick={() => setDiscardOpen(false)}>
+                  <button type="button" className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg" onClick={() => setDiscardOpen(false)}>
                     Cancel
                   </button>
                   <button type="button" className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700" onClick={handleDiscard}>
@@ -406,8 +406,8 @@ export default function SopEditPage() {
 function Modal({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4 text-black">
-        <h2 className="mb-2 text-sm font-semibold text-black">{title}</h2>
+      <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4 text-fg">
+        <h2 className="mb-2 text-sm font-semibold text-fg">{title}</h2>
         {children}
       </div>
     </div>
@@ -450,7 +450,7 @@ function PublishDialog({
 
   return (
     <Modal title="Publish a new version">
-      <div className="space-y-3 text-xs text-black">
+      <div className="space-y-3 text-xs text-fg">
         <div>
           <label className="mb-1 block font-medium">What changed? (required)</label>
           <textarea value={changeNote} onChange={(e) => setChangeNote(e.target.value)} rows={3} className={input} />
@@ -499,13 +499,13 @@ function PublishDialog({
           )}
           <p className="mt-1">The current numbers are frozen into this version. Later formula changes publish a new version automatically.</p>
         </div>
-        {error && <p className="text-red-600" role="alert">{error}</p>}
+        {error && <p className="text-danger-600" role="alert">{error}</p>}
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <button type="button" onClick={onCancel} disabled={busy} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black">
+        <button type="button" onClick={onCancel} disabled={busy} className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg">
           Cancel
         </button>
-        <button type="button" onClick={submit} disabled={busy} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-60">
+        <button type="button" onClick={submit} disabled={busy} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-70">
           {busy ? "Publishing…" : "Publish"}
         </button>
       </div>

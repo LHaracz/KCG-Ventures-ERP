@@ -6,6 +6,8 @@ import { SupabaseProvider } from "@/components/InstantProvider";
 import { AccessProvider, type Me } from "@/components/access/AccessProvider";
 import { getAccess } from "@/lib/access/server";
 import { buildSidebar } from "@/lib/access/catalog";
+import { cookies } from "next/headers";
+import { parseTheme, THEME_INIT_SCRIPT, THEME_KEY } from "@/lib/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,8 +49,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const initial = await initialAccess();
+  // The theme cookie lets the server paint the chosen theme first time (no
+  // flash); the inline script then applies this browser's saved choice.
+  const theme = parseTheme((await cookies()).get(THEME_KEY)?.value);
   return (
-    <html lang="en">
+    <html lang="en" className={theme === "dark" ? "dark" : undefined} style={{ colorScheme: theme }} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
@@ -56,7 +64,7 @@ export default async function RootLayout({
           <AccessProvider initial={initial}>
             <div className="min-h-screen md:flex">
               <Navigation />
-              <main className="flex-1 bg-zinc-50 px-4 py-6 sm:px-6 lg:px-8">
+              <main className="flex-1 bg-page px-4 py-6 sm:px-6 lg:px-8">
                 {children}
               </main>
             </div>

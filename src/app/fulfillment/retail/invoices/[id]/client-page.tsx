@@ -15,13 +15,13 @@ import type { InvoiceWithLines } from "@/lib/retail/types";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <p className="p-4 text-xs text-black">Loading PDF…</p>,
+  loading: () => <p className="p-4 text-xs text-fg">Loading PDF…</p>,
 });
 
 export default function InvoiceDetailPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <InvoiceDetailInner />
       </Suspense>
     </AuthGuard>
@@ -107,7 +107,7 @@ function InvoiceDetailInner() {
 
   if (error && !invoice) {
     return (
-      <div className="mx-auto max-w-7xl space-y-3 text-black">
+      <div className="mx-auto max-w-7xl space-y-3 text-fg">
         <BackToRetail tab="invoices" />
         <p className={errorBox} role="alert">
           {error}
@@ -115,17 +115,17 @@ function InvoiceDetailInner() {
       </div>
     );
   }
-  if (!invoice) return <p className="text-xs text-black">Loading…</p>;
+  if (!invoice) return <p className="text-xs text-fg">Loading…</p>;
   const inv = invoice;
   const deleted = !!inv.deleted_at;
   const consignment = inv.terms_type === "consignment";
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <BackToRetail tab="invoices" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">
+          <h1 className="text-2xl font-semibold text-fg">
             {inv.invoice_number} <span className="text-base font-normal">· Order {inv.order_number}</span>
           </h1>
           <p className="text-sm">
@@ -173,7 +173,7 @@ function InvoiceDetailInner() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="h-[80vh] overflow-hidden rounded-md border border-zinc-200 bg-zinc-100">{pdfUrl ? <PdfViewer fileUrl={pdfUrl} /> : <p className="p-4 text-xs text-black">Loading PDF…</p>}</div>
+          <div className="h-[80vh] overflow-hidden rounded-md border border-line bg-surface-strong">{pdfUrl ? <PdfViewer fileUrl={pdfUrl} /> : <p className="p-4 text-xs text-fg">Loading PDF…</p>}</div>
         </div>
         <aside className={`${card} space-y-3 text-xs`}>
           <div>
@@ -225,7 +225,7 @@ function InvoiceDetailInner() {
               <p className="whitespace-pre-line">{inv.internal_notes}</p>
             </div>
           )}
-          <div className="space-y-0.5 border-t border-zinc-200 pt-2">
+          <div className="space-y-0.5 border-t border-line pt-2">
             <p>Created {ny(inv.created_at)}{inv.created_by_name ? ` by ${inv.created_by_name}` : ""}.</p>
             <p>Last changed {ny(inv.updated_at)}.</p>
             <p>{inv.last_downloaded_at ? `Last downloaded ${ny(inv.last_downloaded_at)}.` : "Never downloaded."}</p>
@@ -233,7 +233,7 @@ function InvoiceDetailInner() {
           </div>
           <p className={infoBox}>This invoice is a document only. It did not create a Shopify order or change inventory.</p>
           <p>
-            <Link href={`/fulfillment/retail/retailers/${inv.retailer_id}`} className="text-black underline">
+            <Link href={`/fulfillment/retail/retailers/${inv.retailer_id}`} className="text-fg underline">
               Open {inv.retailer_snapshot.name}
             </Link>
           </p>

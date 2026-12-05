@@ -101,7 +101,7 @@ export function RetailerEditor({
   const e = (k: string) => errors[k];
   return (
     <Dialog title={retailer ? `Edit ${retailer.name}` : "Add retailer"} onClose={onClose} wide>
-      <div className="space-y-4 text-xs text-black">
+      <div className="space-y-4 text-xs text-fg">
         <ErrorSummary message={message} errors={errors} />
         <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <TextField name="name" label="Retailer name" value={s("name")} onChange={set("name")} required error={e("name")} />
@@ -115,7 +115,7 @@ export function RetailerEditor({
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <fieldset className="space-y-2">
-            <legend className="text-xs font-semibold text-black">Billing address</legend>
+            <legend className="text-xs font-semibold text-fg">Billing address</legend>
             <TextField name="billing_line1" label="Address line 1" value={s("billing_line1")} onChange={set("billing_line1")} required error={e("billing_line1")} />
             <TextField name="billing_line2" label="Address line 2" value={s("billing_line2")} onChange={set("billing_line2")} error={e("billing_line2")} />
             <div className="grid grid-cols-3 gap-2">
@@ -126,7 +126,7 @@ export function RetailerEditor({
             <TextField name="billing_country" label="Country" value={s("billing_country")} onChange={set("billing_country")} error={e("billing_country")} />
           </fieldset>
           <fieldset className="space-y-2">
-            <legend className="text-xs font-semibold text-black">Shipping address</legend>
+            <legend className="text-xs font-semibold text-fg">Shipping address</legend>
             <Checkbox name="shipping_same_as_billing" label="Same as billing" checked={same} onChange={set("shipping_same_as_billing")} />
             {!same && (
               <>
@@ -152,11 +152,11 @@ export function RetailerEditor({
         </section>
 
         <section className="space-y-3">
-          <h3 className="text-xs font-semibold text-black">Payment terms by business</h3>
-          {active.length === 0 && <p className="text-xs text-black">No businesses yet. Add one on Purchase Order settings.</p>}
+          <h3 className="text-xs font-semibold text-fg">Payment terms by business</h3>
+          {active.length === 0 && <p className="text-xs text-fg">No businesses yet. Add one on Purchase Order settings.</p>}
           {active.map((b) => (
-            <div key={b.id} className="rounded-md border border-zinc-200 p-2">
-              <p className="mb-2 text-xs font-medium text-black">{b.display_name}</p>
+            <div key={b.id} className="rounded-md border border-line p-2">
+              <p className="mb-2 text-xs font-medium text-fg">{b.display_name}</p>
               <TermsFields
                 idPrefix={`terms-${b.id}`}
                 draft={termsDrafts[b.id]}
@@ -167,7 +167,7 @@ export function RetailerEditor({
               />
             </div>
           ))}
-          <p className="text-[11px] text-black">Consignment terms only print on invoices. The ERP does not track consignment stock, sales or settlements.</p>
+          <p className="text-[11px] text-fg">Consignment terms only print on invoices. The ERP does not track consignment stock, sales or settlements.</p>
         </section>
 
         <TextArea name="notes" label="Internal notes" value={s("notes")} onChange={set("notes")} rows={2} hint={RETAIL_NOTES_HINT} error={e("notes")} />

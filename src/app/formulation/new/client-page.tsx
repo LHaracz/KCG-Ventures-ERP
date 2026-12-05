@@ -231,7 +231,7 @@ export default function NewFormulationProductPage() {
     return (
       <AuthGuard>
         <div className="mx-auto max-w-2xl space-y-4">
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm text-success-800">
             <h1 className="mb-1 text-lg font-semibold">
               &quot;{details.name}&quot; created as v1 (draft)
             </h1>
@@ -239,11 +239,11 @@ export default function NewFormulationProductPage() {
               It&apos;s in development only — nothing has been added to Products & BOM yet.
             </p>
           </div>
-          <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs text-black">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">Next steps</h2>
+          <div className="rounded-md border border-line bg-surface p-4 text-xs text-fg">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">Next steps</h2>
             <ul className="list-inside list-disc space-y-1">
               <li>
-                <Link href={`/formulation/${successId}`} className="text-emerald-700 underline">
+                <Link href={`/formulation/${successId}`} className="text-success-700 underline">
                   Open this product
                 </Link>{" "}
                 to log test batches against v1.
@@ -264,8 +264,8 @@ export default function NewFormulationProductPage() {
     <AuthGuard>
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">New Formulation Product</h1>
-          <p className="text-sm text-black">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">New Formulation Product</h1>
+          <p className="text-sm text-fg">
             Build v1 of the formula. Packaging lines belong here too — they&apos;ll be part of
             the BOM Finish Iteration creates, so you won&apos;t need to add them separately in
             Products & BOM afterward.
@@ -273,38 +273,38 @@ export default function NewFormulationProductPage() {
         </header>
 
         {formError && (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {formError}
           </p>
         )}
 
         {step === "edit" && (
           <div className="space-y-4">
-            <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Product details</h2>
+            <section className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Product details</h2>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Name</label>
+                  <label className="mb-1 block font-medium text-fg-2">Name</label>
                   <input
                     type="text"
                     required
                     value={details.name}
                     onChange={(e) => setDetails({ ...details, name: e.target.value })}
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Unit (e.g. tube, bottle)</label>
+                  <label className="mb-1 block font-medium text-fg-2">Unit (e.g. tube, bottle)</label>
                   <input
                     type="text"
                     required
                     value={details.unit}
                     onChange={(e) => setDetails({ ...details, unit: e.target.value })}
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Sale price per unit</label>
+                  <label className="mb-1 block font-medium text-fg-2">Sale price per unit</label>
                   <input
                     type="number"
                     step="0.01"
@@ -312,52 +312,52 @@ export default function NewFormulationProductPage() {
                     onChange={(e) =>
                       setDetails({ ...details, sale_price_per_unit: e.target.value === "" ? "" : Number(e.target.value) })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Shelf life (days, optional)</label>
+                  <label className="mb-1 block font-medium text-fg-2">Shelf life (days, optional)</label>
                   <input
                     type="number"
                     value={details.shelf_life_days}
                     onChange={(e) =>
                       setDetails({ ...details, shelf_life_days: e.target.value === "" ? "" : Number(e.target.value) })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Target batch size (optional)</label>
+                  <label className="mb-1 block font-medium text-fg-2">Target batch size (optional)</label>
                   <input
                     type="number"
                     value={details.target_batch_size}
                     onChange={(e) =>
                       setDetails({ ...details, target_batch_size: e.target.value === "" ? "" : Number(e.target.value) })
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Target batch unit (optional)</label>
+                  <label className="mb-1 block font-medium text-fg-2">Target batch unit (optional)</label>
                   <input
                     type="text"
                     value={details.target_batch_unit}
                     onChange={(e) => setDetails({ ...details, target_batch_unit: e.target.value })}
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
               </div>
               <div className="mt-2">
-                <label className="mb-1 block font-medium text-zinc-800">Notes (optional)</label>
+                <label className="mb-1 block font-medium text-fg-2">Notes (optional)</label>
                 <textarea
                   rows={2}
                   value={details.notes}
                   onChange={(e) => setDetails({ ...details, notes: e.target.value })}
-                  className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 />
               </div>
               <div className="mt-2">
-                <label className="mb-1 block font-medium text-zinc-800">
+                <label className="mb-1 block font-medium text-fg-2">
                   Goal for this iteration (optional)
                 </label>
                 <input
@@ -365,18 +365,18 @@ export default function NewFormulationProductPage() {
                   value={goalNotes}
                   onChange={(e) => setGoalNotes(e.target.value)}
                   placeholder="e.g. first pass at a fluoride-free whitening formula"
-                  className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 />
               </div>
             </section>
 
-            <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+            <section className="rounded-md border border-line bg-surface p-4 text-xs">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-900">Formula lines</h2>
+                <h2 className="text-sm font-semibold text-fg-1">Formula lines</h2>
                 <button
                   type="button"
                   onClick={addLine}
-                  className="rounded-md bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700"
+                  className="rounded-md bg-emerald-700 px-3 py-1 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800"
                 >
                   Add line
                 </button>
@@ -385,11 +385,11 @@ export default function NewFormulationProductPage() {
                 {lines.map((line) => {
                   const item = items.find((i) => i.id === line.raw_material_id);
                   return (
-                    <div key={line.key} className="grid gap-2 rounded-md bg-zinc-50 p-2 sm:grid-cols-[110px_1fr_120px_1fr_auto]">
+                    <div key={line.key} className="grid gap-2 rounded-md bg-surface-muted p-2 sm:grid-cols-[110px_1fr_120px_1fr_auto]">
                       <select
                         value={line.line_type}
                         onChange={(e) => updateLine(line.key, { line_type: e.target.value as any })}
-                        className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                        className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                       >
                         <option value="inventory_item">Ingredient</option>
                         <option value="packaging">Packaging</option>
@@ -404,7 +404,7 @@ export default function NewFormulationProductPage() {
                             }
                             updateLine(line.key, { raw_material_id: e.target.value });
                           }}
-                          className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                          className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                         >
                           <option value="">Select raw material…</option>
                           {items.map((i) => (
@@ -423,20 +423,20 @@ export default function NewFormulationProductPage() {
                         onChange={(e) =>
                           updateLine(line.key, { qty_per_unit: e.target.value === "" ? "" : Number(e.target.value) })
                         }
-                        className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                        className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                       />
                       <input
                         type="text"
                         placeholder="Reason / notes (optional)"
                         value={line.reason}
                         onChange={(e) => updateLine(line.key, { reason: e.target.value })}
-                        className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-[11px] text-black"
+                        className="rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-[11px] text-fg"
                       />
                       <button
                         type="button"
                         onClick={() => removeLine(line.key)}
                         disabled={lines.length === 1}
-                        className="rounded-md px-2 text-[11px] text-red-600 underline disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md px-2 text-[11px] text-danger-600 underline disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         Remove
                       </button>
@@ -445,7 +445,7 @@ export default function NewFormulationProductPage() {
                 })}
               </div>
 
-              <div className="mt-3 flex items-center justify-between rounded-md bg-zinc-50 p-2 text-[11px] text-black">
+              <div className="mt-3 flex items-center justify-between rounded-md bg-surface-muted p-2 text-[11px] text-fg">
                 <span>Ingredient + packaging cost per unit: ${cost.toFixed(4)}</span>
                 {margin.salePrice != null && (
                   <span>
@@ -460,11 +460,11 @@ export default function NewFormulationProductPage() {
                 type="button"
                 onClick={goToReview}
                 disabled={isLoading}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
               >
                 Review
               </button>
-              <Link href="/formulation" className="text-xs text-black underline">
+              <Link href="/formulation" className="text-xs text-fg underline">
                 Cancel
               </Link>
             </div>
@@ -473,14 +473,14 @@ export default function NewFormulationProductPage() {
 
         {step === "review" && (
           <div className="space-y-4">
-            <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">Review</h2>
+            <section className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">Review</h2>
               <p className="mb-2">
-                <span className="font-medium text-zinc-900">{details.name}</span> · {details.unit} · $
+                <span className="font-medium text-fg-1">{details.name}</span> · {details.unit} · $
                 {details.sale_price_per_unit === "" ? "—" : Number(details.sale_price_per_unit).toFixed(2)} / unit
               </p>
               <table className="min-w-full border-collapse text-left">
-                <thead className="bg-zinc-50 text-[11px] text-black">
+                <thead className="bg-surface-muted text-[11px] text-fg">
                   <tr>
                     <th className="px-2 py-1 font-medium">Material</th>
                     <th className="px-2 py-1 font-medium">Type</th>
@@ -496,7 +496,7 @@ export default function NewFormulationProductPage() {
                       const item = items.find((i) => i.id === l.raw_material_id);
                       const lineCost = (Number(l.qty_per_unit) || 0) * (item ? Number(item.cost_per_unit) || 0 : 0);
                       return (
-                        <tr key={l.key} className="border-b text-[11px] text-black">
+                        <tr key={l.key} className="border-b text-[11px] text-fg">
                           <td className="px-2 py-1">{item?.name ?? "—"}</td>
                           <td className="px-2 py-1">{l.line_type === "packaging" ? "Packaging" : "Ingredient"}</td>
                           <td className="px-2 py-1">{l.qty_per_unit}</td>
@@ -507,13 +507,13 @@ export default function NewFormulationProductPage() {
                     })}
                 </tbody>
               </table>
-              <div className="mt-2 text-[11px] text-black">
+              <div className="mt-2 text-[11px] text-fg">
                 Total cost per unit: ${cost.toFixed(4)}
                 {margin.salePrice != null && (
                   <> · Margin: ${margin.margin!.toFixed(2)} ({margin.marginPct!.toFixed(1)}%)</>
                 )}
               </div>
-              <p className="mt-2 text-[11px] text-black">
+              <p className="mt-2 text-[11px] text-fg">
                 This creates a new formulation product and its v1 draft only — nothing is
                 added to Products & BOM until you Finish Iteration.
               </p>
@@ -523,14 +523,14 @@ export default function NewFormulationProductPage() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
               >
                 {submitting ? "Creating…" : "Create v1 draft"}
               </button>
               <button
                 type="button"
                 onClick={() => setStep("edit")}
-                className="text-xs text-black underline"
+                className="text-xs text-fg underline"
               >
                 Back to edit
               </button>
@@ -540,32 +540,32 @@ export default function NewFormulationProductPage() {
 
         {newItemFor && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-            <div className="w-full max-w-sm rounded-md bg-white p-4 shadow-lg">
-              <h3 className="mb-2 text-sm font-semibold text-zinc-900">New raw material</h3>
+            <div className="w-full max-w-sm rounded-md bg-surface p-4 shadow-lg">
+              <h3 className="mb-2 text-sm font-semibold text-fg-1">New raw material</h3>
               <form onSubmit={handleCreateItem} className="space-y-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-800">Name</label>
+                  <label className="mb-1 block text-xs font-medium text-fg-2">Name</label>
                   <input
                     type="text"
                     required
                     value={newItemForm.name}
                     onChange={(e) => setNewItemForm({ ...newItemForm, name: e.target.value })}
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Unit</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Unit</label>
                     <input
                       type="text"
                       required
                       value={newItemForm.unit}
                       onChange={(e) => setNewItemForm({ ...newItemForm, unit: e.target.value })}
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Cost per unit</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Cost per unit</label>
                     <input
                       type="number"
                       step="0.0001"
@@ -573,36 +573,36 @@ export default function NewFormulationProductPage() {
                       onChange={(e) =>
                         setNewItemForm({ ...newItemForm, cost_per_unit: e.target.value === "" ? "" : Number(e.target.value) })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">On hand</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">On hand</label>
                     <input
                       type="number"
                       value={newItemForm.quantity_on_hand}
                       onChange={(e) =>
                         setNewItemForm({ ...newItemForm, quantity_on_hand: e.target.value === "" ? "" : Number(e.target.value) })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-800">Par level (optional)</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-2">Par level (optional)</label>
                     <input
                       type="number"
                       value={newItemForm.par_level}
                       onChange={(e) =>
                         setNewItemForm({ ...newItemForm, par_level: e.target.value === "" ? "" : Number(e.target.value) })
                       }
-                      className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black"
+                      className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg"
                     />
                   </div>
                 </div>
                 {newItemError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {newItemError}
                   </p>
                 )}
@@ -610,14 +610,14 @@ export default function NewFormulationProductPage() {
                   <button
                     type="submit"
                     disabled={newItemSaving}
-                    className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:opacity-70"
+                    className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:opacity-70"
                   >
                     {newItemSaving ? "Saving…" : "Create & use"}
                   </button>
                   <button
                     type="button"
                     onClick={() => setNewItemFor(null)}
-                    className="text-xs text-black underline"
+                    className="text-xs text-fg underline"
                   >
                     Cancel
                   </button>

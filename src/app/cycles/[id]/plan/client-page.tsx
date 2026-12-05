@@ -178,7 +178,7 @@ export default function CyclePlanPage() {
   if (!cycle && !isLoading) {
     return (
       <AuthGuard>
-        <div className="mx-auto max-w-3xl text-sm text-red-600">
+        <div className="mx-auto max-w-3xl text-sm text-danger-600">
           Production cycle not found.
         </div>
       </AuthGuard>
@@ -628,11 +628,11 @@ export default function CyclePlanPage() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Cycle Planner
           </h1>
           {cycle && (
-            <p className="text-sm text-black">
+            <p className="text-sm text-fg">
               {isMiniLeaf && cycle.harvest_date
                 ? `Harvest: ${formatDate(cycle.harvest_date)}`
                 : `${formatDate(cycle.start_date)} – ${formatDate(cycle.end_date)}`}{" "}
@@ -643,14 +643,14 @@ export default function CyclePlanPage() {
             <div className="mt-2 flex items-center gap-2 text-xs">
               {cycle.raw_materials_deducted_at ? (
                 <>
-                  <span className="font-medium text-emerald-700">
+                  <span className="font-medium text-success-700">
                     Raw materials deducted ✓
                   </span>
                   <button
                     type="button"
                     disabled={undoingProduced}
                     onClick={handleUndoRawMaterials}
-                    className="font-medium text-amber-700 underline disabled:cursor-not-allowed disabled:opacity-60"
+                    className="font-medium text-warning-700 underline disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     {undoingProduced ? "Undoing…" : "Undo"}
                   </button>
@@ -660,7 +660,7 @@ export default function CyclePlanPage() {
                   type="button"
                   disabled={markingProduced}
                   onClick={handleMarkAsProduced}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {markingProduced ? "Marking…" : "Mark as Produced"}
                 </button>
@@ -668,7 +668,7 @@ export default function CyclePlanPage() {
             </div>
           )}
           {rawMaterialsError && (
-            <p className="mt-2 text-xs text-red-600" role="alert">
+            <p className="mt-2 text-xs text-danger-600" role="alert">
               {rawMaterialsError}
             </p>
           )}
@@ -676,18 +676,18 @@ export default function CyclePlanPage() {
 
         <section className="grid gap-4 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-1">
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Production targets
               </h2>
               {isMiniLeaf && productOptionsMiniLeaf.length === 0 && (
-                <p className="mb-2 text-[11px] text-amber-700">
+                <p className="mb-2 text-[11px] text-warning-700">
                   No microgreen products. Add products with &quot;Is Microgreen&quot; and variants in Products & BOM.
                 </p>
               )}
               <form onSubmit={handleTargetSubmit} className="space-y-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Product
                   </label>
                   <select
@@ -700,7 +700,7 @@ export default function CyclePlanPage() {
                         product_variant_id: "",
                       }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   >
                     <option value="">Select…</option>
                     {isMiniLeaf
@@ -718,7 +718,7 @@ export default function CyclePlanPage() {
                 </div>
                 {isMiniLeaf && targetForm.product_id && (
                   <div>
-                    <label className="mb-1 block font-medium text-zinc-800">
+                    <label className="mb-1 block font-medium text-fg-2">
                       Variant
                     </label>
                     <select
@@ -730,7 +730,7 @@ export default function CyclePlanPage() {
                           product_variant_id: e.target.value,
                         }))
                       }
-                      className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                     >
                       <option value="">Select…</option>
                       {(variantOptionsByProduct[targetForm.product_id] || []).map((v) => (
@@ -742,7 +742,7 @@ export default function CyclePlanPage() {
                   </div>
                 )}
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     {isMiniLeaf ? "Quantity to produce" : "Quantity to produce"}
                   </label>
                   <input
@@ -755,12 +755,12 @@ export default function CyclePlanPage() {
                       if (isMiniLeaf) setTargetForm((prev) => ({ ...prev, quantity_to_produce: v }));
                       else setTargetForm((prev) => ({ ...prev, target_units: v }));
                     }}
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 {isMiniLeaf && (
                   <div>
-                    <label className="mb-1 block font-medium text-zinc-800">
+                    <label className="mb-1 block font-medium text-fg-2">
                       Extra full trays (optional)
                     </label>
                     <input
@@ -773,19 +773,19 @@ export default function CyclePlanPage() {
                           extra_full_trays: e.target.value === "" ? "" : Number(e.target.value),
                         }))
                       }
-                      className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                      className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                     />
                   </div>
                 )}
                 {targetError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {targetError}
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={targetSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {targetSaving ? "Saving…" : "Save target"}
                 </button>
@@ -801,21 +801,21 @@ export default function CyclePlanPage() {
                     return (
                       <div
                         key={t.id}
-                        className="flex items-center justify-between rounded border border-zinc-100 bg-zinc-50 px-2 py-1"
+                        className="flex items-center justify-between rounded border border-line-soft bg-surface-muted px-2 py-1"
                       >
-                        <div className="text-[11px] text-zinc-800">
+                        <div className="text-[11px] text-fg-2">
                           {displayName} · {qty}
                           {t.extra_full_trays ? ` · +${t.extra_full_trays} trays` : ""}
                         </div>
                         <div className="flex gap-1">
-                          <button type="button" className="text-[11px] text-emerald-700 underline" onClick={() => handleEditTarget(t)}>Edit</button>
-                          <button type="button" className="text-[11px] text-red-600 underline" onClick={() => handleDeleteTarget(t.id)}>Remove</button>
+                          <button type="button" className="text-[11px] text-success-700 underline" onClick={() => handleEditTarget(t)}>Edit</button>
+                          <button type="button" className="text-[11px] text-danger-600 underline" onClick={() => handleDeleteTarget(t.id)}>Remove</button>
                         </div>
                       </div>
                     );
                   })
                 ) : (
-                  <p className="text-[11px] text-black">
+                  <p className="text-[11px] text-fg">
                     No production targets yet. Add targets to compute feasibility and plans.
                   </p>
                 )}
@@ -824,16 +824,16 @@ export default function CyclePlanPage() {
           </div>
 
           <div className="space-y-4 lg:col-span-2">
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-zinc-900">
+                <h2 className="text-sm font-semibold text-fg-1">
                   {isMiniLeaf ? "MiniLeaf plan" : "BotanIQals / Freeze dryer feasibility"}
                 </h2>
                 <button
                   type="button"
                   disabled={planSaving}
                   onClick={handleGeneratePlan}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-[11px] font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {planSaving ? "Generating…" : "Generate / Regenerate Plan"}
                 </button>
@@ -842,7 +842,7 @@ export default function CyclePlanPage() {
                 feasibility.mode === "MiniLeaf" ? (
                   <div className="space-y-2">
                     {feasibility.warning && (
-                      <p className="text-xs text-amber-700" role="status">{feasibility.warning}</p>
+                      <p className="text-xs text-warning-700" role="status">{feasibility.warning}</p>
                     )}
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Metric label="Harvest date" value={feasibility.harvest_date ? formatDate(feasibility.harvest_date) : "—"} />
@@ -850,7 +850,7 @@ export default function CyclePlanPage() {
                     </div>
                     {feasibility.minileafAggregate.length > 0 && (
                       <table className="min-w-full border-collapse text-left text-[11px]">
-                        <thead className="bg-zinc-50">
+                        <thead className="bg-surface-muted">
                           <tr>
                             <th className="px-2 py-1 font-medium">Microgreen</th>
                             <th className="px-2 py-1 font-medium">Total oz</th>
@@ -887,29 +887,29 @@ export default function CyclePlanPage() {
                   </div>
                 )
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Add production targets to compute feasibility and generate plan.
                 </p>
               )}
               {planError && (
-                <p className="mt-2 text-xs text-red-600" role="alert">
+                <p className="mt-2 text-xs text-danger-600" role="alert">
                   {planError}
                 </p>
               )}
               {planWarning && (
-                <p className="mt-2 text-xs text-amber-700" role="status">
+                <p className="mt-2 text-xs text-warning-700" role="status">
                   {planWarning}
                 </p>
               )}
             </div>
 
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Resource feasibility (inventory shortages)
               </h2>
               {shortages.length ? (
                 <table className="min-w-full border-collapse text-left">
-                  <thead className="bg-zinc-50 text-[11px] text-black">
+                  <thead className="bg-surface-muted text-[11px] text-fg">
                     <tr>
                       <th className="px-2 py-1 font-medium">Item</th>
                       <th className="px-2 py-1 font-medium">Required</th>
@@ -919,7 +919,7 @@ export default function CyclePlanPage() {
                   </thead>
                   <tbody>
                     {shortages.map((s) => (
-                      <tr key={s.id} className="border-b text-[11px] text-black">
+                      <tr key={s.id} className="border-b text-[11px] text-fg">
                         <td className="px-2 py-1">{s.name}</td>
                         <td className="px-2 py-1">
                           {s.required.toFixed(2)} {s.unit}
@@ -937,14 +937,14 @@ export default function CyclePlanPage() {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Shortages will appear once targets and BOMs are defined.
                 </p>
               )}
             </div>
 
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Cost, revenue, and gross profit
               </h2>
               {financials ? (
@@ -970,7 +970,7 @@ export default function CyclePlanPage() {
                     />
                   </div>
                   <table className="min-w-full border-collapse text-left">
-                    <thead className="bg-zinc-50 text-[11px] text-black">
+                    <thead className="bg-surface-muted text-[11px] text-fg">
                       <tr>
                         <th className="px-2 py-1 font-medium">Product</th>
                         <th className="px-2 py-1 font-medium">Target units</th>
@@ -979,7 +979,7 @@ export default function CyclePlanPage() {
                     </thead>
                     <tbody>
                     {financials.perProduct.map((p: any) => (
-                      <tr key={p.id} className="border-b text-[11px] text-black">
+                      <tr key={p.id} className="border-b text-[11px] text-fg">
                           <td className="px-2 py-1">{p.productName}</td>
                           <td className="px-2 py-1">{p.target_units}</td>
                           <td className="px-2 py-1">
@@ -991,21 +991,21 @@ export default function CyclePlanPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Financial projections appear once targets and BOMs are
                   configured.
                 </p>
               )}
             </div>
 
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Tray plan lines
               </h2>
               {planLines.length ? (
                 <div className="max-h-72 overflow-y-auto">
                   <table className="min-w-full border-collapse text-left">
-                    <thead className="bg-zinc-50 text-[11px] text-black">
+                    <thead className="bg-surface-muted text-[11px] text-fg">
                       <tr>
                         <th className="px-2 py-1 font-medium">Microgreen</th>
                         <th className="px-2 py-1 font-medium">Source product</th>
@@ -1024,7 +1024,7 @@ export default function CyclePlanPage() {
                         const mg = microgreens.find((m: any) => m.id === p.microgreen);
                         const product = products.find((pr: any) => pr.id === p.source_product);
                         return (
-                          <tr key={p.id} className="border-b text-[11px] text-black">
+                          <tr key={p.id} className="border-b text-[11px] text-fg">
                             <td className="px-2 py-1">{mg?.name ?? "-"}</td>
                             <td className="px-2 py-1">{product?.name ?? "-"}</td>
                             <td className="px-2 py-1">{p.run_number}</td>
@@ -1042,7 +1042,7 @@ export default function CyclePlanPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Generate a plan to see tray-level runs traceable back to
                   products.
                 </p>
@@ -1065,11 +1065,11 @@ function Metric({
   highlight?: boolean;
 }) {
   return (
-    <div className="rounded border border-zinc-200 bg-zinc-50 p-2">
-      <div className="text-[11px] text-black">{label}</div>
+    <div className="rounded border border-line bg-surface-muted p-2">
+      <div className="text-[11px] text-fg">{label}</div>
       <div
         className={`text-sm font-semibold ${
-          highlight ? "text-red-600" : "text-zinc-900"
+          highlight ? "text-danger-600" : "text-fg-1"
         }`}
       >
         {value}

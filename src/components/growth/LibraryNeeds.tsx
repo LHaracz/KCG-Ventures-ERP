@@ -106,7 +106,7 @@ export function NeedsSection({ data, item, reload, draft, business, productIds }
       {needs.length === 0 && <p className="text-xs">No needs listed.</p>}
       <ul className="space-y-2">
         {needs.map((n) => (
-          <li key={n.key} className="rounded-md border border-zinc-200 p-2 text-sm" data-testid="need-row">
+          <li key={n.key} className="rounded-md border border-line p-2 text-sm" data-testid="need-row">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-medium">{n.label}</span> <Chip tone="zinc">{KIND_LABEL[n.kind]}</Chip>{" "}
@@ -172,7 +172,7 @@ function AddNeedDialog({ onClose, onAdd }: { onClose: () => void; onAdd: (body: 
   const [v, setV] = useState({ label: "", kind: "photo", note: "" });
   return (
     <Dialog title="Add a need" onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <TextField name="need-label" label="What's needed" value={v.label} onChange={(x) => setV({ ...v, label: x })} required />
         <Select name="need-kind" label="Kind" value={v.kind} onChange={(x) => setV({ ...v, kind: x })} options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))} />
         <TextField name="need-note" label="Note (optional)" value={v.note} onChange={(x) => setV({ ...v, note: x })} />
@@ -217,7 +217,7 @@ export function AssetPicker({
   );
   return (
     <Dialog title={need ? `Attach an asset: ${need.label}` : "Attach an asset"} onClose={onClose} wide>
-      <div className="space-y-2 text-black">
+      <div className="space-y-2 text-fg">
         <div className="flex flex-wrap gap-2">
           <input aria-label="Search assets" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} w-48`} autoFocus />
           <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className={`${input} w-40`}>
@@ -235,10 +235,10 @@ export function AssetPicker({
           {list.length === 0 && <li className="text-xs">No assets match. Use Upload and attach instead.</li>}
           {list.map((a) => (
             <li key={a.id}>
-              <button type="button" className={`flex w-full items-center justify-between gap-2 rounded-md border border-zinc-200 p-2 text-left text-sm hover:bg-zinc-50 ${touch}`} onClick={() => onPick(a.id, also)}>
+              <button type="button" className={`flex w-full items-center justify-between gap-2 rounded-md border border-line p-2 text-left text-sm hover:bg-surface-muted ${touch}`} onClick={() => onPick(a.id, also)}>
                 <span>
                   <span className="font-medium">{a.title}</span>
-                  {a.source === "upload" && ["heic", "gif", "mp4", "mov"].includes(UPLOAD_MIME[a.mime_type ?? ""]?.kind ?? "") && <span className="ml-2 rounded bg-zinc-100 px-1 text-[11px]">{UPLOAD_MIME[a.mime_type ?? ""].kind.toUpperCase()}</span>}
+                  {a.source === "upload" && ["heic", "gif", "mp4", "mov"].includes(UPLOAD_MIME[a.mime_type ?? ""]?.kind ?? "") && <span className="ml-2 rounded bg-surface-strong px-1 text-[11px]">{UPLOAD_MIME[a.mime_type ?? ""].kind.toUpperCase()}</span>}
                   <span className="ml-2 text-[11px]">{categoryLabel(data.assetCategories, a.category)} · {a.asset_type}{a.product_names.length ? ` · ${a.product_names.join(", ")}` : ""}</span>
                 </span>
                 {a.status === "draft" && <Chip tone="amber">Draft</Chip>}
@@ -304,7 +304,7 @@ function UploadAttachDialog({ data, business, productIds, need, alsoCount, onClo
   };
   return (
     <Dialog title={`Upload and attach: ${need.label}`} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <div className="flex gap-4 text-sm">
           <label className="flex items-center gap-2"><input type="radio" checked={mode === "upload"} onChange={() => setMode("upload")} /> Upload a file</label>
@@ -313,7 +313,7 @@ function UploadAttachDialog({ data, business, productIds, need, alsoCount, onClo
         {mode === "upload" ? (
           <div>
             <input type="file" aria-label="File" accept={UPLOAD_ACCEPT} onChange={(e) => void chooseFile(e.target.files?.[0] ?? null)} className="text-sm" />
-            {fileError && <p className="text-xs text-red-700" role="alert">{fileError}</p>}
+            {fileError && <p className="text-xs text-danger-700" role="alert">{fileError}</p>}
             {busy && stage && (
               <p className="text-xs">
                 {stage.stage === "converting" ? "Making preview…" : stage.stage === "uploading" ? `Uploading${stage.progress !== undefined ? ` ${Math.round(stage.progress * 100)}%` : "…"}` : "Saving…"}
@@ -362,10 +362,10 @@ export function NeedsPanel({ data, reload, onClose }: { data: MarketingData; rel
         <p className={infoBox}>No library item lists any needs.</p>
       ) : (
         <table className="min-w-full text-left text-xs" data-testid="needs-panel">
-          <thead className="bg-zinc-50"><tr>{["Need", "Kind", "Posts", "Status", ""].map((h) => <th key={h || "a"} className="px-2 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+          <thead className="bg-surface-muted"><tr>{["Need", "Kind", "Posts", "Status", ""].map((h) => <th key={h || "a"} className="px-2 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
           <tbody>
             {groups.map((g) => (
-              <tr key={g.key} className="border-t border-zinc-100">
+              <tr key={g.key} className="border-t border-line-soft">
                 <td className="px-2 py-2"><span className="font-medium">{g.label}</span><div className="text-[11px]">{g.key}</div></td>
                 <td className="px-2 py-2">{KIND_LABEL[g.kind]}</td>
                 <td className="px-2 py-2">{g.count}</td>
@@ -412,9 +412,9 @@ function GroupApply({ data, group, op, onClose, onDone }: { data: MarketingData;
   if (picking) return <AssetPicker data={data} need={items[0]?.asset_needs.find((n) => n.key === group.key) ?? null} products={products} alsoCount={0} defaultAlso={false} onClose={onClose} onPick={(assetId) => onDone({ op: "attach", key: group.key, asset_id: assetId, item_ids: ids })} />;
   return (
     <Dialog title={`${op === "attach" ? "Attach an asset to" : "Unlink"}: ${group.label}`} onClose={onClose} wide>
-      <div className="space-y-2 text-black">
+      <div className="space-y-2 text-fg">
         <p className="text-xs">Choose the posts:</p>
-        <ul className="max-h-64 space-y-0.5 overflow-y-auto rounded-md border border-zinc-200 p-1">
+        <ul className="max-h-64 space-y-0.5 overflow-y-auto rounded-md border border-line p-1">
           {items.map((p) => (
             <li key={p.id}>
               <label className={`flex items-center gap-2 text-sm ${touch}`}>

@@ -13,7 +13,7 @@ import { addDays, isIsoDate } from "@/lib/growth/dates";
 export default function LaunchesPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <LaunchesInner />
       </Suspense>
     </AuthGuard>
@@ -52,11 +52,11 @@ function LaunchesInner() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">Launch Pipeline</h1>
-          <p className="text-sm text-black">A dated checklist for every new product, and when to order ingredients so the test batch isn&apos;t waiting on them.</p>
+          <h1 className="text-2xl font-semibold text-fg">Launch Pipeline</h1>
+          <p className="text-sm text-fg">A dated checklist for every new product, and when to order ingredients so the test batch isn&apos;t waiting on them.</p>
         </div>
         <button type="button" className={btnPrimary} onClick={() => setCreating(true)} disabled={!data}>
           New launch
@@ -68,13 +68,13 @@ function LaunchesInner() {
           {error}
         </p>
       )}
-      {!data && !error && <p className="text-xs text-black">Loading…</p>}
+      {!data && !error && <p className="text-xs text-fg">Loading…</p>}
 
       {data && tab === "launches" && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label htmlFor="launch-status" className="mb-1 block text-xs font-medium text-black">
+              <label htmlFor="launch-status" className="mb-1 block text-xs font-medium text-fg">
                 Status
               </label>
               <select id="launch-status" value={status} onChange={(e) => setStatus(e.target.value)} className={`${input} w-44`}>
@@ -89,13 +89,13 @@ function LaunchesInner() {
             <Checkbox name="mine" label="Mine (I own a task)" checked={mineOnly} onChange={setMineOnly} />
           </div>
           {rows.length === 0 ? (
-            <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">
+            <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">
               {data.rows.length === 0 ? "No launches yet. Start one with New launch." : "No launches match."}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-              <table className="min-w-full text-left text-xs text-black" data-testid="launches-table">
-                <thead className="bg-zinc-50">
+            <div className="overflow-x-auto rounded-md border border-line bg-surface">
+              <table className="min-w-full text-left text-xs text-fg" data-testid="launches-table">
+                <thead className="bg-surface-muted">
                   <tr>
                     <th className="px-3 py-2 font-semibold">Launch</th>
                     <th className="px-3 py-2 font-semibold">Product</th>
@@ -109,9 +109,9 @@ function LaunchesInner() {
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.launch.id} className="border-t border-zinc-100 align-top">
+                    <tr key={r.launch.id} className="border-t border-line-soft align-top">
                       <td className="px-3 py-2">
-                        <Link href={`/growth/launches/${r.launch.id}`} className="font-medium text-black underline">
+                        <Link href={`/growth/launches/${r.launch.id}`} className="font-medium text-fg underline">
                           {r.launch.name}
                         </Link>
                       </td>
@@ -124,7 +124,7 @@ function LaunchesInner() {
                       <td className="px-3 py-2">{r.next_task ? `${r.next_task.title} (${fmtDate(r.next_task.due_date)})` : "—"}</td>
                       <td className="px-3 py-2">
                         {fmtDate(r.earliest_test_batch_date)}
-                        {r.slip_days ? <span className="ml-1 font-medium text-red-700">+{r.slip_days} days</span> : null}
+                        {r.slip_days ? <span className="ml-1 font-medium text-danger-700">+{r.slip_days} days</span> : null}
                       </td>
                       <td className="px-3 py-2">
                         <RiskBadge risk={r.risk} />
@@ -135,22 +135,22 @@ function LaunchesInner() {
               </table>
             </div>
           )}
-          <p className="text-[11px] text-black">Sorted by target launch date. Risk: late when an open task is past due; at risk when the test batch would slip or a lead time is unknown.</p>
+          <p className="text-[11px] text-fg">Sorted by target launch date. Risk: late when an open task is past due; at risk when the test batch would slip or a lead time is unknown.</p>
         </section>
       )}
 
       {data && tab === "mine" && (
         <section className="space-y-2">
           {data.myTasks.length === 0 ? (
-            <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">You have no open launch tasks.</p>
+            <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">You have no open launch tasks.</p>
           ) : (
-            <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white">
+            <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface">
               {data.myTasks.map((t) => (
                 <li key={t.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm ${t.overdue ? "bg-red-50" : ""}`}>
                   <span>
                     <span className="font-medium">{t.title}</span> · <Link href={`/growth/launches/${t.launch_id}`} className="underline">{t.launch_name}</Link>
                   </span>
-                  <span className={t.overdue ? "font-medium text-red-700" : ""}>{t.due_date ? `Due ${fmtDate(t.due_date)}${t.overdue ? " (overdue)" : ""}` : "No due date"}</span>
+                  <span className={t.overdue ? "font-medium text-danger-700" : ""}>{t.due_date ? `Due ${fmtDate(t.due_date)}${t.overdue ? " (overdue)" : ""}` : "No due date"}</span>
                 </li>
               ))}
             </ul>
@@ -203,7 +203,7 @@ function NewLaunchDialog({ data, onClose }: { data: LaunchList; onClose: () => v
 
   return (
     <Dialog title="New launch" onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextField name="launch-name" label="Launch name" value={name} onChange={setName} required error={errors.name} />
         <Select
@@ -233,7 +233,7 @@ function NewLaunchDialog({ data, onClose }: { data: LaunchList; onClose: () => v
           <TextField name="launch-buffer" label="Buffer days" value={buffer} onChange={setBuffer} inputMode="numeric" error={errors.buffer_days} hint="Extra days between an ingredient arriving and the test batch (0 to 30)." />
         </div>
         <fieldset className="space-y-1">
-          <legend className="text-xs font-semibold text-black">Start from</legend>
+          <legend className="text-xs font-semibold text-fg">Start from</legend>
           {(
             [
               ["default", "Default checklist"],
@@ -241,7 +241,7 @@ function NewLaunchDialog({ data, onClose }: { data: LaunchList; onClose: () => v
               ["blank", "Blank"],
             ] as const
           ).map(([v, l]) => (
-            <label key={v} className="flex items-center gap-2 text-sm text-black">
+            <label key={v} className="flex items-center gap-2 text-sm text-fg">
               <input type="radio" name="start-from" checked={startFrom === v} onChange={() => setStartFrom(v)} disabled={v === "duplicate" && data.rows.length === 0} />
               {l}
             </label>

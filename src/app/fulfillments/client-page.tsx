@@ -35,7 +35,7 @@ const flaggedBadgeClassName =
   "inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium text-white";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function formatOrderTotal(amount: number, currencyCode: string): string {
   try {
@@ -157,8 +157,8 @@ export default function FulfillmentsPage() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-6">
         <section>
-          <h1 className="mb-2 text-2xl font-semibold text-zinc-900">Fulfillments</h1>
-          <p className="text-sm text-black">
+          <h1 className="mb-2 text-2xl font-semibold text-fg-1">Fulfillments</h1>
+          <p className="text-sm text-fg">
             Unfulfilled Shopify orders, oldest first, with product weight for label
             planning.
           </p>
@@ -170,7 +170,7 @@ export default function FulfillmentsPage() {
         <section>
           <Link
             href="/fulfillments/shipping-assignments"
-            className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700"
+            className="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800"
           >
             Shipping Assignments
             <span className="rounded-full bg-white/25 px-2 py-0.5 text-xs" title="Orders picked and not yet fulfilled">
@@ -179,35 +179,35 @@ export default function FulfillmentsPage() {
           </Link>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Setup</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Setup</h2>
           <div className="flex flex-wrap gap-2">
             <FeatureLink feature="fulfillment.setup"
               href="/fulfillments/package-presets"
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
             >
               Packaging Setup
             </FeatureLink>
             <FeatureLink feature="fulfillment.setup"
               href="/fulfillments/settings"
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Fulfillments Settings
             </FeatureLink>
             <FeatureLink feature="fulfillment.setup"
               href="/settings/shipping-methods"
-              className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             >
               Shipping Methods
             </FeatureLink>
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Filter &amp; Sort</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Filter &amp; Sort</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             <div>
-              <label htmlFor="fulfillments-order-filter" className="mb-1 block text-xs font-medium text-zinc-800">Order #</label>
+              <label htmlFor="fulfillments-order-filter" className="mb-1 block text-xs font-medium text-fg-2">Order #</label>
               <input
                 id="fulfillments-order-filter"
                 value={orderIdFilter}
@@ -217,7 +217,7 @@ export default function FulfillmentsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Customer</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Customer</label>
               <input
                 value={customerFilter}
                 onChange={(e) => setCustomerFilter(e.target.value)}
@@ -226,7 +226,7 @@ export default function FulfillmentsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Created after</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Created after</label>
               <input
                 type="date"
                 value={dateAfter}
@@ -235,7 +235,7 @@ export default function FulfillmentsPage() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Created before</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Created before</label>
               <input
                 type="date"
                 value={dateBefore}
@@ -244,7 +244,7 @@ export default function FulfillmentsPage() {
               />
             </div>
             <div>
-              <label htmlFor="fulfillments-status-filter" className="mb-1 block text-xs font-medium text-zinc-800">Status</label>
+              <label htmlFor="fulfillments-status-filter" className="mb-1 block text-xs font-medium text-fg-2">Status</label>
               <select
                 id="fulfillments-status-filter"
                 value={statusFilter}
@@ -264,7 +264,7 @@ export default function FulfillmentsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-zinc-800">Sort by Order #</label>
+              <label className="mb-1 block text-xs font-medium text-fg-2">Sort by Order #</label>
               <select
                 value={sortDirection}
                 onChange={(e) => setSortDirection(e.target.value as "asc" | "desc")}
@@ -277,21 +277,21 @@ export default function FulfillmentsPage() {
           </div>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           {ordersLoading ? (
-            <p className="text-xs text-black">Loading unfulfilled orders…</p>
+            <p className="text-xs text-fg">Loading unfulfilled orders…</p>
           ) : ordersError ? (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {ordersError}
             </p>
           ) : orders.length === 0 ? (
-            <p className="text-xs text-black">No unfulfilled orders right now.</p>
+            <p className="text-xs text-fg">No unfulfilled orders right now.</p>
           ) : visibleOrders.length === 0 ? (
-            <p className="text-xs text-black">No orders match the current filters.</p>
+            <p className="text-xs text-fg">No orders match the current filters.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-xs">
-                <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2 font-medium">Order</th>
                     <th className="px-3 py-2 font-medium">Date</th>
@@ -308,15 +308,15 @@ export default function FulfillmentsPage() {
                   {visibleOrders.map((o) => {
                     const badge = fulfillmentStatusBadge(o.status);
                     return (
-                      <tr key={o.orderId} className="border-b border-zinc-100">
-                        <td className="px-3 py-2 font-medium text-zinc-900">{o.name}</td>
-                        <td className="px-3 py-2 text-zinc-700">{formatDate(o.createdAt)}</td>
-                        <td className="px-3 py-2 text-zinc-700">{o.customerName}</td>
-                        <td className="px-3 py-2 text-zinc-700">{o.itemCount}</td>
-                        <td className="px-3 py-2 text-zinc-700">
+                      <tr key={o.orderId} className="border-b border-line-soft">
+                        <td className="px-3 py-2 font-medium text-fg-1">{o.name}</td>
+                        <td className="px-3 py-2 text-fg-3">{formatDate(o.createdAt)}</td>
+                        <td className="px-3 py-2 text-fg-3">{o.customerName}</td>
+                        <td className="px-3 py-2 text-fg-3">{o.itemCount}</td>
+                        <td className="px-3 py-2 text-fg-3">
                           {o.totalProductWeightOz.toFixed(1)} oz
                         </td>
-                        <td className="px-3 py-2 text-zinc-700">
+                        <td className="px-3 py-2 text-fg-3">
                           {formatOrderTotal(o.totalPrice, o.currencyCode)}
                         </td>
                         <td className="px-3 py-2">
@@ -331,16 +331,16 @@ export default function FulfillmentsPage() {
                             <span className={badge.className}>{badge.label}</span>
                           )}
                           {o.needsNewLabel && (
-                            <span className="ml-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-black" data-testid="needs-new-label">
+                            <span className="ml-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg" data-testid="needs-new-label">
                               Needs new label
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-2 font-medium text-zinc-900">{o.boxLabel ?? ""}</td>
+                        <td className="px-3 py-2 font-medium text-fg-1">{o.boxLabel ?? ""}</td>
                         <td className="px-3 py-2">
                           <Link
                             href={`/fulfillments/${o.orderId}`}
-                            className="text-[11px] font-medium text-emerald-700 underline"
+                            className="text-[11px] font-medium text-success-700 underline"
                           >
                             View
                           </Link>

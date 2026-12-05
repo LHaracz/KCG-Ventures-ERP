@@ -802,29 +802,29 @@ export default function CyclesPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">
               Production Cycles & Planner
             </h1>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-fg-muted">
               Define production windows and navigate to detailed planners for
               feasibility, shortages, and tray plans.
             </p>
           </div>
           <FeatureLink feature="production.optimization"
             href="/production-optimization"
-            className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700"
+            className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800"
           >
             Run BotanIQals Optimization
           </FeatureLink>
         </header>
 
-        <section className="max-w-xl rounded-md border border-zinc-200 bg-white p-4 text-xs">
-          <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+        <section className="max-w-xl rounded-md border border-line bg-surface p-4 text-xs">
+          <h2 className="mb-2 text-sm font-semibold text-fg-1">
             Create cycle
           </h2>
           <form onSubmit={handleSubmit} className="space-y-2">
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Business type
               </label>
               <select
@@ -835,7 +835,7 @@ export default function CyclesPage() {
                     business_type: e.target.value as BusinessType,
                   }))
                 }
-                className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               >
                 <option value="MiniLeaf">MiniLeaf</option>
                 <option value="BotanIQals">BotanIQals</option>
@@ -844,8 +844,8 @@ export default function CyclesPage() {
 
             {form.business_type === "MiniLeaf" ? (
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">
-                  Harvest date <span className="text-red-600">*</span>
+                <label className="mb-1 block font-medium text-fg-2">
+                  Harvest date <span className="text-danger-600">*</span>
                 </label>
                 <input
                   type="date"
@@ -857,14 +857,14 @@ export default function CyclesPage() {
                       harvest_date: e.target.value,
                     }))
                   }
-                  className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 />
               </div>
             ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
-                    Start date <span className="text-red-600">*</span>
+                  <label className="mb-1 block font-medium text-fg-2">
+                    Start date <span className="text-danger-600">*</span>
                   </label>
                   <input
                     type="date"
@@ -876,12 +876,12 @@ export default function CyclesPage() {
                         start_date: e.target.value,
                       }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
-                    End date <span className="text-red-600">*</span>
+                  <label className="mb-1 block font-medium text-fg-2">
+                    End date <span className="text-danger-600">*</span>
                   </label>
                   <input
                     type="date"
@@ -893,14 +893,14 @@ export default function CyclesPage() {
                         end_date: e.target.value,
                       }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Status
               </label>
               <select
@@ -911,7 +911,7 @@ export default function CyclesPage() {
                     status: e.target.value as CycleForm["status"],
                   }))
                 }
-                className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               >
                 <option value="draft">Draft</option>
                 <option value="planned">Planned</option>
@@ -919,33 +919,33 @@ export default function CyclesPage() {
               </select>
             </div>
             {error && (
-              <p className="text-xs text-red-600" role="alert">
+              <p className="text-xs text-danger-600" role="alert">
                 {error}
               </p>
             )}
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {saving ? "Creating…" : "Create cycle"}
             </button>
           </form>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">
             Existing Cycles
           </h2>
 
-          <div className="mb-3 flex gap-1 border-b border-zinc-200">
+          <div className="mb-3 flex gap-1 border-b border-line">
             <button
               type="button"
               onClick={() => setActiveTab("in_progress")}
               className={`-mb-px border-b-2 px-3 py-2 text-xs font-medium ${
                 activeTab === "in_progress"
-                  ? "border-emerald-600 text-emerald-700"
-                  : "border-transparent text-zinc-600 hover:text-zinc-900"
+                  ? "border-emerald-600 text-success-700"
+                  : "border-transparent text-fg-muted hover:text-fg-1"
               }`}
             >
               In Progress ({inProgressCycleRows.length})
@@ -955,8 +955,8 @@ export default function CyclesPage() {
               onClick={() => setActiveTab("completed")}
               className={`-mb-px border-b-2 px-3 py-2 text-xs font-medium ${
                 activeTab === "completed"
-                  ? "border-emerald-600 text-emerald-700"
-                  : "border-transparent text-zinc-600 hover:text-zinc-900"
+                  ? "border-emerald-600 text-success-700"
+                  : "border-transparent text-fg-muted hover:text-fg-1"
               }`}
             >
               Completed ({completedCycleRows.length})
@@ -964,10 +964,10 @@ export default function CyclesPage() {
           </div>
 
           {isLoading ? (
-            <p className="text-xs text-black">Loading cycles…</p>
+            <p className="text-xs text-fg">Loading cycles…</p>
           ) : activeTab === "in_progress" ? (
             inProgressCycleRows.length === 0 ? (
-              <p className="text-xs text-black">
+              <p className="text-xs text-fg">
                 No cycles in progress. Create a cycle to begin planning
                 feasibility and tray runs.
               </p>
@@ -987,7 +987,7 @@ export default function CyclesPage() {
               </>
             )
           ) : completedCycleRows.length === 0 ? (
-            <p className="text-xs text-black">No completed cycles yet.</p>
+            <p className="text-xs text-fg">No completed cycles yet.</p>
           ) : (
             <>
               <CyclesTable
@@ -1006,13 +1006,13 @@ export default function CyclesPage() {
         </section>
 
         {batchDetailRows.length > 0 && (
-          <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+          <section className="rounded-md border border-line bg-surface p-4 text-xs">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">
               BotanIQals batch details
             </h2>
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left">
-                <thead className="bg-zinc-50 text-[11px] text-black">
+                <thead className="bg-surface-muted text-[11px] text-fg">
                   <tr>
                     <th className="px-2 py-1 font-medium">Cycle</th>
                     <th className="px-2 py-1 font-medium">Product</th>
@@ -1025,7 +1025,7 @@ export default function CyclesPage() {
                 </thead>
                 <tbody>
                   {batchDetailRows.map((row: any, idx: number) => (
-                    <tr key={`${row.cycleId}-${idx}`} className="border-b text-[11px] text-black">
+                    <tr key={`${row.cycleId}-${idx}`} className="border-b text-[11px] text-fg">
                       <td className="px-2 py-1">{row.cycleLabel}</td>
                       <td className="px-2 py-1">{row.productName}</td>
                       <td className="px-2 py-1">
@@ -1042,10 +1042,10 @@ export default function CyclesPage() {
                         <span
                           className={
                             row.complianceLabel === "Clear"
-                              ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800"
+                              ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-success-800"
                               : row.complianceLabel === "—"
-                                ? "text-zinc-400"
-                                : "rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-800"
+                                ? "text-fg-faint"
+                                : "rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-warning-800"
                           }
                         >
                           {row.complianceLabel}
@@ -1061,63 +1061,63 @@ export default function CyclesPage() {
 
         {complianceCheck && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-lg rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">Compliance Check</h2>
-              <p className="mt-1 text-xs text-zinc-600">{complianceCheck.draft.cycleLabel}</p>
+            <div className="w-full max-w-lg rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">Compliance Check</h2>
+              <p className="mt-1 text-xs text-fg-muted">{complianceCheck.draft.cycleLabel}</p>
 
               <div className="mt-3 space-y-3">
                 {complianceCheck.loading ? (
-                  <p className="text-xs text-black">Checking compliance logs…</p>
+                  <p className="text-xs text-fg">Checking compliance logs…</p>
                 ) : complianceCheck.loadError ? (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {complianceCheck.loadError}
                   </p>
                 ) : complianceCheck.warnings && complianceCheck.warnings.length === 0 ? (
                   <>
-                    <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800">
+                    <p className="rounded-md border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm font-medium text-success-800">
                       Clear — no compliance warnings for this cycle.
                     </p>
                     {complianceCheck.coaPolicyNotSet.length > 0 && (
-                      <p className="text-xs text-black" data-testid="coa-policy-not-set">
+                      <p className="text-xs text-fg" data-testid="coa-policy-not-set">
                         COA policy not set for: {complianceCheck.coaPolicyNotSet.join(", ")}
                       </p>
                     )}
                   </>
                 ) : complianceCheck.warnings ? (
                   <>
-                    <p className="text-sm font-semibold text-amber-800">
+                    <p className="text-sm font-semibold text-warning-800">
                       Warnings ({complianceCheck.warnings.length})
                     </p>
-                    <ul className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                    <ul className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-warning-900">
                       {complianceCheck.warnings.map((w) => (
                         <li key={w.key}>• {w.message}</li>
                       ))}
                     </ul>
                     {complianceCheck.coaPolicyNotSet.length > 0 && (
-                      <p className="text-xs text-black" data-testid="coa-policy-not-set">
+                      <p className="text-xs text-fg" data-testid="coa-policy-not-set">
                         COA policy not set for: {complianceCheck.coaPolicyNotSet.join(", ")}
                       </p>
                     )}
-                    <p className="text-xs text-zinc-600">
+                    <p className="text-xs text-fg-muted">
                       This doesn&rsquo;t block completion — acknowledge it to continue.
                     </p>
                     <YouName label="Acknowledged by" />
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-zinc-800">Note</label>
+                      <label className="mb-1 block text-xs font-medium text-fg-2">Note</label>
                       <textarea
                         value={complianceCheck.acknowledgedNote}
                         onChange={(e) =>
                           setComplianceCheck((prev) => (prev ? { ...prev, acknowledgedNote: e.target.value } : prev))
                         }
                         rows={2}
-                        className="w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black shadow-sm"
+                        className="w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
                       />
                     </div>
                   </>
                 ) : null}
 
                 {complianceCheck.saveError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {complianceCheck.saveError}
                   </p>
                 )}
@@ -1128,7 +1128,7 @@ export default function CyclesPage() {
                   type="button"
                   onClick={() => setComplianceCheck(null)}
                   disabled={complianceCheck.saving}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   Cancel
                 </button>
@@ -1136,7 +1136,7 @@ export default function CyclesPage() {
                   type="button"
                   onClick={handleContinueFromComplianceCheck}
                   disabled={complianceCheck.loading || !!complianceCheck.loadError || complianceCheck.saving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {complianceCheck.saving ? "Saving…" : "Continue"}
                 </button>
@@ -1147,22 +1147,22 @@ export default function CyclesPage() {
 
         {completionDraft && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-xl rounded-md border border-zinc-200 bg-white p-4">
-              <h2 className="text-sm font-semibold text-zinc-900">
+            <div className="w-full max-w-xl rounded-md border border-line bg-surface p-4">
+              <h2 className="text-sm font-semibold text-fg-1">
                 Complete production with actual output
               </h2>
-              <p className="mt-1 text-xs text-zinc-600">
+              <p className="mt-1 text-xs text-fg-muted">
                 {completionDraft.cycleLabel}
               </p>
               <div className="mt-3 space-y-2">
                 {completionDraft.productActuals.map((line) => (
                   <div key={line.productId} className="grid grid-cols-12 items-center gap-2 text-xs">
                     <div className="col-span-7">
-                      <p className="font-medium text-zinc-900">{line.productName}</p>
-                      <p className="text-zinc-600">Planned: {line.plannedQty}</p>
+                      <p className="font-medium text-fg-1">{line.productName}</p>
+                      <p className="text-fg-muted">Planned: {line.plannedQty}</p>
                     </div>
                     <label className="col-span-5">
-                      <span className="mb-1 block text-zinc-700">Actual produced</span>
+                      <span className="mb-1 block text-fg-3">Actual produced</span>
                       <input
                         type="number"
                         min={0}
@@ -1182,7 +1182,7 @@ export default function CyclesPage() {
                               : prev,
                           )
                         }
-                        className="w-full rounded-md border border-zinc-300 px-2 py-1.5 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                        className="w-full rounded-md border border-line-strong px-2 py-1.5 shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                       />
                     </label>
                   </div>
@@ -1192,14 +1192,14 @@ export default function CyclesPage() {
                 <button
                   type="button"
                   onClick={() => setCompletionDraft(null)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={submitCompletionDraft}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
                 >
                   Submit actuals and complete
                 </button>
@@ -1214,18 +1214,18 @@ export default function CyclesPage() {
             onClick={() => setActionsFor(null)}
           >
             <div
-              className="w-full max-w-xs rounded-md border border-zinc-200 bg-white p-3"
+              className="w-full max-w-xs rounded-md border border-line bg-surface p-3"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="mb-2 flex items-center justify-between px-1">
-                <h2 className="text-sm font-semibold text-black">
+                <h2 className="text-sm font-semibold text-fg">
                   Cycle {String(actionsFor.cycle.id).slice(0, 8)}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setActionsFor(null)}
                   aria-label="Close"
-                  className="text-zinc-500 hover:text-zinc-700"
+                  className="text-fg-subtle hover:text-fg-3"
                 >
                   ✕
                 </button>
@@ -1235,7 +1235,7 @@ export default function CyclesPage() {
                   <Link
                     href={`/cycles/${actionsFor.cycle.id}/plan`}
                     onClick={() => setActionsFor(null)}
-                    className="block rounded-md px-3 py-2 text-sm font-medium text-black hover:bg-zinc-50"
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted"
                   >
                     Open Planner
                   </Link>
@@ -1250,7 +1250,7 @@ export default function CyclesPage() {
                           handleUndoMarkAsProduced(actionsFor.cycle);
                           setActionsFor(null);
                         }}
-                        className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         {undoingProducedCycleId === actionsFor.cycle.id
                           ? "Undoing…"
@@ -1264,7 +1264,7 @@ export default function CyclesPage() {
                           handleMarkAsProduced(actionsFor.cycle);
                           setActionsFor(null);
                         }}
-                        className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                       >
                         {markingProducedCycleId === actionsFor.cycle.id
                           ? "Marking…"
@@ -1278,7 +1278,7 @@ export default function CyclesPage() {
                         beginCompleteProduction(actionsFor.cycle);
                         setActionsFor(null);
                       }}
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {completingCycleId === actionsFor.cycle.id
                         ? "Completing…"
@@ -1290,7 +1290,7 @@ export default function CyclesPage() {
                         openDeleteConfirm(actionsFor.cycle);
                         setActionsFor(null);
                       }}
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-zinc-50"
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm font-medium text-danger-600 hover:bg-surface-muted"
                     >
                       Delete
                     </button>
@@ -1300,7 +1300,7 @@ export default function CyclesPage() {
                   <Link
                     href={`/cycles/${actionsFor.cycle.id}/summary`}
                     onClick={() => setActionsFor(null)}
-                    className="block rounded-md px-3 py-2 text-sm font-medium text-black hover:bg-zinc-50"
+                    className="block rounded-md px-3 py-2 text-sm font-medium text-fg hover:bg-surface-muted"
                   >
                     View Production
                   </Link>
@@ -1316,13 +1316,13 @@ export default function CyclesPage() {
             onClick={() => setDeleteConfirm(null)}
           >
             <div
-              className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4"
+              className="w-full max-w-md rounded-md border border-line bg-surface p-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-sm font-semibold text-zinc-900">
+              <h2 className="text-sm font-semibold text-fg-1">
                 Delete this production cycle?
               </h2>
-              <p className="mt-2 text-xs text-zinc-700">
+              <p className="mt-2 text-xs text-fg-3">
                 You&apos;re about to permanently delete cycle {deleteConfirm.cycleLabel},
                 including its targets and planner data. This can&apos;t be undone.
               </p>
@@ -1330,7 +1330,7 @@ export default function CyclesPage() {
                 <button
                   type="button"
                   onClick={() => setDeleteConfirm(null)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
                 >
                   Keep Cycle
                 </button>
@@ -1356,14 +1356,14 @@ export default function CyclesPage() {
               role="dialog"
               aria-modal="true"
               aria-label="Confirm batches"
-              className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4 text-black"
+              className="w-full max-w-md rounded-md border border-line bg-surface p-4 text-fg"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-sm font-semibold text-black">Create these batches?</h2>
+              <h2 className="text-sm font-semibold text-fg">Create these batches?</h2>
               {batchConfirm.lines.length === 0 ? (
-                <p className="mt-2 text-sm text-black">No product has an actual quantity above 0, so no batch will be created.</p>
+                <p className="mt-2 text-sm text-fg">No product has an actual quantity above 0, so no batch will be created.</p>
               ) : (
-                <ul className="mt-2 space-y-1 text-sm text-black" data-testid="batch-confirm-list">
+                <ul className="mt-2 space-y-1 text-sm text-fg" data-testid="batch-confirm-list">
                   {batchConfirm.lines.map((line) => (
                     <li key={line.productId}>
                       <span className="font-semibold">
@@ -1374,22 +1374,22 @@ export default function CyclesPage() {
                   ))}
                 </ul>
               )}
-              {batchConfirm.error && <p className="mt-2 text-xs text-red-700">{batchConfirm.error} The codes will be assigned when you confirm.</p>}
-              <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-black ring-1 ring-amber-300">
+              {batchConfirm.error && <p className="mt-2 text-xs text-danger-700">{batchConfirm.error} The codes will be assigned when you confirm.</p>}
+              <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs text-fg ring-1 ring-amber-300">
                 Completed productions cannot be reopened. Fix quantity mistakes with a batch count.
               </p>
               <div className="mt-4 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setBatchConfirm(null)}
-                  className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={confirmBatches}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
                 >
                   Confirm and complete
                 </button>
@@ -1418,7 +1418,7 @@ function PaginationControls({
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalItems);
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-600">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-fg-muted">
       <span>
         Showing {start}-{end} of {totalItems}
       </span>
@@ -1427,7 +1427,7 @@ function PaginationControls({
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           Previous
         </button>
@@ -1438,8 +1438,8 @@ function PaginationControls({
             onClick={() => onPageChange(p)}
             className={`rounded-md px-2 py-1 font-medium ${
               p === page
-                ? "bg-emerald-600 text-white"
-                : "border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50"
+                ? "bg-emerald-700 text-white"
+                : "border border-line-strong bg-surface text-fg-2 hover:bg-surface-muted"
             }`}
           >
             {p}
@@ -1449,7 +1449,7 @@ function PaginationControls({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           Next
         </button>
@@ -1470,7 +1470,7 @@ function CyclesTable({
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full border-collapse text-left text-xs">
-        <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+        <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
           <tr>
             <th className="px-3 py-2 font-medium">Actions</th>
             <th className="px-3 py-2 font-medium">Production Cycle</th>
@@ -1486,12 +1486,12 @@ function CyclesTable({
             const badge = feasibilityBadge(feasibility);
             const isProduced = Boolean(cycle.raw_materials_deducted_at);
             return (
-              <tr key={cycle.id} className="border-b border-zinc-100">
+              <tr key={cycle.id} className="border-b border-line-soft">
                 <td className="px-3 py-2">
                   <button
                     type="button"
                     onClick={() => onOpenActions(cycle)}
-                    className="inline-flex items-center rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-black shadow-sm hover:bg-zinc-50"
+                    className="inline-flex items-center rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg shadow-sm hover:bg-surface-muted"
                   >
                     Actions
                   </button>
@@ -1500,20 +1500,20 @@ function CyclesTable({
                   <Link
                     href={tab === "completed" ? `/cycles/${cycle.id}/summary` : `/cycles/${cycle.id}/plan`}
                     title={cycle.id}
-                    className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-zinc-800"
+                    className="inline-flex items-center rounded-md bg-inverse px-2.5 py-1 text-[11px] font-medium text-white hover:bg-inverse-hover"
                   >
                     {String(cycle.id).slice(0, 8)}
                   </Link>
                   {tab === "in_progress" && isProduced && (
                     <div className="mt-1">
-                      <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
+                      <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-success-800">
                         Produced
                       </span>
                     </div>
                   )}
                 </td>
-                <td className="px-3 py-2 text-zinc-700">{formatDate(cycle.start_date)}</td>
-                <td className="px-3 py-2 text-zinc-700">{formatDate(cycle.end_date)}</td>
+                <td className="px-3 py-2 text-fg-3">{formatDate(cycle.start_date)}</td>
+                <td className="px-3 py-2 text-fg-3">{formatDate(cycle.end_date)}</td>
                 <td className="px-3 py-2">
                   <span
                     className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
@@ -1521,13 +1521,13 @@ function CyclesTable({
                     {badge.label}
                   </span>
                 </td>
-                <td className="px-3 py-2 text-zinc-700">
+                <td className="px-3 py-2 text-fg-3">
                   {isMiniLeaf ? "MiniLeaf" : "BotanIQals"}
                 </td>
-                <td className="px-3 py-2 text-zinc-700">
+                <td className="px-3 py-2 text-fg-3">
                   {targetCount} target{targetCount === 1 ? "" : "s"}
                   {shortageCount > 0 && (
-                    <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-800">
+                    <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-800">
                       {shortageCount} shortage{shortageCount === 1 ? "" : "s"}
                     </span>
                   )}

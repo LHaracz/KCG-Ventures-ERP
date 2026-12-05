@@ -12,7 +12,7 @@ import type { RetailBootstrap } from "@/lib/retail/service";
 export default function NewInvoicePage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <NewInvoiceInner />
       </Suspense>
     </AuthGuard>
@@ -47,11 +47,11 @@ function NewInvoiceInner() {
   }, [user, fromId, retailerId]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 text-black">
+    <div className="mx-auto max-w-6xl space-y-4 text-fg">
       <BackToRetail tab="invoices" />
       <div>
-        <h1 className="text-2xl font-semibold text-black">{mode?.kind === "duplicate" ? `New invoice (copy of ${mode.source.invoice_number})` : "New invoice"}</h1>
-        <p className="text-sm text-black">
+        <h1 className="text-2xl font-semibold text-fg">{mode?.kind === "duplicate" ? `New invoice (copy of ${mode.source.invoice_number})` : "New invoice"}</h1>
+        <p className="text-sm text-fg">
           {mode?.kind === "duplicate"
             ? "Lines, terms, addresses and notes are copied. Enter the Shopify order number; the dates start as today."
             : "Invoices are documents only: they don't create Shopify orders or change inventory."}
@@ -62,7 +62,7 @@ function NewInvoiceInner() {
           {error}
         </p>
       )}
-      {!error && (!boot || !mode) && <p className="text-xs text-black">Loading…</p>}
+      {!error && (!boot || !mode) && <p className="text-xs text-fg">Loading…</p>}
       {boot && mode && <InvoiceForm boot={boot} mode={mode} />}
     </div>
   );

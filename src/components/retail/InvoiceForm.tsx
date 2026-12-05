@@ -66,7 +66,7 @@ import {
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <p className="p-4 text-xs text-black">Loading preview…</p>,
+  loading: () => <p className="p-4 text-xs text-fg">Loading preview…</p>,
 });
 
 type LineDraft = { key: string; product_id: string; description: string; quantity: string; unit: string; unit_price: string; save: boolean };
@@ -393,7 +393,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
   const orderLink = orderCheck?.conflict ? `/fulfillment/retail/invoices/${orderCheck.conflict.id}` : null;
 
   return (
-    <div className="space-y-4 text-black">
+    <div className="space-y-4 text-fg">
       <ErrorSummary message={message} errors={errors} />
 
       <section className={`${card} space-y-3`}>
@@ -439,7 +439,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
               hint={ORDER_NUMBER_HELP}
             />
             {orderCheck?.conflict && !e("order_number") && (
-              <p className="mt-1 text-[11px] text-red-700" role="alert">
+              <p className="mt-1 text-[11px] text-danger-700" role="alert">
                 {orderCheck.message}{" "}
                 {orderLink && (
                   <Link href={orderLink} className="underline">
@@ -502,7 +502,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
         <FieldError msg={e("lines")} />
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-xs">
-            <thead className="bg-zinc-50">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className="px-1 py-2 font-semibold">Product</th>
                 <th className="px-1 py-2 font-semibold">Description</th>
@@ -522,7 +522,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
                 const differs = !consignment && l.product_id && toDecimal(l.unit_price) && (list === null || new Decimal(list).toFixed() !== toDecimal(l.unit_price)!.toFixed());
                 const lineErrs = ["product_id", "description", "quantity", "unit", "unit_price"].map((k) => e(`lines.${n}.${k}`)).filter(Boolean);
                 return (
-                  <tr key={l.key} className="border-t border-zinc-100 align-top">
+                  <tr key={l.key} className="border-t border-line-soft align-top">
                     <td className="px-1 py-1.5">
                       <select aria-label={`Line ${n} product`} value={l.product_id} onChange={(ev) => chooseProduct(l.key, ev.target.value)} className={`${input} w-48`}>
                         {productOptions(l.product_id).map((o) => (
@@ -565,7 +565,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
                         </button>
                       </div>
                       {lineErrs.length > 0 && (
-                        <ul className="mt-1 text-[11px] text-red-700" role="alert">
+                        <ul className="mt-1 text-[11px] text-danger-700" role="alert">
                           {lineErrs.map((m) => (
                             <li key={m}>{m}</li>
                           ))}
@@ -611,7 +611,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
           <Row label="Subtotal" value={formatMoney(totals.subtotal)} />
           {toDecimal(totals.deliveryFee)?.gt(0) && <Row label="Delivery fee" value={formatMoney(totals.deliveryFee)} />}
           {!taxExempt && toDecimal(taxRate)?.gt(0) && <Row label={`Tax (${new Decimal(taxRate).toFixed()}%)`} value={formatMoney(totals.tax)} />}
-          <div className="mt-1 border-t border-zinc-200 pt-1">
+          <div className="mt-1 border-t border-line pt-1">
             <Row label={consignment ? "Total consigned value (retail)" : "Total"} value={formatMoney(totals.total)} bold />
           </div>
           <p className="pt-1 text-[11px]">The saved totals are calculated by the database the same way.</p>
@@ -646,7 +646,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
         </div>
       )}
 
-      <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 bg-white py-3">
+      <div className="sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface py-3">
         <p className="text-xs">
           {editing ? (
             <>
@@ -671,8 +671,8 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
 
       {preview && (
         <Dialog title="Preview (not saved)" onClose={closePreview} wide>
-          <p className="mb-2 text-xs text-black">This is how the PDF will look. Nothing is saved{editing ? "" : " and no invoice number is used"} until you save.</p>
-          <div className="h-[70vh] overflow-hidden rounded-md border border-zinc-200">
+          <p className="mb-2 text-xs text-fg">This is how the PDF will look. Nothing is saved{editing ? "" : " and no invoice number is used"} until you save.</p>
+          <div className="h-[70vh] overflow-hidden rounded-md border border-line">
             <PdfViewer fileUrl={preview} />
           </div>
         </Dialog>

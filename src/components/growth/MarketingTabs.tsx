@@ -118,7 +118,7 @@ export function ProductsTab({ data, reload }: TabProps) {
     if (!key) return;
     void signedAssetUrlsApi(key.split(","), false, "thumb").then((r) => setThumbs(r.urls)).catch(() => undefined);
   }, [key]);
-  if (data.products.length === 0) return <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No BotanIQals products in Formulation yet.</p>;
+  if (data.products.length === 0) return <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No BotanIQals products in Formulation yet.</p>;
   return (
     <section className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="product-cards">
       <p className={`${infoBox} lg:col-span-2`}>BotanIQals products from Formulation, including ones still in development. MiniLeaf has no product profiles. Ingredients here are typed as they appear on the label; nothing is read from formulas.</p>
@@ -134,7 +134,7 @@ export function ProductsTab({ data, reload }: TabProps) {
                   // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage
                   <img src={thumbs[profile.primary_asset_id]} alt={`${p.name} primary photo`} className="h-16 w-16 rounded object-cover" />
                 ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded bg-zinc-100 text-[10px]">No photo</div>
+                  <div className="flex h-16 w-16 items-center justify-center rounded bg-surface-strong text-[10px]">No photo</div>
                 )}
                 <div>
                   <h2 className="text-base font-semibold">{p.name}</h2>
@@ -210,7 +210,7 @@ function ProfileDialog({
   };
   return (
     <Dialog title={`Profile: ${productName}`} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextField name="p-tagline" label={`Tagline (${v.tagline.length}/150)`} value={v.tagline} onChange={set("tagline")} error={errors.tagline} />
         <TextArea name="p-short" label={`Short description (${v.short_description.length}/300)`} value={v.short_description} onChange={set("short_description")} rows={2} error={errors.short_description} />
@@ -275,18 +275,18 @@ export function ClaimsTab({ data, reload }: TabProps) {
         <button type="button" className={`${btnPrimary} ml-auto`} onClick={() => setEditing("new")}>New claim</button>
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No claims match.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No claims match.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full text-left text-xs" data-testid="claims-table">
-            <thead className="bg-zinc-50">
+            <thead className="bg-surface-muted">
               <tr>{["Claim", "Product", "Type", "Status", "Reviewed by", "Review again on", ""].map((h) => <th key={h || "a"} className="px-3 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr>
             </thead>
             <tbody>
               {rows.map((c) => {
                 const due = c.status === "approved" && c.review_again_on && c.review_again_on <= today;
                 return (
-                  <tr key={c.id} className={`border-t border-zinc-100 align-top ${due ? "bg-amber-50" : ""}`} data-testid="claim-row">
+                  <tr key={c.id} className={`border-t border-line-soft align-top ${due ? "bg-amber-50" : ""}`} data-testid="claim-row">
                     <td className="max-w-md px-3 py-2">
                       {c.claim_text}
                       {c.review_note && <p className="mt-1 text-[11px]">Review note: {c.review_note}</p>}
@@ -318,7 +318,7 @@ export function ClaimsTab({ data, reload }: TabProps) {
       {reviewing && <ReviewDialog r={reviewing} onClose={() => setReviewing(null)} onDone={() => { setReviewing(null); void reload(); }} />}
       {history && (
         <Dialog title="Claim history" onClose={() => setHistory(null)} wide>
-          <ul className="space-y-1 text-xs text-black" data-testid="claim-history">
+          <ul className="space-y-1 text-xs text-fg" data-testid="claim-history">
             {data.claimEvents.filter((e) => e.claim_id === history.id).map((e) => (
               <li key={e.id}>
                 <span className="font-medium">{new Date(e.created_at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}</span> · {e.actor_name ?? "Unknown"} · {e.event.replace(/_/g, " ")}
@@ -361,7 +361,7 @@ function ClaimDialog({ data, claim, onClose, onSaved }: { data: MarketingData; c
   };
   return (
     <Dialog title={claim ? "Edit claim" : "New claim"} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextArea name="c-text" label={`Claim (${v.claim_text.length}/500)`} value={v.claim_text} onChange={set("claim_text")} rows={3} error={errors.claim_text} />
         {textChanged && <p className={warnBox} data-testid="reset-warning">This will reset it to draft and it must be approved again.</p>}
@@ -456,9 +456,9 @@ export function CalendarTab({ data, reload }: TabProps) {
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex rounded-md border border-zinc-300" role="group" aria-label="View">
-          <button type="button" className={`px-3 py-1.5 text-xs ${view === "list" ? "bg-zinc-100 font-semibold" : ""}`} aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
-          <button type="button" className={`px-3 py-1.5 text-xs ${view === "month" ? "bg-zinc-100 font-semibold" : ""}`} aria-pressed={view === "month"} onClick={() => setView("month")}>Month</button>
+        <div className="flex rounded-md border border-line-strong" role="group" aria-label="View">
+          <button type="button" className={`px-3 py-1.5 text-xs ${view === "list" ? "bg-surface-strong font-semibold" : ""}`} aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
+          <button type="button" className={`px-3 py-1.5 text-xs ${view === "month" ? "bg-surface-strong font-semibold" : ""}`} aria-pressed={view === "month"} onClick={() => setView("month")}>Month</button>
         </div>
         <select aria-label="Platform" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })} className={`${input} w-32`}><option value="">All platforms</option>{PLATFORMS.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
         <select aria-label="Status" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })} className={`${input} w-32`}><option value="">All statuses</option>{POST_STATUSES.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
@@ -475,14 +475,14 @@ export function CalendarTab({ data, reload }: TabProps) {
       {showRhythm && view === "list" && <UpcomingRhythm data={data} posts={rows} today={today} />}
       {view === "list" ? (
         sorted.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No posts match.</p>
+          <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No posts match.</p>
         ) : (
-          <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-md border border-line bg-surface">
             <table className="min-w-full text-left text-xs" data-testid="posts-table">
-              <thead className="bg-zinc-50"><tr>{["Date", "Post", "Platform", "Status", "Owner"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+              <thead className="bg-surface-muted"><tr>{["Date", "Post", "Platform", "Status", "Owner"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 {sorted.map((p) => (
-                  <tr key={p.id} className="border-t border-zinc-100 align-top">
+                  <tr key={p.id} className="border-t border-line-soft align-top">
                     <td className="px-3 py-2">{fmtDate(p.scheduled_date)}{p.scheduled_time ? ` ${p.scheduled_time}` : ""}</td>
                     <td className="px-3 py-2"><button type="button" className="font-medium underline" onClick={() => setOpened(p)} data-testid="entry-chip">{entryChip(data, p)}</button></td>
                     <td className="px-3 py-2">{label(PLATFORMS, p.platform)}</td>
@@ -510,7 +510,7 @@ function UpcomingRhythm({ data, posts, today }: { data: MarketingData; posts: Po
   const hints = days.map((d) => ({ d, label: rhythmLabel(data, d) })).filter((x) => x.label);
   if (hints.length === 0) return null;
   return (
-    <div className="rounded-md border border-zinc-200 bg-white p-2 text-[11px]" data-testid="upcoming-rhythm">
+    <div className="rounded-md border border-line bg-surface p-2 text-[11px]" data-testid="upcoming-rhythm">
       <p className="mb-1 font-semibold">Open days in the next 14 days, with the rhythm</p>
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {hints.map((h) => <li key={h.d}>{fmtDate(h.d)}: {h.label}</li>)}
@@ -539,14 +539,14 @@ function MonthGrid({ month, setMonth, posts, today, onOpen, chip, rhythmFor }: {
         <h2 className="w-40 text-center text-sm font-semibold">{title}</h2>
         <button type="button" className={btn} onClick={() => shift(1)} aria-label="Next month">→</button>
       </div>
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-zinc-200 bg-zinc-200 text-xs" data-testid="month-grid">
-        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <div key={d} className="bg-zinc-50 px-1 py-1 text-center font-semibold">{d}</div>)}
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-line bg-surface-stronger text-xs" data-testid="month-grid">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <div key={d} className="bg-surface-muted px-1 py-1 text-center font-semibold">{d}</div>)}
         {cells.map((d, i) => (
-          <div key={i} className={`min-h-24 bg-white p-1 ${d === today ? "ring-2 ring-inset ring-emerald-500" : ""}`}>
+          <div key={i} className={`min-h-24 bg-surface p-1 ${d === today ? "ring-2 ring-inset ring-emerald-600" : ""}`}>
             {d && <div className="text-right text-[11px]">{Number(d.slice(8))}</div>}
             {d && rhythmFor && !posts.some((p) => p.scheduled_date === d) && rhythmFor(d) && <p className="text-[10px] leading-tight" data-testid="rhythm-hint">{rhythmFor(d)}</p>}
             {d && posts.filter((p) => p.scheduled_date === d).map((p) => (
-              <button key={p.id} type="button" onClick={() => onOpen(p)} className="mb-0.5 block w-full truncate rounded border border-zinc-200 px-1 text-left">
+              <button key={p.id} type="button" onClick={() => onOpen(p)} className="mb-0.5 block w-full truncate rounded border border-line px-1 text-left">
                 {statusChip(p.status)} {chip(p)}
               </button>
             ))}
@@ -578,7 +578,7 @@ export function TemplatesTab({ data, reload }: TabProps) {
         <button type="button" className={btnPrimary} onClick={() => setEditing("new")}>New template</button>
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No templates.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No templates.</p>
       ) : (
         <ul className="space-y-2">
           {rows.map((t) => (
@@ -622,7 +622,7 @@ function TemplateDialog({ data, template, onClose, onSaved }: { data: MarketingD
   const preview = useMemo(() => applyTemplate(v.body, templateVars(data, product)), [v.body, data, product]);
   return (
     <Dialog title={template ? "Edit template" : "New template"} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <TextField name="t-name" label="Name" value={v.name} onChange={(x) => setV({ ...v, name: x })} required error={errors.name} />
           <Select name="t-platform" label="Platform" value={v.platform} onChange={(x) => setV({ ...v, platform: x })} options={[{ value: "", label: "Any" }, ...PLATFORMS]} />
@@ -631,7 +631,7 @@ function TemplateDialog({ data, template, onClose, onSaved }: { data: MarketingD
         <Select name="t-preview-product" label="Preview with" value={product} onChange={setProduct} options={data.products.map((p) => ({ value: p.id, label: p.name }))} />
         <Preview title="Preview">
           <pre className="whitespace-pre-wrap text-xs">{preview.text}</pre>
-          {preview.unknown.length > 0 && <p className="text-[11px] text-red-700">Unknown: {preview.unknown.map((u) => `{${u}}`).join(", ")}</p>}
+          {preview.unknown.length > 0 && <p className="text-[11px] text-danger-700">Unknown: {preview.unknown.map((u) => `{${u}}`).join(", ")}</p>}
           {preview.missing.length > 0 && <p className="text-[11px]">No value: {preview.missing.map((u) => `{${u}}`).join(", ")}</p>}
         </Preview>
         <div className="flex justify-end gap-2">
@@ -658,7 +658,7 @@ function TemplateDialog({ data, template, onClose, onSaved }: { data: MarketingD
 
 function Preview({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-2">
+    <div className="rounded-md border border-line bg-surface-muted p-2">
       <p className="mb-1 text-xs font-semibold">{title}</p>
       {children}
     </div>
@@ -692,7 +692,7 @@ export function SettingsTab({ data, reload }: TabProps) {
         <TextField name="rw-note" label="Note (optional)" value={note} onChange={setNote} />
         <button type="button" className={btnPrimary} onClick={async () => { if (await run(() => saveRiskyWordApi(null, { phrase, note }))) { setPhrase(""); setNote(""); } }}>Add</button>
       </div>
-      <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white" data-testid="risky-words">
+      <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface" data-testid="risky-words">
         {data.riskyWords.map((w) => (
           <li key={w.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm ${w.archived_at ? "opacity-60" : ""}`}>
             {editing?.id === w.id ? (

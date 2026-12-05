@@ -154,25 +154,25 @@ export default function CoasPage() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-4">
         <header>
-          <h1 className="text-2xl font-semibold text-zinc-900">COAs</h1>
-          <p className="text-sm text-black">
+          <h1 className="text-2xl font-semibold text-fg-1">COAs</h1>
+          <p className="text-sm text-fg">
             Certificates of analysis and other documents attached to receiving entries.{" "}
-            <Link href="/compliance/logs/receiving" className="font-medium text-emerald-700 underline">
+            <Link href="/compliance/logs/receiving" className="font-medium text-success-700 underline">
               Go to Receiving log
             </Link>
           </p>
         </header>
 
-        <div className="flex flex-wrap items-end gap-3 rounded-md border border-zinc-200 bg-white p-3">
+        <div className="flex flex-wrap items-end gap-3 rounded-md border border-line bg-surface p-3">
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-zinc-700">Ingredient</label>
+            <label className="mb-1 block text-[11px] font-medium text-fg-3">Ingredient</label>
             <select
               value={ingredientFilter}
               onChange={(e) => {
                 setIngredientFilter(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
             >
               <option value="">All</option>
               {ingredients.map(([id, name]) => (
@@ -183,7 +183,7 @@ export default function CoasPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-zinc-700">From</label>
+            <label className="mb-1 block text-[11px] font-medium text-fg-3">From</label>
             <input
               type="date"
               value={dateFrom}
@@ -191,11 +191,11 @@ export default function CoasPage() {
                 setDateFrom(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-zinc-700">To</label>
+            <label className="mb-1 block text-[11px] font-medium text-fg-3">To</label>
             <input
               type="date"
               value={dateTo}
@@ -203,21 +203,21 @@ export default function CoasPage() {
                 setDateTo(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
             />
           </div>
           <div>
-            <label className="mb-1 block text-[11px] font-medium text-zinc-700">Search supplier / lot</label>
+            <label className="mb-1 block text-[11px] font-medium text-fg-3">Search supplier / lot</label>
             <input
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-black shadow-sm"
+              className="rounded-md border border-line-strong bg-surface px-2 py-1 text-xs text-fg shadow-sm"
             />
           </div>
-          <label className="flex items-center gap-1.5 text-xs text-black">
+          <label className="flex items-center gap-1.5 text-xs text-fg">
             <input
               type="checkbox"
               checked={showWithoutDocs}
@@ -231,20 +231,20 @@ export default function CoasPage() {
           </label>
         </div>
 
-        <section className="rounded-md border border-zinc-200 bg-white p-4">
+        <section className="rounded-md border border-line bg-surface p-4">
           {loading ? (
-            <p className="text-xs text-black">Loading…</p>
+            <p className="text-xs text-fg">Loading…</p>
           ) : loadError ? (
-            <p className="text-xs text-red-600" role="alert">
+            <p className="text-xs text-danger-600" role="alert">
               {loadError}
             </p>
           ) : pageRows.length === 0 ? (
-            <p className="text-xs text-black">No receipts match these filters.</p>
+            <p className="text-xs text-fg">No receipts match these filters.</p>
           ) : (
             <>
               <div className="overflow-x-auto">
                 <table className="min-w-full border-collapse text-left text-xs">
-                  <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                  <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                     <tr>
                       <th className="px-2 py-1.5 font-medium">Ingredient</th>
                       <th className="px-2 py-1.5 font-medium">Date submitted</th>
@@ -254,27 +254,27 @@ export default function CoasPage() {
                   </thead>
                   <tbody>
                     {pageRows.map((row) => (
-                      <tr key={row.entryId} className="border-b border-zinc-100 align-top">
-                        <td className="px-2 py-1.5 text-zinc-700">
-                          <Link href={`/compliance/logs/entries/${row.entryId}`} className="font-medium text-emerald-700 underline">
+                      <tr key={row.entryId} className="border-b border-line-soft align-top">
+                        <td className="px-2 py-1.5 text-fg-3">
+                          <Link href={`/compliance/logs/entries/${row.entryId}`} className="font-medium text-success-700 underline">
                             {row.ingredient}
                           </Link>
                           {isCoaMissing(row) && (
-                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700">
+                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">
                               COA missing
                             </span>
                           )}
                         </td>
-                        <td className="px-2 py-1.5 text-zinc-700">{formatDate(row.performedAt)}</td>
-                        <td className="px-2 py-1.5 text-zinc-700">
+                        <td className="px-2 py-1.5 text-fg-3">{formatDate(row.performedAt)}</td>
+                        <td className="px-2 py-1.5 text-fg-3">
                           {row.supplier}
-                          <div className="text-[11px] text-zinc-500">
+                          <div className="text-[11px] text-fg-subtle">
                             Lot {row.supplierLotNumber} · {row.internalLotId}
                           </div>
                         </td>
                         <td className="px-2 py-1.5">
                           {row.files.length === 0 ? (
-                            <span className="text-zinc-400">No documents</span>
+                            <span className="text-fg-faint">No documents</span>
                           ) : (
                             <div className="flex flex-col gap-1">
                               {row.files.map((file) => (
@@ -282,7 +282,7 @@ export default function CoasPage() {
                                   key={file.id}
                                   type="button"
                                   onClick={() => openFileViewer(row, file)}
-                                  className="text-left text-emerald-700 underline"
+                                  className="text-left text-success-700 underline"
                                 >
                                   {fileLabel(file)}
                                 </button>
@@ -297,7 +297,7 @@ export default function CoasPage() {
               </div>
 
               {pageCount > 1 && (
-                <div className="mt-3 flex items-center justify-between text-xs text-zinc-700">
+                <div className="mt-3 flex items-center justify-between text-xs text-fg-3">
                   <span>
                     Page {currentPage} of {pageCount} ({filteredRows.length} receipts)
                   </span>
@@ -306,7 +306,7 @@ export default function CoasPage() {
                       type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={currentPage <= 1}
-                      className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       Previous
                     </button>
@@ -314,7 +314,7 @@ export default function CoasPage() {
                       type="button"
                       onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                       disabled={currentPage >= pageCount}
-                      className="rounded-md border border-zinc-300 bg-white px-2 py-1 font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-md border border-line-strong bg-surface px-2 py-1 font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       Next
                     </button>

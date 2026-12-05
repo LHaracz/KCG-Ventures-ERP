@@ -79,19 +79,19 @@ export default function ViewProductionPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-5xl space-y-5 text-black">
-        <Link href="/cycles" className="text-sm font-medium text-emerald-800 underline">
+      <div className="mx-auto max-w-5xl space-y-5 text-fg">
+        <Link href="/cycles" className="text-sm font-medium text-success-800 underline">
           ← Back to Production Cycles
         </Link>
         {error ? (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {error}
           </p>
         ) : !data || !summary ? (
           <p className="text-sm">Loading…</p>
         ) : (
           <>
-            <p className="rounded-md bg-zinc-200 px-3 py-2 text-sm font-medium text-black ring-1 ring-zinc-400" data-testid="view-only-banner">
+            <p className="rounded-md bg-surface-stronger px-3 py-2 text-sm font-medium text-fg ring-1 ring-line-stronger" data-testid="view-only-banner">
               {data.cycle.status === "completed" ? "Completed: view only" : "Not completed yet: view only"}
             </p>
             <header>
@@ -104,7 +104,7 @@ export default function ViewProductionPage() {
             </header>
 
             <section className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+              <div className="rounded-lg border border-line bg-surface p-4 shadow-sm">
                 <h2 className="mb-2 text-sm font-semibold">Products</h2>
                 <table className="min-w-full text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide">
@@ -127,7 +127,7 @@ export default function ViewProductionPage() {
                   </tbody>
                 </table>
               </div>
-              <div className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+              <div className="rounded-lg border border-line bg-surface p-4 shadow-sm">
                 <h2 className="mb-2 text-sm font-semibold">Batches created</h2>
                 {batchCodes.length === 0 ? (
                   <p className="text-sm">None.</p>
@@ -154,7 +154,7 @@ export default function ViewProductionPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+            <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-sm font-semibold">Ingredients</h2>
                 {summary.basis === "current_prices" && (
@@ -168,7 +168,7 @@ export default function ViewProductionPage() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-sm">
-                    <thead className="bg-zinc-50 text-xs uppercase tracking-wide">
+                    <thead className="bg-surface-muted text-xs uppercase tracking-wide">
                       <tr>
                         <th className="px-2 py-1 font-medium">Ingredient</th>
                         {summary.products.length > 1 && <th className="px-2 py-1 font-medium">For</th>}
@@ -180,7 +180,7 @@ export default function ViewProductionPage() {
                     </thead>
                     <tbody>
                       {summary.ingredients.map((l, i) => (
-                        <tr key={i} className="border-t border-zinc-100">
+                        <tr key={i} className="border-t border-line-soft">
                           <td className="px-2 py-1">{l.ingredient}</td>
                           {summary.products.length > 1 && <td className="px-2 py-1">{l.product}</td>}
                           <td className="px-2 py-1">{qty(l.qtyUsed)}</td>
@@ -204,7 +204,7 @@ export default function ViewProductionPage() {
                 ["Potential gross profit", money(summary.grossProfit)],
                 ["Margin", summary.marginPct == null ? "—" : `${summary.marginPct.toFixed(1)}%`],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-lg border border-zinc-200 bg-white p-3 shadow-sm">
+                <div key={label} className="rounded-lg border border-line bg-surface p-3 shadow-sm">
                   <div className="text-xs">{label}</div>
                   <div className="text-lg font-semibold">{value}</div>
                 </div>

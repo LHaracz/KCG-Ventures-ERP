@@ -16,14 +16,14 @@ export const flaggedBadgeClassName =
   "inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium text-white";
 
 export const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 export const primaryButton =
-  "rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md bg-emerald-700 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70";
 export const secondaryButton =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-black shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-line-strong bg-surface px-3 py-2 text-sm font-medium text-fg shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
 export const dangerButton =
-  "rounded-md border border-red-300 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-red-300 bg-surface px-3 py-2 text-sm font-medium text-danger-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-70";
 
 export function StatusBadge({ status, isFlagged, flaggedReason }: { status: FulfillmentStatus; isFlagged?: boolean; flaggedReason?: string | null }) {
   if (isFlagged) {
@@ -45,7 +45,7 @@ export function PackageBadge({ pkg, showOverridden = true }: { pkg: EffectivePac
       <span
         title={pkg.reason}
         className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${
-          needsReview ? "bg-amber-100 text-black ring-1 ring-amber-400" : "bg-emerald-100 text-black ring-1 ring-emerald-400"
+          needsReview ? "bg-amber-100 text-fg ring-1 ring-amber-400" : "bg-emerald-100 text-fg ring-1 ring-emerald-400"
         }`}
       >
         {pkg.label}
@@ -53,7 +53,7 @@ export function PackageBadge({ pkg, showOverridden = true }: { pkg: EffectivePac
       {showOverridden && pkg.overridden && (
         <span
           title={`Original suggestion: ${pkg.suggestionLabel}${pkg.suggestion.reason ? ` (${pkg.suggestion.reason})` : ""}`}
-          className="inline-flex rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-black"
+          className="inline-flex rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg"
         >
           Overridden
         </span>
@@ -67,13 +67,13 @@ export function LastUpdatedNote({ meta }: { meta: LoaderMeta | null | undefined 
   const when = meta.lastRefreshedAt ? formatNyDateTime(meta.lastRefreshedAt) : "never";
   if (meta.error) {
     return (
-      <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-black" role="status">
+      <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-fg" role="status">
         {meta.throttled ? "Shopify is busy (rate limited)" : "Couldn't reach Shopify"}, showing orders as of{" "}
         <strong>{when}</strong>. This retries automatically about once a minute.
       </p>
     );
   }
-  return <p className="text-xs text-black">Orders last updated from Shopify: {when}</p>;
+  return <p className="text-xs text-fg">Orders last updated from Shopify: {when}</p>;
 }
 
 export function Modal({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
@@ -87,8 +87,8 @@ export function Modal({ title, children, onClose }: { title: string; children: R
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4 text-black shadow-lg">
-        <h2 id={titleId} className="text-sm font-semibold text-black">
+      <div className="w-full max-w-md rounded-md border border-line bg-surface p-4 text-fg shadow-lg">
+        <h2 id={titleId} className="text-sm font-semibold text-fg">
           {title}
         </h2>
         <div className="mt-3">{children}</div>
@@ -192,14 +192,14 @@ export function BoxPicker({
             setOpen(false);
           }
         }}
-        className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-zinc-100`}
+        className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-surface-strong`}
       />
       {selected && !open && !disabled && (
         <button
           type="button"
           aria-label="Clear box"
           onClick={() => onChange(null)}
-          className="absolute right-1 top-1/2 -translate-y-1/2 rounded px-1.5 text-sm text-black hover:bg-zinc-100"
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded px-1.5 text-sm text-fg hover:bg-surface-strong"
         >
           ×
         </button>
@@ -208,9 +208,9 @@ export function BoxPicker({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-md border border-zinc-300 bg-white py-1 text-sm shadow-lg"
+          className="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-md border border-line-strong bg-surface py-1 text-sm shadow-lg"
         >
-          {filtered.length === 0 && <li className="px-3 py-2 text-black">No matching box</li>}
+          {filtered.length === 0 && <li className="px-3 py-2 text-fg">No matching box</li>}
           {filtered.map((b, i) => {
             const usable = isUsable(b);
             return (
@@ -225,7 +225,7 @@ export function BoxPicker({
                 }}
                 onMouseEnter={() => setHighlight(i)}
                 className={`px-3 py-2 ${
-                  usable ? "cursor-pointer text-black" : "cursor-not-allowed bg-zinc-50 text-black opacity-60"
+                  usable ? "cursor-pointer text-fg" : "cursor-not-allowed bg-surface-muted text-fg opacity-60"
                 } ${i === highlight && usable ? "bg-emerald-50" : ""}`}
               >
                 {b.label}

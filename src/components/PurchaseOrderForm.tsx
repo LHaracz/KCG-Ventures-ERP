@@ -28,9 +28,9 @@ import { EmployeeNameField, YouName } from "@/components/access/People";
 import { applyPrefillToDraft, type PoPrefill } from "@/lib/procurement/poPrefill";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
-const labelClassName = "mb-1 block text-xs font-medium text-zinc-800";
-const sectionHeadingClassName = "text-xs font-semibold uppercase tracking-wide text-zinc-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
+const labelClassName = "mb-1 block text-xs font-medium text-fg-2";
+const sectionHeadingClassName = "text-xs font-semibold uppercase tracking-wide text-fg-subtle";
 
 type Draft = {
   company_profile_id: string;
@@ -236,7 +236,7 @@ function Field({
   return (
     <div>
       <label className={labelClassName}>
-        {label} {required && <span className="text-red-600">*</span>}
+        {label} {required && <span className="text-danger-600">*</span>}
       </label>
       <input
         type={type}
@@ -266,7 +266,7 @@ function TextAreaField({
     <div>
       <label className={labelClassName}>{label}</label>
       <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={rows} className={`${inputClassName} leading-relaxed`} />
-      {hint && <p className="mt-1 text-[11px] text-zinc-500">{hint}</p>}
+      {hint && <p className="mt-1 text-[11px] text-fg-subtle">{hint}</p>}
     </div>
   );
 }
@@ -294,7 +294,7 @@ function SelectWithOther({
   return (
     <div>
       <label className={labelClassName}>
-        {label} {required && <span className="text-red-600">*</span>}
+        {label} {required && <span className="text-danger-600">*</span>}
       </label>
       {!customMode ? (
         <select
@@ -325,7 +325,7 @@ function SelectWithOther({
           <button
             type="button"
             onClick={() => setCustomMode(false)}
-            className="whitespace-nowrap rounded-md border border-zinc-300 bg-white px-2 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
+            className="whitespace-nowrap rounded-md border border-line-strong bg-surface px-2 text-[11px] font-medium text-fg-3 hover:bg-surface-muted"
           >
             Choose from list
           </button>
@@ -507,12 +507,12 @@ export function PurchaseOrderForm({
   };
 
   if (loadingProfiles || !draft) {
-    return <p className="text-xs text-black">Loading…</p>;
+    return <p className="text-xs text-fg">Loading…</p>;
   }
 
   if (profiles.length === 0) {
     return (
-      <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+      <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-warning-900">
         No business profiles are set up yet.{" "}
         <a href="/inventory/purchase-orders/settings" className="underline">
           Add one in Purchase Order settings
@@ -525,17 +525,17 @@ export function PurchaseOrderForm({
   return (
     <div className="space-y-6">
       {saveError && (
-        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700" role="alert">
+        <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-700" role="alert">
           {saveError}
         </p>
       )}
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <p className={sectionHeadingClassName}>Business &amp; dates</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <div>
             <label className={labelClassName}>
-              Business <span className="text-red-600">*</span>
+              Business <span className="text-danger-600">*</span>
             </label>
             <select value={draft.company_profile_id} onChange={(e) => handleBusinessChange(e.target.value)} className={inputClassName}>
               {profiles.map((p) => (
@@ -555,7 +555,7 @@ export function PurchaseOrderForm({
           />
         </div>
         {mode === "edit" && (
-          <label className="mt-3 flex items-center gap-1.5 text-xs text-black">
+          <label className="mt-3 flex items-center gap-1.5 text-xs text-fg">
             <input
               type="checkbox"
               checked={draft.refresh_company_snapshot}
@@ -567,7 +567,7 @@ export function PurchaseOrderForm({
         )}
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <p className={sectionHeadingClassName}>Vendor</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Vendor name" required value={draft.vendor_name} onChange={(v) => setDraft((d) => (d ? { ...d, vendor_name: v } : d))} />
@@ -605,9 +605,9 @@ export function PurchaseOrderForm({
         </div>
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <p className={sectionHeadingClassName}>Ship to</p>
-        <label className="mt-3 flex items-center gap-1.5 text-xs text-black">
+        <label className="mt-3 flex items-center gap-1.5 text-xs text-fg">
           <input
             type="checkbox"
             checked={draft.ship_to.same_as_bill_to}
@@ -641,7 +641,7 @@ export function PurchaseOrderForm({
         </div>
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <p className={sectionHeadingClassName}>Terms &amp; reference</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <SelectWithOther
@@ -685,11 +685,11 @@ export function PurchaseOrderForm({
               disabled={draft.tax_exempt}
               value={draft.tax_rate_percent}
               onChange={(e) => setDraft((d) => (d ? { ...d, tax_rate_percent: e.target.value } : d))}
-              className={`${inputClassName} disabled:bg-zinc-100 disabled:text-zinc-400`}
+              className={`${inputClassName} disabled:bg-surface-strong disabled:text-fg-faint`}
             />
           </div>
         </div>
-        <label className="mt-3 flex items-center gap-1.5 text-xs text-black">
+        <label className="mt-3 flex items-center gap-1.5 text-xs text-fg">
           <input
             type="checkbox"
             checked={draft.tax_exempt}
@@ -700,13 +700,13 @@ export function PurchaseOrderForm({
         </label>
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <p className={sectionHeadingClassName}>Prepared &amp; authorized by</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <YouName label="Prepared by" />
           <div>
-            <label htmlFor="po-authorized-by" className="mb-1 block text-xs font-medium text-black">
-              Authorized by <span className="text-red-700">*</span>
+            <label htmlFor="po-authorized-by" className="mb-1 block text-xs font-medium text-fg">
+              Authorized by <span className="text-danger-700">*</span>
             </label>
             <EmployeeNameField
               id="po-authorized-by"
@@ -726,21 +726,21 @@ export function PurchaseOrderForm({
         </div>
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <div className="flex items-center justify-between">
           <p className={sectionHeadingClassName}>Line items</p>
           <button
             type="button"
             onClick={addLine}
             disabled={draft.lines.length >= 100}
-            className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border border-line-strong bg-surface px-2 py-1 text-[11px] font-medium text-fg-3 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
           >
             + Add line
           </button>
         </div>
         <div className="mt-3 overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-xs">
-            <thead className="bg-zinc-50 text-[11px] text-zinc-500">
+            <thead className="bg-surface-muted text-[11px] text-fg-subtle">
               <tr>
                 <th className="px-2 py-1 font-medium">Item #</th>
                 <th className="px-2 py-1 font-medium">Description</th>
@@ -757,7 +757,7 @@ export function PurchaseOrderForm({
                 const price = Number(line.unit_price);
                 const lineTotal = Number.isFinite(qty) && Number.isFinite(price) && qty > 0 && price > 0 ? qty * price : 0;
                 return (
-                  <tr key={i} className="border-b border-zinc-100">
+                  <tr key={i} className="border-b border-line-soft">
                     <td className="px-2 py-1">
                       <input value={line.item_number} onChange={(e) => updateLine(i, { item_number: e.target.value })} className={`${inputClassName} w-24`} />
                     </td>
@@ -783,13 +783,13 @@ export function PurchaseOrderForm({
                         className={`${inputClassName} w-24`}
                       />
                     </td>
-                    <td className="px-2 py-1 whitespace-nowrap text-zinc-700">{formatMoney(lineTotal)}</td>
+                    <td className="px-2 py-1 whitespace-nowrap text-fg-3">{formatMoney(lineTotal)}</td>
                     <td className="px-2 py-1">
                       <button
                         type="button"
                         onClick={() => removeLine(i)}
                         disabled={draft.lines.length <= 1}
-                        className="text-red-600 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="text-danger-600 hover:text-danger-800 disabled:cursor-not-allowed disabled:opacity-70"
                         aria-label="Remove line"
                       >
                         ✕
@@ -801,7 +801,7 @@ export function PurchaseOrderForm({
             </tbody>
           </table>
         </div>
-        <div className="mt-3 ml-auto max-w-xs space-y-1 text-xs text-zinc-700">
+        <div className="mt-3 ml-auto max-w-xs space-y-1 text-xs text-fg-3">
           <div className="flex justify-between">
             <span>Subtotal</span>
             <span>{formatMoney(totals.subtotal)}</span>
@@ -814,15 +814,15 @@ export function PurchaseOrderForm({
             <span>Tax{draft.tax_exempt ? " (exempt)" : ""}</span>
             <span>{formatMoney(totals.taxAmount)}</span>
           </div>
-          <div className="flex justify-between border-t border-zinc-200 pt-1 text-sm font-semibold text-zinc-900">
+          <div className="flex justify-between border-t border-line pt-1 text-sm font-semibold text-fg-1">
             <span>Total</span>
             <span>{formatMoney(totals.total)}</span>
           </div>
-          <p className="text-[10px] text-zinc-400">Preview only — the saved total is always recomputed server-side.</p>
+          <p className="text-[10px] text-fg-faint">Preview only — the saved total is always recomputed server-side.</p>
         </div>
       </section>
 
-      <section className="rounded-md border border-zinc-200 bg-white p-4">
+      <section className="rounded-md border border-line bg-surface p-4">
         <div className="space-y-4">
           <TextAreaField
             label="Special instructions"
@@ -856,7 +856,7 @@ export function PurchaseOrderForm({
           type="button"
           onClick={() => router.push("/inventory/purchase-orders")}
           disabled={saving !== null}
-          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           Cancel
         </button>
@@ -864,7 +864,7 @@ export function PurchaseOrderForm({
           type="button"
           onClick={() => handleSave(true)}
           disabled={saving !== null}
-          className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >
           {saving === "save-download" ? "Saving…" : "Save & Download"}
         </button>
@@ -872,7 +872,7 @@ export function PurchaseOrderForm({
           type="button"
           onClick={() => handleSave(false)}
           disabled={saving !== null}
-          className="rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-md bg-emerald-700 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {saving === "save" ? "Saving…" : mode === "edit" ? "Save changes" : "Create purchase order"}
         </button>
@@ -880,9 +880,9 @@ export function PurchaseOrderForm({
 
       {pendingProfileSwitch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setPendingProfileSwitch(null)}>
-          <div className="w-full max-w-md rounded-md border border-zinc-200 bg-white p-4" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-sm font-semibold text-zinc-900">Apply {pendingProfileSwitch.display_name}'s defaults?</h2>
-            <p className="mt-2 text-xs text-zinc-700">
+          <div className="w-full max-w-md rounded-md border border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-sm font-semibold text-fg-1">Apply {pendingProfileSwitch.display_name}'s defaults?</h2>
+            <p className="mt-2 text-xs text-fg-3">
               This will overwrite payment/shipping/freight terms, buyer info, ship-to, special instructions, and terms &amp; conditions with{" "}
               {pendingProfileSwitch.display_name}'s defaults. Vendor info and line items are never touched.
             </p>
@@ -890,14 +890,14 @@ export function PurchaseOrderForm({
               <button
                 type="button"
                 onClick={keepCurrentJustSwitchBusiness}
-                className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+                className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 hover:bg-surface-muted"
               >
                 Keep current values
               </button>
               <button
                 type="button"
                 onClick={confirmApplyDefaults}
-                className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+                className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
               >
                 Apply defaults
               </button>

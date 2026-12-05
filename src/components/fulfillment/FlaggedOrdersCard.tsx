@@ -38,16 +38,16 @@ export function FlaggedOrdersCard() {
   }, [user, api, includeFulfilled]);
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 text-black shadow-sm" aria-label="Flagged Orders">
+    <section className="rounded-lg border border-line bg-surface p-4 text-fg shadow-sm" aria-label="Flagged Orders">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-black">Flagged Orders{rows ? ` (${rows.length})` : ""}</h2>
+        <h2 className="text-sm font-semibold text-fg">Flagged Orders{rows ? ` (${rows.length})` : ""}</h2>
         <label className="flex items-center gap-2 text-xs">
           <input type="checkbox" checked={includeFulfilled} onChange={(e) => setIncludeFulfilled(e.target.checked)} className="h-4 w-4" />
           Include fulfilled
         </label>
       </div>
       {error ? (
-        <p className="text-sm text-red-700" role="alert">
+        <p className="text-sm text-danger-700" role="alert">
           {error}
         </p>
       ) : !rows ? (
@@ -55,9 +55,9 @@ export function FlaggedOrdersCard() {
       ) : rows.length === 0 ? (
         <p className="text-sm">No flagged orders</p>
       ) : (
-        <div className="max-h-80 overflow-auto rounded-md border border-zinc-100" data-testid="flagged-orders-scroll">
+        <div className="max-h-80 overflow-auto rounded-md border border-line-soft" data-testid="flagged-orders-scroll">
           <table className="min-w-full text-left text-sm">
-            <thead className="sticky top-0 z-10 bg-zinc-50 text-xs uppercase tracking-wide">
+            <thead className="sticky top-0 z-10 bg-surface-muted text-xs uppercase tracking-wide">
               <tr>
                 <th className="px-3 py-2 font-medium">Order</th>
                 <th className="px-3 py-2 font-medium">Order date</th>
@@ -70,7 +70,7 @@ export function FlaggedOrdersCard() {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.orderId} className="border-t border-zinc-100 align-top">
+                <tr key={r.orderId} className="border-t border-line-soft align-top">
                   <td className="px-3 py-2 font-medium">{r.orderName}</td>
                   <td className="px-3 py-2">{formatNyDate(r.orderDate)}</td>
                   <td className="px-3 py-2">{r.customerName}</td>
@@ -83,7 +83,7 @@ export function FlaggedOrdersCard() {
                   <td className="px-3 py-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                        r.flagSource === "auto_out_of_stock" ? "bg-amber-200 text-black" : "bg-red-200 text-black"
+                        r.flagSource === "auto_out_of_stock" ? "bg-amber-200 text-fg" : "bg-red-200 text-fg"
                       }`}
                     >
                       {r.flagSource === "auto_out_of_stock" ? "Out of stock" : "Manual"}
@@ -91,7 +91,7 @@ export function FlaggedOrdersCard() {
                   </td>
                   <td className="px-3 py-2">{formatNyDateTime(r.flaggedAt)}</td>
                   <td className="px-3 py-2">
-                    <Link href={`/fulfillments/${r.orderId}`} className="text-xs font-medium text-emerald-800 underline">
+                    <Link href={`/fulfillments/${r.orderId}`} className="text-xs font-medium text-success-800 underline">
                       View
                     </Link>
                   </td>

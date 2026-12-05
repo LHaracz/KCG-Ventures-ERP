@@ -192,17 +192,17 @@ export default function YieldPage() {
     <AuthGuard>
       <div className="mx-auto max-w-5xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Yield Logging
           </h1>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             Log tray yields and monitor rolling averages by microgreen.
           </p>
         </header>
 
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-            <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+          <div className="rounded-md border border-line bg-surface p-4 text-xs">
+            <h2 className="mb-3 text-sm font-semibold text-fg-1">
               Log new yield
             </h2>
 
@@ -212,8 +212,8 @@ export default function YieldPage() {
                 onClick={() => setMode("existing")}
                 className={`rounded-md px-2 py-1 ${
                   mode === "existing"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-zinc-100 text-zinc-700"
+                    ? "bg-emerald-700 text-white"
+                    : "bg-surface-strong text-fg-3"
                 }`}
               >
                 Choose existing microgreen
@@ -223,8 +223,8 @@ export default function YieldPage() {
                 onClick={() => setMode("quick")}
                 className={`rounded-md px-2 py-1 ${
                   mode === "quick"
-                    ? "bg-emerald-600 text-white"
-                    : "bg-zinc-100 text-zinc-700"
+                    ? "bg-emerald-700 text-white"
+                    : "bg-surface-strong text-fg-3"
                 }`}
               >
                 Quick-create microgreen
@@ -233,7 +233,7 @@ export default function YieldPage() {
 
             {mode === "existing" && (
               <div className="mb-3">
-                <label className="mb-1 block font-medium text-zinc-800">
+                <label className="mb-1 block font-medium text-fg-2">
                   Microgreen
                 </label>
                 <select
@@ -244,7 +244,7 @@ export default function YieldPage() {
                       microgreenId: e.target.value,
                     }))
                   }
-                  className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                 >
                   <option value="">Select…</option>
                   {microgreens.map((m: any) => (
@@ -259,26 +259,26 @@ export default function YieldPage() {
             {mode === "quick" && (
               <form
                 onSubmit={handleQuickCreate}
-                className="mb-3 space-y-2 rounded-md bg-zinc-50 p-2"
+                className="mb-3 space-y-2 rounded-md bg-surface-muted p-2"
               >
-                <label className="mb-1 block text-xs font-medium text-zinc-800">
+                <label className="mb-1 block text-xs font-medium text-fg-2">
                   New microgreen name
                 </label>
                 <input
                   type="text"
                   value={quickName}
                   onChange={(e) => setQuickName(e.target.value)}
-                  className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                  className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                 />
                 {quickError && (
-                  <p className="text-xs text-red-600" role="alert">
+                  <p className="text-xs text-danger-600" role="alert">
                     {quickError}
                   </p>
                 )}
                 <button
                   type="submit"
                   disabled={quickSaving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {quickSaving ? "Creating…" : "Create & select"}
                 </button>
@@ -288,7 +288,7 @@ export default function YieldPage() {
             <form onSubmit={handleSubmit} className="space-y-2">
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Harvest date
                   </label>
                   <input
@@ -300,11 +300,11 @@ export default function YieldPage() {
                         harvest_date: e.target.value,
                       }))
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Tray identifier (optional)
                   </label>
                   <input
@@ -316,13 +316,13 @@ export default function YieldPage() {
                         tray_identifier: e.target.value,
                       }))
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Fresh yield (oz)
                   </label>
                   <input
@@ -337,11 +337,11 @@ export default function YieldPage() {
                             : Number(e.target.value),
                       }))
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Dried yield (oz, optional)
                   </label>
                   <input
@@ -356,19 +356,19 @@ export default function YieldPage() {
                             : Number(e.target.value),
                       }))
                     }
-                    className="w-full rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:text-gray-500"
+                    className="w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg-subtle-cool"
                   />
                 </div>
               </div>
               {error && (
-                <p className="text-xs text-red-600" role="alert">
+                <p className="text-xs text-danger-600" role="alert">
                   {error}
                 </p>
               )}
               <button
                 type="submit"
                 disabled={saving}
-                className="mt-2 rounded-md bg-emerald-600 px-4 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                className="mt-2 rounded-md bg-emerald-700 px-4 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {saving ? "Saving…" : "Save yield entry"}
               </button>
@@ -376,12 +376,12 @@ export default function YieldPage() {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Recent entries
               </h2>
               {isLoading ? (
-                <p className="text-xs text-black">Loading entries…</p>
+                <p className="text-xs text-fg">Loading entries…</p>
               ) : recentEntries.length ? (
                 <div className="max-h-64 space-y-2 overflow-y-auto">
                   {recentEntries.slice(0, 20).map((e: any) => {
@@ -389,13 +389,13 @@ export default function YieldPage() {
                     return (
                       <div
                         key={e.id}
-                        className="flex items-center justify-between rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                        className="flex items-center justify-between rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                       >
                         <div>
-                          <div className="text-xs font-medium text-zinc-900">
+                          <div className="text-xs font-medium text-fg-1">
                             {mg?.name ?? "Unknown"}
                           </div>
-                          <div className="text-[11px] text-black">
+                          <div className="text-[11px] text-fg">
                             {formatDate(e.harvest_date)} · Fresh:{" "}
                             {gramsToOz(e.fresh_yield_g).toFixed(1)} oz
                             {e.dried_yield_g != null &&
@@ -411,19 +411,19 @@ export default function YieldPage() {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   No yield entries yet. Start by logging your first tray.
                 </p>
               )}
             </div>
 
-            <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-              <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+            <div className="rounded-md border border-line bg-surface p-4 text-xs">
+              <h2 className="mb-2 text-sm font-semibold text-fg-1">
                 Rolling averages per microgreen
               </h2>
               {averagesByMicrogreen.length ? (
                 <table className="min-w-full border-collapse text-left">
-                  <thead className="bg-zinc-50 text-[11px] text-black">
+                  <thead className="bg-surface-muted text-[11px] text-fg">
                     <tr>
                       <th className="px-2 py-1 font-medium">Microgreen</th>
                       <th className="px-2 py-1 font-medium">
@@ -436,7 +436,7 @@ export default function YieldPage() {
                   </thead>
                   <tbody>
                     {averagesByMicrogreen.map((row) => (
-                      <tr key={row.id} className="border-b text-[11px] text-black">
+                      <tr key={row.id} className="border-b text-[11px] text-fg">
                         <td className="px-2 py-1">{row.name}</td>
                         <td className="px-2 py-1">
                           {row.avgFresh.toFixed(1)}
@@ -449,7 +449,7 @@ export default function YieldPage() {
                   </tbody>
                 </table>
               ) : (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   Averages will appear once you have yield entries.
                 </p>
               )}

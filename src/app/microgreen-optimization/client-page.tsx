@@ -520,24 +520,24 @@ export default function MicrogreenOptimizationPage() {
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Microgreen Optimization
           </h1>
-          <p className="text-sm text-black">
+          <p className="text-sm text-fg">
             Configure mix recipes, log harvest yields, and generate a profit-first
             recommendation for 2oz containers.
           </p>
         </header>
 
         {error && (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-danger-700">
             {error}
           </p>
         )}
 
-        <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+        <section className="rounded-md border border-line bg-surface p-4 text-xs">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-zinc-900">Mix management</h2>
+            <h2 className="text-sm font-semibold text-fg-1">Mix management</h2>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -551,9 +551,9 @@ export default function MicrogreenOptimizationPage() {
           </div>
           <form
             onSubmit={handleQuickCreateMix}
-            className="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-zinc-50 p-3"
+            className="mb-3 flex flex-wrap items-center gap-2 rounded-md bg-surface-muted p-3"
           >
-            <label className="text-[11px] font-medium text-zinc-800">
+            <label className="text-[11px] font-medium text-fg-2">
               Mix name (fixed 2oz):
             </label>
             <input
@@ -561,22 +561,22 @@ export default function MicrogreenOptimizationPage() {
               value={newMixName}
               onChange={(e) => setNewMixName(e.target.value)}
               placeholder="Type mix name and press Enter"
-              className="min-w-64 flex-1 rounded-md border border-zinc-300 px-2 py-1.5 text-black placeholder:text-gray-400"
+              className="min-w-64 flex-1 rounded-md border border-line-strong px-2 py-1.5 text-fg placeholder:text-placeholder"
             />
             <button
               type="submit"
               disabled={savingMix}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
             >
               {savingMix ? "Adding…" : "Add mix"}
             </button>
           </form>
           {isLoading ? (
-            <p className="text-xs text-black">Loading mix data…</p>
+            <p className="text-xs text-fg">Loading mix data…</p>
           ) : (
             <div className="space-y-3">
               {mixes.length === 0 && (
-                <p className="text-xs text-black">
+                <p className="text-xs text-fg">
                   No mixes yet. Add a mix, then add component microgreens with ratios
                   that sum to 1.0.
                 </p>
@@ -588,11 +588,11 @@ export default function MicrogreenOptimizationPage() {
                   0,
                 );
                 return (
-                  <div key={mix.id} className="rounded border border-zinc-200 p-3">
+                  <div key={mix.id} className="rounded border border-line p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <div>
-                        <div className="font-medium text-zinc-900">{mix.name}</div>
-                        <div className="text-[11px] text-black">
+                        <div className="font-medium text-fg-1">{mix.name}</div>
+                        <div className="text-[11px] text-fg">
                           {mix.unit_size_oz} oz fixed · ${Number(mix.sale_price || 0).toFixed(2)} ·{" "}
                           {mix.is_active !== false ? "Active" : "Inactive"} · Total:{" "}
                           {(ratioTotal * 100).toFixed(1)}%
@@ -601,7 +601,7 @@ export default function MicrogreenOptimizationPage() {
                       <div className="flex gap-2">
                         <button
                           type="button"
-                          className="text-xs text-emerald-700 underline"
+                          className="text-xs text-success-700 underline"
                           onClick={() =>
                             setMixEditing({
                               id: mix.id,
@@ -614,14 +614,14 @@ export default function MicrogreenOptimizationPage() {
                         </button>
                         <button
                           type="button"
-                          className="text-xs text-red-600 underline"
+                          className="text-xs text-danger-600 underline"
                           onClick={() => handleDeleteMix(mix.id)}
                         >
                           Delete mix
                         </button>
                         <button
                           type="button"
-                          className="text-xs text-blue-700 underline"
+                          className="text-xs text-info-700 underline"
                           onClick={() =>
                             setComponentEditing({
                               mix_id: mix.id,
@@ -637,7 +637,7 @@ export default function MicrogreenOptimizationPage() {
                     {mixComponents.length > 0 && (
                       <>
                         <table className="min-w-full border-collapse text-left text-[11px]">
-                          <thead className="bg-zinc-50 text-black">
+                          <thead className="bg-surface-muted text-fg">
                             <tr>
                               <th className="px-2 py-1 font-medium">Microgreen</th>
                               <th className="px-2 py-1 font-medium">Percentage</th>
@@ -646,7 +646,7 @@ export default function MicrogreenOptimizationPage() {
                           </thead>
                           <tbody>
                             {mixComponents.map((component: any) => (
-                              <tr key={component.id} className="border-b text-black">
+                              <tr key={component.id} className="border-b text-fg">
                                 <td className="px-2 py-1">
                                   {microgreenNameById[component.microgreen_id] ?? "Unknown"}
                                 </td>
@@ -656,7 +656,7 @@ export default function MicrogreenOptimizationPage() {
                                 <td className="px-2 py-1">
                                   <button
                                     type="button"
-                                    className="mr-2 text-emerald-700 underline"
+                                    className="mr-2 text-success-700 underline"
                                     onClick={() =>
                                       setComponentEditing({
                                         id: component.id,
@@ -670,7 +670,7 @@ export default function MicrogreenOptimizationPage() {
                                   </button>
                                   <button
                                     type="button"
-                                    className="text-red-600 underline"
+                                    className="text-danger-600 underline"
                                     onClick={() => handleDeleteComponent(component.id)}
                                   >
                                     Delete
@@ -680,7 +680,7 @@ export default function MicrogreenOptimizationPage() {
                             ))}
                           </tbody>
                         </table>
-                        <p className="mt-2 text-[11px] text-zinc-700">
+                        <p className="mt-2 text-[11px] text-fg-3">
                           2oz breakdown:{" "}
                           {mixComponents
                             .map((component: any) => {
@@ -701,20 +701,20 @@ export default function MicrogreenOptimizationPage() {
           )}
 
           {mixEditing && (
-            <form onSubmit={handleSaveMix} className="mt-3 grid gap-2 rounded-md bg-zinc-50 p-3 sm:grid-cols-3">
+            <form onSubmit={handleSaveMix} className="mt-3 grid gap-2 rounded-md bg-surface-muted p-3 sm:grid-cols-3">
               <input
                 required
                 placeholder="Mix name"
                 value={mixEditing.name}
                 onChange={(e) => setMixEditing({ ...mixEditing, name: e.target.value })}
-                className="rounded-md border border-zinc-300 px-2 py-1.5 text-black placeholder:text-gray-400"
+                className="rounded-md border border-line-strong px-2 py-1.5 text-fg placeholder:text-placeholder"
               />
               <select
                 value={mixEditing.is_active ? "active" : "inactive"}
                 onChange={(e) =>
                   setMixEditing({ ...mixEditing, is_active: e.target.value === "active" })
                 }
-                className="rounded-md border border-zinc-300 px-2 py-1.5 text-black"
+                className="rounded-md border border-line-strong px-2 py-1.5 text-fg"
               >
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
@@ -723,13 +723,13 @@ export default function MicrogreenOptimizationPage() {
                 <button
                   type="submit"
                   disabled={savingMix}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-white hover:bg-emerald-800 disabled:opacity-70"
                 >
                   {savingMix ? "Saving…" : "Save mix"}
                 </button>
                 <button
                   type="button"
-                  className="text-black underline"
+                  className="text-fg underline"
                   onClick={() => setMixEditing(null)}
                 >
                   Cancel
@@ -741,7 +741,7 @@ export default function MicrogreenOptimizationPage() {
           {componentEditing && (
             <form
               onSubmit={handleSaveComponent}
-              className="mt-3 grid gap-2 rounded-md bg-zinc-50 p-3 sm:grid-cols-4"
+              className="mt-3 grid gap-2 rounded-md bg-surface-muted p-3 sm:grid-cols-4"
             >
               <select
                 required
@@ -749,7 +749,7 @@ export default function MicrogreenOptimizationPage() {
                 onChange={(e) =>
                   setComponentEditing({ ...componentEditing, mix_id: e.target.value })
                 }
-                className="rounded-md border border-zinc-300 px-2 py-1.5 text-black"
+                className="rounded-md border border-line-strong px-2 py-1.5 text-fg"
               >
                 <option value="">Select mix…</option>
                 {mixes.map((mix: any) => (
@@ -767,7 +767,7 @@ export default function MicrogreenOptimizationPage() {
                     microgreen_id: e.target.value,
                   })
                 }
-                className="rounded-md border border-zinc-300 px-2 py-1.5 text-black"
+                className="rounded-md border border-line-strong px-2 py-1.5 text-fg"
               >
                 <option value="">Select microgreen…</option>
                 {microgreens.map((mg: any) => (
@@ -790,19 +790,19 @@ export default function MicrogreenOptimizationPage() {
                   })
                 }
                 placeholder="Percentage (0-100)"
-                className="rounded-md border border-zinc-300 px-2 py-1.5 text-black placeholder:text-gray-400"
+                className="rounded-md border border-line-strong px-2 py-1.5 text-fg placeholder:text-placeholder"
               />
               <div className="flex items-center gap-2">
                 <button
                   type="submit"
                   disabled={savingComponent}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-white hover:bg-emerald-700 disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-white hover:bg-emerald-800 disabled:opacity-70"
                 >
                   {savingComponent ? "Saving…" : "Save component"}
                 </button>
                 <button
                   type="button"
-                  className="text-black underline"
+                  className="text-fg underline"
                   onClick={() => setComponentEditing(null)}
                 >
                   Cancel
@@ -813,21 +813,21 @@ export default function MicrogreenOptimizationPage() {
         </section>
 
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">Harvest yield input</h2>
-            <p className="mb-2 text-[11px] text-black">
+          <div className="rounded-md border border-line bg-surface p-4 text-xs">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">Harvest yield input</h2>
+            <p className="mb-2 text-[11px] text-fg">
               Entries saved here go into the same `yield_entries` table used by Yield
               Logging.
             </p>
             <form onSubmit={handleYieldSubmit} className="space-y-2">
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Microgreen</label>
+                <label className="mb-1 block font-medium text-fg-2">Microgreen</label>
                 <select
                   value={yieldForm.microgreenId}
                   onChange={(e) =>
                     setYieldForm((prev) => ({ ...prev, microgreenId: e.target.value }))
                   }
-                  className="w-full rounded-md border border-zinc-300 px-2 py-1.5"
+                  className="w-full rounded-md border border-line-strong px-2 py-1.5"
                 >
                   <option value="">Select…</option>
                   {microgreens.map((mg: any) => (
@@ -839,31 +839,31 @@ export default function MicrogreenOptimizationPage() {
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Harvest date</label>
+                  <label className="mb-1 block font-medium text-fg-2">Harvest date</label>
                   <input
                     type="date"
                     value={yieldForm.harvest_date}
                     onChange={(e) =>
                       setYieldForm((prev) => ({ ...prev, harvest_date: e.target.value }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Tray identifier</label>
+                  <label className="mb-1 block font-medium text-fg-2">Tray identifier</label>
                   <input
                     type="text"
                     value={yieldForm.tray_identifier}
                     onChange={(e) =>
                       setYieldForm((prev) => ({ ...prev, tray_identifier: e.target.value }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5"
                   />
                 </div>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">Fresh yield (oz)</label>
+                  <label className="mb-1 block font-medium text-fg-2">Fresh yield (oz)</label>
                   <input
                     type="number"
                     value={yieldForm.fresh_yield_oz}
@@ -873,11 +873,11 @@ export default function MicrogreenOptimizationPage() {
                         fresh_yield_oz: e.target.value === "" ? "" : Number(e.target.value),
                       }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-medium text-zinc-800">
+                  <label className="mb-1 block font-medium text-fg-2">
                     Dried yield (oz, optional)
                   </label>
                   <input
@@ -889,23 +889,23 @@ export default function MicrogreenOptimizationPage() {
                         dried_yield_oz: e.target.value === "" ? "" : Number(e.target.value),
                       }))
                     }
-                    className="w-full rounded-md border border-zinc-300 px-2 py-1.5"
+                    className="w-full rounded-md border border-line-strong px-2 py-1.5"
                   />
                 </div>
               </div>
-              {yieldError && <p className="text-xs text-red-600">{yieldError}</p>}
+              {yieldError && <p className="text-xs text-danger-600">{yieldError}</p>}
               <button
                 type="submit"
                 disabled={savingYield}
-                className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 disabled:opacity-70"
+                className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
               >
                 {savingYield ? "Saving…" : "Save yield entry"}
               </button>
             </form>
           </div>
 
-          <div className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
-            <h2 className="mb-2 text-sm font-semibold text-zinc-900">
+          <div className="rounded-md border border-line bg-surface p-4 text-xs">
+            <h2 className="mb-2 text-sm font-semibold text-fg-1">
               Recent yield entries
             </h2>
             {recentEntries.length ? (
@@ -913,12 +913,12 @@ export default function MicrogreenOptimizationPage() {
                 {recentEntries.slice(0, 25).map((entry: any) => (
                   <div
                     key={entry.id}
-                    className="rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                    className="rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                   >
-                    <div className="font-medium text-zinc-900">
+                    <div className="font-medium text-fg-1">
                       {microgreenNameById[entry.microgreen] ?? "Unknown"}
                     </div>
-                    <div className="text-[11px] text-black">
+                    <div className="text-[11px] text-fg">
                       {formatDate(entry.harvest_date)} · Fresh:{" "}
                       {gramsToOz(Number(entry.fresh_yield_g || 0)).toFixed(2)} oz
                       {entry.tray_identifier ? ` · Tray: ${entry.tray_identifier}` : ""}
@@ -927,21 +927,21 @@ export default function MicrogreenOptimizationPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-black">No yield entries yet.</p>
+              <p className="text-xs text-fg">No yield entries yet.</p>
             )}
           </div>
         </section>
 
-        <section className="rounded-md border border-zinc-200 bg-white p-4 text-xs">
+        <section className="rounded-md border border-line bg-surface p-4 text-xs">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold text-zinc-900">Optimization output</h2>
+            <h2 className="text-sm font-semibold text-fg-1">Optimization output</h2>
             <label className="ml-auto flex items-center gap-2 text-xs">
               Harvest date
               <input
                 type="date"
                 value={optimizationDate}
                 onChange={(e) => setOptimizationDate(e.target.value)}
-                className="rounded-md border border-zinc-300 px-2 py-1"
+                className="rounded-md border border-line-strong px-2 py-1"
               />
             </label>
             <label className="flex items-center gap-2 text-xs">
@@ -953,7 +953,7 @@ export default function MicrogreenOptimizationPage() {
                 step={1}
                 value={maxMixSharePercent}
                 onChange={(e) => setMaxMixSharePercent(Number(e.target.value || 0))}
-                className="w-20 rounded-md border border-zinc-300 px-2 py-1"
+                className="w-20 rounded-md border border-line-strong px-2 py-1"
               />
             </label>
             <label className="flex items-center gap-2 text-xs">
@@ -964,28 +964,28 @@ export default function MicrogreenOptimizationPage() {
                 step={1}
                 value={maxMixSpread}
                 onChange={(e) => setMaxMixSpread(Number(e.target.value || 0))}
-                className="w-20 rounded-md border border-zinc-300 px-2 py-1"
+                className="w-20 rounded-md border border-line-strong px-2 py-1"
               />
             </label>
             <button
               type="button"
               onClick={handleRunOptimization}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800"
             >
               Run optimization
             </button>
           </div>
 
           {activeMixValidation.length > 0 && (
-            <p className="mb-2 text-xs text-amber-700">
+            <p className="mb-2 text-xs text-warning-700">
               Fix mix validation issues before optimization:{" "}
               {activeMixValidation.join(" | ")}
             </p>
           )}
           {optimizationError && (
-            <p className="mb-2 text-xs text-red-600">{optimizationError}</p>
+            <p className="mb-2 text-xs text-danger-600">{optimizationError}</p>
           )}
-          <p className="mb-2 text-[11px] text-zinc-600">
+          <p className="mb-2 text-[11px] text-fg-muted">
             Constraint rules: mix containers are capped at {Math.max(0, Math.min(100, maxMixSharePercent))}% of
             total containers, and all feasible active mixes are produced with counts kept within{" "}
             {Math.max(0, Math.floor(maxMixSpread))} containers of each other.
@@ -995,11 +995,11 @@ export default function MicrogreenOptimizationPage() {
             {Object.entries(availableOzByMicrogreen)
               .sort((a, b) => (microgreenNameById[a[0]] || "").localeCompare(microgreenNameById[b[0]] || ""))
               .map(([microgreenId, oz]) => (
-                <div key={microgreenId} className="rounded border border-zinc-200 bg-zinc-50 p-2">
-                  <div className="text-[11px] text-black">
+                <div key={microgreenId} className="rounded border border-line bg-surface-muted p-2">
+                  <div className="text-[11px] text-fg">
                     {microgreenNameById[microgreenId] ?? "Unknown"}
                   </div>
-                  <div className="text-sm font-semibold text-zinc-900">{oz.toFixed(2)} oz</div>
+                  <div className="text-sm font-semibold text-fg-1">{oz.toFixed(2)} oz</div>
                 </div>
               ))}
           </div>
@@ -1014,12 +1014,12 @@ export default function MicrogreenOptimizationPage() {
               </div>
               <div className="grid gap-4 lg:grid-cols-2">
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-zinc-900">
+                  <h3 className="mb-1 text-xs font-semibold text-fg-1">
                     Mix recommendation (2oz at $8)
                   </h3>
                   {optimizationResult.mixes.length ? (
                     <table className="min-w-full border-collapse text-left text-[11px]">
-                      <thead className="bg-zinc-50 text-black">
+                      <thead className="bg-surface-muted text-fg">
                         <tr>
                           <th className="px-2 py-1 font-medium">Mix</th>
                           <th className="px-2 py-1 font-medium">Containers</th>
@@ -1027,7 +1027,7 @@ export default function MicrogreenOptimizationPage() {
                       </thead>
                       <tbody>
                         {optimizationResult.mixes.map((row) => (
-                          <tr key={row.mixId} className="border-b text-black">
+                          <tr key={row.mixId} className="border-b text-fg">
                             <td className="px-2 py-1">{row.mixName}</td>
                             <td className="px-2 py-1">{row.containers}</td>
                           </tr>
@@ -1035,16 +1035,16 @@ export default function MicrogreenOptimizationPage() {
                       </tbody>
                     </table>
                   ) : (
-                    <p className="text-[11px] text-black">No mix containers recommended.</p>
+                    <p className="text-[11px] text-fg">No mix containers recommended.</p>
                   )}
                 </div>
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold text-zinc-900">
+                  <h3 className="mb-1 text-xs font-semibold text-fg-1">
                     Single recommendation (2oz at $6)
                   </h3>
                   {optimizationResult.singles.length ? (
                     <table className="min-w-full border-collapse text-left text-[11px]">
-                      <thead className="bg-zinc-50 text-black">
+                      <thead className="bg-surface-muted text-fg">
                         <tr>
                           <th className="px-2 py-1 font-medium">Microgreen</th>
                           <th className="px-2 py-1 font-medium">Containers</th>
@@ -1052,7 +1052,7 @@ export default function MicrogreenOptimizationPage() {
                       </thead>
                       <tbody>
                         {optimizationResult.singles.map((row) => (
-                          <tr key={row.microgreenId} className="border-b text-black">
+                          <tr key={row.microgreenId} className="border-b text-fg">
                             <td className="px-2 py-1">{row.microgreenName}</td>
                             <td className="px-2 py-1">{row.containers}</td>
                           </tr>
@@ -1060,16 +1060,16 @@ export default function MicrogreenOptimizationPage() {
                       </tbody>
                     </table>
                   ) : (
-                    <p className="text-[11px] text-black">
+                    <p className="text-[11px] text-fg">
                       No single containers recommended.
                     </p>
                   )}
                 </div>
               </div>
               <div>
-                <h3 className="mb-1 text-xs font-semibold text-zinc-900">Leftover inventory (oz)</h3>
+                <h3 className="mb-1 text-xs font-semibold text-fg-1">Leftover inventory (oz)</h3>
                 <table className="min-w-full border-collapse text-left text-[11px]">
-                  <thead className="bg-zinc-50 text-black">
+                  <thead className="bg-surface-muted text-fg">
                     <tr>
                       <th className="px-2 py-1 font-medium">Microgreen</th>
                       <th className="px-2 py-1 font-medium">Leftover oz</th>
@@ -1077,7 +1077,7 @@ export default function MicrogreenOptimizationPage() {
                   </thead>
                   <tbody>
                     {optimizationResult.leftoversOz.map((row) => (
-                      <tr key={row.microgreenId} className="border-b text-black">
+                      <tr key={row.microgreenId} className="border-b text-fg">
                         <td className="px-2 py-1">{row.microgreenName}</td>
                         <td className="px-2 py-1">{row.leftoverOz.toFixed(2)}</td>
                       </tr>
@@ -1087,7 +1087,7 @@ export default function MicrogreenOptimizationPage() {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-black">
+            <p className="text-xs text-fg">
               Run optimization to generate a production recommendation.
             </p>
           )}
@@ -1099,9 +1099,9 @@ export default function MicrogreenOptimizationPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded border border-zinc-200 bg-zinc-50 p-2">
-      <div className="text-[11px] text-black">{label}</div>
-      <div className="text-sm font-semibold text-zinc-900">{value}</div>
+    <div className="rounded border border-line bg-surface-muted p-2">
+      <div className="text-[11px] text-fg">{label}</div>
+      <div className="text-sm font-semibold text-fg-1">{value}</div>
     </div>
   );
 }

@@ -40,13 +40,13 @@ function SettingsInner() {
   }, [user, load]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 text-black">
+    <div className="mx-auto max-w-4xl space-y-4 text-fg">
       <BackToRetail />
       <div>
-        <h1 className="text-2xl font-semibold text-black">Invoice settings</h1>
-        <p className="text-sm text-black">
+        <h1 className="text-2xl font-semibold text-fg">Invoice settings</h1>
+        <p className="text-sm text-fg">
           Invoice numbering, where retailers send payment, default terms and tax for each business. The letterhead (name, address, logo and accent color) comes from the business profile on{" "}
-          <Link href="/inventory/purchase-orders/settings" className="text-black underline">
+          <Link href="/inventory/purchase-orders/settings" className="text-fg underline">
             Purchase Order settings
           </Link>
           .
@@ -57,7 +57,7 @@ function SettingsInner() {
           {loadError}
         </p>
       )}
-      {!data && !loadError && <p className="text-xs text-black">Loading…</p>}
+      {!data && !loadError && <p className="text-xs text-fg">Loading…</p>}
       {data &&
         data.businesses
           .filter((b) => !b.archived_at)

@@ -27,7 +27,7 @@ const emptyForm: FinishedGoodForm = {
 };
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function businessLabel(business: string): string {
   return business === "minileaf" ? "MiniLeaf" : "BotanIQals";
@@ -122,23 +122,23 @@ export default function FinishedGoodsSettingsPage() {
         <header>
           <Link
             href="/sales-data"
-            className="mb-2 inline-block text-[11px] font-medium text-emerald-700 underline"
+            className="mb-2 inline-block text-[11px] font-medium text-success-700 underline"
           >
             ← Back to Sales Data
           </Link>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">Finished Goods</h1>
-          <p className="text-sm text-zinc-600">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">Finished Goods</h1>
+          <p className="text-sm text-fg-muted">
             The canonical list of sellable finished products, used by Variant Component Mapping
             to decompose Shopify order line items. No inventory quantity here yet — that&apos;s a
             later phase.
           </p>
         </header>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="grid gap-4 md:grid-cols-2">
             <form onSubmit={handleSubmit} className="space-y-2 text-xs">
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Name</label>
+                <label className="mb-1 block font-medium text-fg-2">Name</label>
                 <input
                   required
                   value={form.name}
@@ -148,7 +148,7 @@ export default function FinishedGoodsSettingsPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-medium text-zinc-800">Business</label>
+                <label className="mb-1 block font-medium text-fg-2">Business</label>
                 <select
                   value={form.business}
                   onChange={(e) =>
@@ -161,7 +161,7 @@ export default function FinishedGoodsSettingsPage() {
                 </select>
               </div>
               {error && (
-                <p className="text-xs text-red-600" role="alert">
+                <p className="text-xs text-danger-600" role="alert">
                   {error}
                 </p>
               )}
@@ -169,7 +169,7 @@ export default function FinishedGoodsSettingsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {saving ? "Saving…" : form.id ? "Update" : "Add finished good"}
                 </button>
@@ -177,7 +177,7 @@ export default function FinishedGoodsSettingsPage() {
                   <button
                     type="button"
                     onClick={() => setForm(emptyForm)}
-                    className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                    className="rounded-md border border-line-strong px-3 py-1.5 text-xs font-medium text-fg-3 hover:bg-surface-muted"
                   >
                     Cancel
                   </button>
@@ -187,32 +187,32 @@ export default function FinishedGoodsSettingsPage() {
 
             <div className="text-xs">
               {loading ? (
-                <p className="text-black">Loading…</p>
+                <p className="text-fg">Loading…</p>
               ) : rows.length === 0 ? (
-                <p className="text-black">No finished goods yet.</p>
+                <p className="text-fg">No finished goods yet.</p>
               ) : (
                 <div className="space-y-2">
                   {rows.map((r) => (
                     <div
                       key={r.id}
-                      className="flex items-center justify-between rounded border border-zinc-100 bg-zinc-50 px-2 py-1.5"
+                      className="flex items-center justify-between rounded border border-line-soft bg-surface-muted px-2 py-1.5"
                     >
                       <div>
-                        <div className="font-medium text-zinc-900">{r.name}</div>
-                        <div className="text-[11px] text-zinc-600">{businessLabel(r.business)}</div>
+                        <div className="font-medium text-fg-1">{r.name}</div>
+                        <div className="text-[11px] text-fg-muted">{businessLabel(r.business)}</div>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleEdit(r)}
-                          className="text-[11px] font-medium text-emerald-700 underline"
+                          className="text-[11px] font-medium text-success-700 underline"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(r.id)}
-                          className="text-[11px] font-medium text-red-600 underline"
+                          className="text-[11px] font-medium text-danger-600 underline"
                         >
                           Delete
                         </button>

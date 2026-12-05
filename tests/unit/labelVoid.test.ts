@@ -6,11 +6,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { createTestBoxes, FIX } from "./helpers/fulfillmentDb";
+import { applyAddressCheckMigration, markAddressChecked, TEST_ADDRESS } from "./helpers/addressCheckDb";
 import { createBatchDb } from "./helpers/batchDb";
 
 type ShopifyMode = "ok" | "userErrors" | "throttled" | "network";
 const h = vi.hoisted(() => ({
   db: null as any,
+  liveAddress: null as any,
   refunds: [] as string[],
   refundMode: "submitted" as "submitted" | "reject" | "network" | "server",
   retrieveStatus: "refunded",
@@ -19,6 +21,11 @@ const h = vi.hoisted(() => ({
   buys: 0,
 }));
 
+// The live Shopify address the buy-label route compares with the saved Google Maps check.
+vi.mock("@/lib/fulfillmentOrder", async (orig) => ({
+  ...(await orig<typeof import("@/lib/fulfillmentOrder")>()),
+  fetchLiveShippingAddress: async () => h.liveAddress,
+}));
 vi.mock("@/lib/supabaseAdmin", () => ({
   get supabaseAdmin() {
     return h.db;
@@ -135,6 +142,7 @@ async function seedOrder(orderId: string) {
 /** Picked into box 901 with a bought label (status label_generated). */
 async function labelGenerated(orderId = "TEST-1", box = 901) {
   expect((await pick(req({ boxId: boxes[box] }), ctx(orderId))).status).toBe(200);
+  await markAddressChecked(pg, [orderId]);
   expect((await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx(orderId))).status).toBe(200);
 }
 async function labelPrinted(orderId = "TEST-1", box = 901) {
@@ -153,6 +161,9 @@ beforeEach(async () => {
   const created = await createBatchDb();
   pg = created.pg;
   h.db = created.client;
+  await applyAddressCheckMigration(pg);
+  await markAddressChecked(pg, ["TEST-1", "TEST-4"]);
+  h.liveAddress = { ...TEST_ADDRESS };
   h.refunds = [];
   h.refundMode = "submitted";
   h.retrieveStatus = "refunded";
@@ -316,6 +327,22 @@ describe("Retry refund and Check status", () => {
 });
 
 describe("Replacement label after fulfillment", () => {
+  it("a replacement keeps the Google Maps check while the address is unchanged, and needs a new one after it changes", async () => {
+    await fulfilled();
+    await voidLabel(req({}), ctx("TEST-1"));
+    // Address changed in Shopify since the check: refused before EasyPost.
+    h.liveAddress = { ...TEST_ADDRESS, address1: "200 Other Street" };
+    const stale = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-1"));
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ code: "address_not_checked" });
+    expect(h.buys).toBe(1);
+    // Unchanged address: the existing check still counts for the replacement.
+    h.liveAddress = { ...TEST_ADDRESS };
+    const ok = await buyLabel(req({ easypostShipmentId: "shp_test", rateId: "rate_test" }), ctx("TEST-1"));
+    expect(ok.status).toBe(200);
+    expect(await ok.json()).toMatchObject({ bought: true, replacement: true });
+  });
+
   it("only a fulfilled order with no active label may buy one; Shopify gets the new tracking number", async () => {
     await fulfilled();
     // Active label on a fulfilled order: refused.

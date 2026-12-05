@@ -80,7 +80,7 @@ function RetailerDetailInner() {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-7xl space-y-3 text-black">
+      <div className="mx-auto max-w-7xl space-y-3 text-fg">
         <BackToRetail />
         <p className={errorBox} role="alert">
           {loadError}
@@ -88,7 +88,7 @@ function RetailerDetailInner() {
       </div>
     );
   }
-  if (!boot || !detail) return <p className="text-xs text-black">Loading…</p>;
+  if (!boot || !detail) return <p className="text-xs text-fg">Loading…</p>;
   const r = detail.retailer;
 
   const draftFor = (p: RetailProduct): PriceDraft => {
@@ -189,11 +189,11 @@ function RetailerDetailInner() {
   const billing = [r.billing_line1, r.billing_line2, [r.billing_city, r.billing_state, r.billing_zip].filter(Boolean).join(", "), r.billing_country].filter(Boolean).join("\n");
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <BackToRetail />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">{r.name}</h1>
+          <h1 className="text-2xl font-semibold text-fg">{r.name}</h1>
           <div className="mt-1 flex flex-wrap gap-1">
             {r.archived_at && <Badge>Archived</Badge>}
             {r.tax_exempt && <Badge tone="blue">Tax exempt</Badge>}
@@ -228,7 +228,7 @@ function RetailerDetailInner() {
           {r.contact_phone && <p>{r.contact_phone}</p>}
           {r.website_url && (
             <p>
-              <a href={r.website_url} target="_blank" rel="noopener noreferrer" className="text-black underline">
+              <a href={r.website_url} target="_blank" rel="noopener noreferrer" className="text-fg underline">
                 {r.website_url}
               </a>
             </p>
@@ -317,7 +317,7 @@ function RetailerDetailInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-xs">
-              <thead className="bg-zinc-50">
+              <thead className="bg-surface-muted">
                 <tr>
                   <th className="px-2 py-2 font-semibold">Product</th>
                   <th className="px-2 py-2 font-semibold">Business</th>
@@ -336,17 +336,17 @@ function RetailerDetailInner() {
                   const we = priceErrors[`prices.${p.id}.wholesale_price`];
                   const me = priceErrors[`prices.${p.id}.msrp`];
                   return (
-                    <tr key={p.id} className={`border-t border-zinc-100 align-top ${changed ? "bg-amber-50" : ""}`}>
+                    <tr key={p.id} className={`border-t border-line-soft align-top ${changed ? "bg-amber-50" : ""}`}>
                       <td className="px-2 py-1.5 font-medium">{p.name}</td>
                       <td className="px-2 py-1.5">{productBusinessLabel(p)}</td>
                       <td className="px-2 py-1.5 text-right">{p.sale_price_per_unit ? formatUnitPrice(p.sale_price_per_unit) : "—"}</td>
                       <td className="px-2 py-1.5">
                         <input aria-label={`Wholesale price for ${p.name}`} inputMode="decimal" value={d.wholesale_price} onChange={(e) => setDraft(p, { wholesale_price: e.target.value })} placeholder="0.00" className={`${input} w-24 ${we ? "border-red-500" : ""}`} />
-                        {we && <p className="text-[11px] text-red-700">{we}</p>}
+                        {we && <p className="text-[11px] text-danger-700">{we}</p>}
                       </td>
                       <td className="px-2 py-1.5">
                         <input aria-label={`MSRP for ${p.name}`} inputMode="decimal" value={d.msrp} onChange={(e) => setDraft(p, { msrp: e.target.value })} placeholder="0.00" className={`${input} w-24 ${me ? "border-red-500" : ""}`} />
-                        {me && <p className="text-[11px] text-red-700">{me}</p>}
+                        {me && <p className="text-[11px] text-danger-700">{me}</p>}
                       </td>
                       <td className="px-2 py-1.5 text-right">{margin ? `${margin}%` : "—"}</td>
                       <td className="px-2 py-1.5">
@@ -368,7 +368,7 @@ function RetailerDetailInner() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-xs">
-              <thead className="bg-zinc-50">
+              <thead className="bg-surface-muted">
                 <tr>
                   <th className="px-2 py-2 font-semibold">Invoice</th>
                   <th className="px-2 py-2 font-semibold">Shopify order</th>
@@ -380,9 +380,9 @@ function RetailerDetailInner() {
               </thead>
               <tbody>
                 {detail.invoices.map((inv) => (
-                  <tr key={inv.id} className="border-t border-zinc-100">
+                  <tr key={inv.id} className="border-t border-line-soft">
                     <td className="px-2 py-1.5">
-                      <Link href={`/fulfillment/retail/invoices/${inv.id}`} className="font-medium text-black underline">
+                      <Link href={`/fulfillment/retail/invoices/${inv.id}`} className="font-medium text-fg underline">
                         {inv.invoice_number}
                       </Link>{" "}
                       {inv.last_downloaded_at && editedSinceDownload(inv) && <Badge tone="amber">Edited since last download</Badge>}
@@ -406,7 +406,7 @@ function RetailerDetailInner() {
           onClose={() => setTool(null)}
           wide
         >
-          <div className="space-y-3 text-xs text-black">
+          <div className="space-y-3 text-xs text-fg">
             {tool.tool === "fill_msrp" && <p>Sets MSRP to each product&apos;s shop price where this retailer has no MSRP yet. Existing prices are not changed.</p>}
             {tool.tool === "fill_wholesale" && (
               <div className="space-y-2">
@@ -445,12 +445,12 @@ function RetailerDetailInner() {
               </p>
             )}
             {toolPreview && (
-              <div className="max-h-72 overflow-y-auto rounded-md border border-zinc-200">
+              <div className="max-h-72 overflow-y-auto rounded-md border border-line">
                 {toolPreview.length === 0 ? (
                   <p className="p-2">Nothing to change.</p>
                 ) : (
                   <table className="min-w-full text-left text-xs">
-                    <thead className="bg-zinc-50">
+                    <thead className="bg-surface-muted">
                       <tr>
                         <th className="px-2 py-1 font-semibold">Product</th>
                         <th className="px-2 py-1 font-semibold">Field</th>
@@ -460,7 +460,7 @@ function RetailerDetailInner() {
                     </thead>
                     <tbody>
                       {toolPreview.map((c) => (
-                        <tr key={`${c.product_id}-${c.field}`} className="border-t border-zinc-100">
+                        <tr key={`${c.product_id}-${c.field}`} className="border-t border-line-soft">
                           <td className="px-2 py-1">{c.product_name}</td>
                           <td className="px-2 py-1">{c.field === "msrp" ? "MSRP" : "Wholesale"}</td>
                           <td className="px-2 py-1 text-right">{c.from ? formatUnitPrice(c.from) : "—"}</td>

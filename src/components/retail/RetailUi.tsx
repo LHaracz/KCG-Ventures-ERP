@@ -25,23 +25,23 @@ export { btn, btnPrimary, btnDanger, linkBtn };
 export { Dialog, ConfirmDialog } from "@/components/procurement/ProcurementForms";
 
 export const input =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-xs text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:bg-zinc-100";
-export const labelCls = "mb-1 block text-xs font-medium text-black";
-export const card = "rounded-md border border-zinc-200 bg-white p-4 text-black shadow-sm";
-export const errorBox = "rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-800";
-export const warnBox = "rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-black";
-export const infoBox = "rounded-md border border-zinc-200 bg-zinc-50 p-2 text-xs text-black";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:bg-surface-strong";
+export const labelCls = "mb-1 block text-xs font-medium text-fg";
+export const card = "rounded-md border border-line bg-surface p-4 text-fg shadow-sm";
+export const errorBox = "rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-800";
+export const warnBox = "rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg";
+export const infoBox = "rounded-md border border-line bg-surface-muted p-2 text-xs text-fg";
 
 export function FieldError({ msg }: { msg?: string | null }) {
   return msg ? (
-    <p className="mt-1 text-[11px] text-red-700" role="alert">
+    <p className="mt-1 text-[11px] text-danger-700" role="alert">
       {msg}
     </p>
   ) : null;
 }
 
 export function Hint({ children }: { children: ReactNode }) {
-  return <p className="mt-1 text-[11px] text-black">{children}</p>;
+  return <p className="mt-1 text-[11px] text-fg">{children}</p>;
 }
 
 export function TextField({
@@ -76,7 +76,7 @@ export function TextField({
     <div className={className}>
       <label htmlFor={id} className={labelCls}>
         {label}
-        {required ? <span className="text-red-700"> *</span> : null}
+        {required ? <span className="text-danger-700"> *</span> : null}
       </label>
       <input
         id={id}
@@ -152,7 +152,7 @@ export function Select({
     <div>
       <label htmlFor={id} className={labelCls}>
         {label}
-        {required ? <span className="text-red-700"> *</span> : null}
+        {required ? <span className="text-danger-700"> *</span> : null}
       </label>
       <select id={id} name={name} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} aria-invalid={!!error} className={`${input} ${error ? "border-red-500" : ""}`}>
         {options.map((o) => (
@@ -170,8 +170,8 @@ export function Select({
 export function Checkbox({ name, label, checked, onChange, hint }: { name: string; label: ReactNode; checked: boolean; onChange: (v: boolean) => void; hint?: ReactNode }) {
   return (
     <div>
-      <label className="inline-flex items-center gap-2 text-xs text-black">
-        <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 rounded border-zinc-400 text-emerald-600" />
+      <label className="inline-flex items-center gap-2 text-xs text-fg">
+        <input type="checkbox" name={name} checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-3.5 w-3.5 rounded border-line-stronger text-success-600" />
         {label}
       </label>
       {hint ? <Hint>{hint}</Hint> : null}
@@ -180,16 +180,16 @@ export function Checkbox({ name, label, checked, onChange, hint }: { name: strin
 }
 
 export function Badge({ children, tone = "zinc" }: { children: ReactNode; tone?: "zinc" | "amber" | "red" | "emerald" | "blue" }) {
-  const ring = { zinc: "bg-zinc-100 ring-zinc-300", amber: "bg-amber-100 ring-amber-400", red: "bg-red-100 ring-red-400", emerald: "bg-emerald-100 ring-emerald-500", blue: "bg-sky-100 ring-sky-400" }[tone];
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-black ring-1 ${ring}`}>{children}</span>;
+  const ring = { zinc: "bg-surface-strong ring-line-strong", amber: "bg-amber-100 ring-amber-400", red: "bg-red-100 ring-red-400", emerald: "bg-emerald-100 ring-emerald-600", blue: "bg-sky-100 ring-sky-400" }[tone];
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ${ring}`}>{children}</span>;
 }
 
 export type RetailTab = "retailers" | "invoices" | "line-sheets";
 
 export function RetailTabs({ tab }: { tab: RetailTab }) {
-  const cls = (on: boolean) => `border-b-2 px-3 py-2 text-sm font-medium text-black ${on ? "border-emerald-600" : "border-transparent hover:border-zinc-300"}`;
+  const cls = (on: boolean) => `border-b-2 px-3 py-2 text-sm font-medium text-fg ${on ? "border-emerald-600" : "border-transparent hover:border-line-strong"}`;
   return (
-    <div className="flex gap-1 border-b border-zinc-200" role="tablist">
+    <div className="flex gap-1 border-b border-line" role="tablist">
       <Link href="/fulfillment/retail" role="tab" aria-selected={tab === "retailers"} className={cls(tab === "retailers")}>
         Retailers
       </Link>
@@ -333,7 +333,7 @@ export function TermsFields({
         </div>
       )}
       {draft.terms_type === "consignment" && (
-        <div className="space-y-2 rounded-md border border-zinc-200 bg-zinc-50 p-2">
+        <div className="space-y-2 rounded-md border border-line bg-surface-muted p-2">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <TextField
               name={`${idPrefix}-share`}
@@ -397,7 +397,7 @@ export function AddressFields({
   const e = (k: string) => errors[`${prefix}.${k}`];
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-semibold text-black">{title}</legend>
+      <legend className="text-xs font-semibold text-fg">{title}</legend>
       <TextField name={`${prefix}-name`} label="Name" value={value.name} onChange={(v) => set({ name: v })} required error={e("name")} />
       {withContact && <TextField name={`${prefix}-contact`} label="Attention (contact)" value={value.contact_name ?? ""} onChange={(v) => set({ contact_name: v })} error={e("contact_name")} />}
       <TextField name={`${prefix}-line1`} label="Address line 1" value={value.line1} onChange={(v) => set({ line1: v })} required error={e("line1")} />

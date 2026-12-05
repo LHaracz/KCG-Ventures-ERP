@@ -50,7 +50,7 @@ function emptyForm(lineitemName = ""): MappingForm {
 }
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 function businessLabel(business: string): string {
   return business === "minileaf" ? "MiniLeaf" : "BotanIQals";
@@ -253,25 +253,25 @@ function VariantMappingPageInner() {
         <header>
           <Link
             href="/sales-data"
-            className="mb-2 inline-block text-[11px] font-medium text-emerald-700 underline"
+            className="mb-2 inline-block text-[11px] font-medium text-success-700 underline"
           >
             ← Back to Sales Data
           </Link>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">Variant Component Mapping</h1>
-          <p className="text-sm text-zinc-600">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">Variant Component Mapping</h1>
+          <p className="text-sm text-fg-muted">
             Maps each exact Shopify line item name to the product(s) it represents, from the
             Products &amp; BOM page — BotanIQals products and MiniLeaf microgreens alike. Matching
             is by exact name string only — never guessed or auto-parsed.
           </p>
         </header>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">
             {form.id ? "Edit mapping" : "Add mapping"}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Line item name (exact match)
               </label>
               <input
@@ -285,11 +285,11 @@ function VariantMappingPageInner() {
 
             <div>
               <div className="mb-1 flex items-center justify-between">
-                <label className="block font-medium text-zinc-800">Products</label>
+                <label className="block font-medium text-fg-2">Products</label>
                 <button
                   type="button"
                   onClick={addComponentRow}
-                  className="text-[11px] font-medium text-emerald-700 underline"
+                  className="text-[11px] font-medium text-success-700 underline"
                 >
                   + Add product
                 </button>
@@ -328,14 +328,14 @@ function VariantMappingPageInner() {
                           type="button"
                           onClick={() => removeComponentRow(index)}
                           disabled={form.components.length <= 1}
-                          className="text-[11px] font-medium text-red-600 underline disabled:cursor-not-allowed disabled:opacity-40"
+                          className="text-[11px] font-medium text-danger-600 underline disabled:cursor-not-allowed disabled:opacity-70"
                         >
                           Remove
                         </button>
                       </div>
                       {selectedProduct && (
-                        <p className="text-[11px] text-zinc-600">
-                          Selected: <span className="font-medium text-zinc-900">{productLabel(selectedProduct)}</span>
+                        <p className="text-[11px] text-fg-muted">
+                          Selected: <span className="font-medium text-fg-1">{productLabel(selectedProduct)}</span>
                         </p>
                       )}
                     </div>
@@ -343,9 +343,9 @@ function VariantMappingPageInner() {
                 })}
               </div>
               {products.length === 0 && (
-                <p className="mt-1 text-[11px] text-zinc-600">
+                <p className="mt-1 text-[11px] text-fg-muted">
                   No products yet.{" "}
-                  <FeatureLink feature="production.products_bom" fallback={<span className="font-medium">Products &amp; BOM</span>} href="/products" className="font-medium text-emerald-700 underline">
+                  <FeatureLink feature="production.products_bom" fallback={<span className="font-medium">Products &amp; BOM</span>} href="/products" className="font-medium text-success-700 underline">
                     Add one on the Products &amp; BOM page
                   </FeatureLink>{" "}
                   first.
@@ -354,17 +354,17 @@ function VariantMappingPageInner() {
             </div>
 
             {error && (
-              <p className="text-xs text-red-600" role="alert">
+              <p className="text-xs text-danger-600" role="alert">
                 {error}
               </p>
             )}
-            {message && <p className="text-xs text-emerald-700">{message}</p>}
+            {message && <p className="text-xs text-success-700">{message}</p>}
 
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-70"
+                className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {saving ? "Saving…" : form.id ? "Update mapping" : "Add mapping"}
               </button>
@@ -372,7 +372,7 @@ function VariantMappingPageInner() {
                 <button
                   type="button"
                   onClick={() => setForm(emptyForm())}
-                  className="rounded-md border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                  className="rounded-md border border-line-strong px-3 py-1.5 text-xs font-medium text-fg-3 hover:bg-surface-muted"
                 >
                   Cancel
                 </button>
@@ -381,16 +381,16 @@ function VariantMappingPageInner() {
           </form>
         </section>
 
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-zinc-900">Existing mappings</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg-1">Existing mappings</h2>
           {loading ? (
-            <p className="text-xs text-black">Loading…</p>
+            <p className="text-xs text-fg">Loading…</p>
           ) : mappings.length === 0 ? (
-            <p className="text-xs text-black">No mappings yet.</p>
+            <p className="text-xs text-fg">No mappings yet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-xs">
-                <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                   <tr>
                     <th className="px-3 py-2 font-medium">Line item name</th>
                     <th className="px-3 py-2 font-medium">Business</th>
@@ -400,10 +400,10 @@ function VariantMappingPageInner() {
                 </thead>
                 <tbody>
                   {mappings.map((m) => (
-                    <tr key={m.id} className="border-b border-zinc-100">
-                      <td className="px-3 py-2 font-medium text-zinc-900">{m.lineitem_name}</td>
-                      <td className="px-3 py-2 text-zinc-700">{businessLabel(m.business)}</td>
-                      <td className="px-3 py-2 text-zinc-700">
+                    <tr key={m.id} className="border-b border-line-soft">
+                      <td className="px-3 py-2 font-medium text-fg-1">{m.lineitem_name}</td>
+                      <td className="px-3 py-2 text-fg-3">{businessLabel(m.business)}</td>
+                      <td className="px-3 py-2 text-fg-3">
                         {formatComponents(m.components, products)}
                       </td>
                       <td className="px-3 py-2">
@@ -411,14 +411,14 @@ function VariantMappingPageInner() {
                           <button
                             type="button"
                             onClick={() => handleEdit(m)}
-                            className="text-[11px] font-medium text-emerald-700 underline"
+                            className="text-[11px] font-medium text-success-700 underline"
                           >
                             Edit
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDelete(m.id)}
-                            className="text-[11px] font-medium text-red-600 underline"
+                            className="text-[11px] font-medium text-danger-600 underline"
                           >
                             Delete
                           </button>
@@ -438,7 +438,7 @@ function VariantMappingPageInner() {
 
 export default function VariantMappingPage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-4xl p-4 text-xs text-black">Loading…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-4xl p-4 text-xs text-fg">Loading…</div>}>
       <VariantMappingPageInner />
     </Suspense>
   );

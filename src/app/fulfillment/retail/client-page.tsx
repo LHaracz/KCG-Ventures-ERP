@@ -18,7 +18,7 @@ import type { Retailer } from "@/lib/retail/types";
 export default function RetailPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <RetailInner />
       </Suspense>
     </AuthGuard>
@@ -62,11 +62,11 @@ function RetailInner() {
   const archivedCount = (data?.retailers ?? []).filter((r) => r.archived_at).length;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-black">Retail</h1>
-          <p className="text-sm text-black">Retailers, their price lists and payment terms, invoices for wholesale and consignment orders, and wholesale line sheets.</p>
+          <h1 className="text-2xl font-semibold text-fg">Retail</h1>
+          <p className="text-sm text-fg">Retailers, their price lists and payment terms, invoices for wholesale and consignment orders, and wholesale line sheets.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/fulfillment/retail/settings" className={btn}>
@@ -91,7 +91,7 @@ function RetailInner() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-3">
               <input aria-label="Search retailers" placeholder="Search retailers" value={search} onChange={(e) => setSearch(e.target.value)} className={`${input} w-64`} />
-              <label className="inline-flex items-center gap-2 text-xs text-black">
+              <label className="inline-flex items-center gap-2 text-xs text-fg">
                 <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
                 Show archived ({archivedCount})
               </label>
@@ -100,16 +100,16 @@ function RetailInner() {
               Add retailer
             </button>
           </div>
-          {!data && !loadError && <p className="text-xs text-black">Loading…</p>}
+          {!data && !loadError && <p className="text-xs text-fg">Loading…</p>}
           {data && retailers.length === 0 && (
-            <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">
+            <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">
               {data.retailers.length === 0 ? "No retailers yet. Add your first retailer to start making invoices." : "No retailers match."}
             </p>
           )}
           {data && retailers.length > 0 && (
-            <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-              <table className="min-w-full text-left text-xs text-black">
-                <thead className="bg-zinc-50">
+            <div className="overflow-x-auto rounded-md border border-line bg-surface">
+              <table className="min-w-full text-left text-xs text-fg">
+                <thead className="bg-surface-muted">
                   <tr>
                     <th className="px-3 py-2 font-semibold">Retailer</th>
                     <th className="px-3 py-2 font-semibold">Contact</th>
@@ -130,9 +130,9 @@ function RetailInner() {
                   {retailers.map((r) => {
                     const stats = data.invoiceStats[r.id];
                     return (
-                      <tr key={r.id} className="border-t border-zinc-100 align-top">
+                      <tr key={r.id} className="border-t border-line-soft align-top">
                         <td className="px-3 py-2">
-                          <Link href={`/fulfillment/retail/retailers/${r.id}`} className="font-medium text-black underline">
+                          <Link href={`/fulfillment/retail/retailers/${r.id}`} className="font-medium text-fg underline">
                             {r.name}
                           </Link>
                           <div className="mt-1 flex flex-wrap gap-1">

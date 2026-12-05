@@ -44,9 +44,9 @@ function EditInvoiceInner() {
   }, [user, id]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 text-black">
+    <div className="mx-auto max-w-6xl space-y-4 text-fg">
       <BackToRetail tab="invoices" />
-      <h1 className="text-2xl font-semibold text-black">{invoice ? `Edit ${invoice.invoice_number}` : "Edit invoice"}</h1>
+      <h1 className="text-2xl font-semibold text-fg">{invoice ? `Edit ${invoice.invoice_number}` : "Edit invoice"}</h1>
       {error && (
         <p className={errorBox} role="alert">
           {error}
@@ -62,7 +62,7 @@ function EditInvoiceInner() {
       ) : boot && invoice ? (
         <InvoiceForm boot={boot} mode={{ kind: "edit", invoice }} />
       ) : (
-        !error && <p className="text-xs text-black">Loading…</p>
+        !error && <p className="text-xs text-fg">Loading…</p>
       )}
     </div>
   );

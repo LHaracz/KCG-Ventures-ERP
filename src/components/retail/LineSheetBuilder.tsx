@@ -19,7 +19,7 @@ import { productsForBusiness, type RetailProduct } from "@/lib/retail/types";
 import { scanText } from "@/lib/growth/text";
 import { nyDateOf } from "@/lib/growth/dates";
 
-const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-black">Loading…</p> });
+const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
 type Line = {
   key: string;
@@ -198,7 +198,7 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
   const risky = [...new Set(lines.flatMap((l) => scanText(l.description, data.riskyWords).map((m) => m.phrase)))];
   const retailer = data.retailers.find((r) => r.id === v.retailer_id);
   return (
-    <div className="space-y-4 text-black">
+    <div className="space-y-4 text-fg">
       <ErrorSummary message={message} errors={errors} />
       {sheet && !refreshed && (
         <div className={`${warnBox} flex flex-wrap items-center justify-between gap-2`} data-testid="prices-saved-warning">
@@ -248,14 +248,14 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
         {errors.lines && <p className={errorBox}>{errors.lines}</p>}
         {risky.length > 0 && <p className={warnBox} data-testid="risky-warning">Words to check in descriptions: {risky.map((w) => `“${w}”`).join(", ")}.</p>}
         {lines.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm">No products yet.</p>
+          <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm">No products yet.</p>
         ) : (
           <ol className="space-y-2" data-testid="ls-lines">
             {lines.map((l, i) => {
               const margin = marginPercent(l.wholesale_price, l.msrp);
               const photo = data.marketing.find((m) => m.photo_asset_id === l.photo_asset_id);
               return (
-                <li key={l.key} className="rounded-md border border-zinc-200 p-3">
+                <li key={l.key} className="rounded-md border border-line p-3">
                   <div className="flex flex-wrap items-start gap-3">
                     <span className="w-6 pt-6 text-xs font-semibold">{i + 1}.</span>
                     <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-4">
@@ -304,7 +304,7 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
       {picker && <ProductPicker products={products} taken={lines.map((l) => l.product_id).filter((x): x is string => !!x)} room={MAX_LINE_SHEET_LINES - lines.length} onClose={() => setPicker(false)} onAdd={(ids) => { addProducts(ids); setPicker(false); }} />}
       {preview && (
         <Dialog title="Preview" onClose={() => { URL.revokeObjectURL(preview); setPreview(null); }} wide>
-          <div className="h-[75vh] overflow-hidden rounded-md border border-zinc-200 bg-zinc-100"><PdfViewer fileUrl={preview} /></div>
+          <div className="h-[75vh] overflow-hidden rounded-md border border-line bg-surface-strong"><PdfViewer fileUrl={preview} /></div>
         </Dialog>
       )}
     </div>
@@ -317,10 +317,10 @@ function ProductPicker({ products, taken, room, onClose, onAdd }: { products: Re
   const list = products.filter((p) => !taken.includes(p.id) && (!q.trim() || p.name.toLowerCase().includes(q.trim().toLowerCase())));
   return (
     <Dialog title="Add products" onClose={onClose} wide>
-      <div className="space-y-2 text-black">
+      <div className="space-y-2 text-fg">
         <input aria-label="Search products" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} className={input} />
         <p className="text-xs">{sel.length} selected · room for {room}</p>
-        <ul className="max-h-80 space-y-0.5 overflow-y-auto rounded-md border border-zinc-200 p-1">
+        <ul className="max-h-80 space-y-0.5 overflow-y-auto rounded-md border border-line p-1">
           {list.length === 0 && <li className="p-2 text-xs">No more products for this business.</li>}
           {list.map((p) => (
             <li key={p.id}>

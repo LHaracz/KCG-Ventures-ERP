@@ -3,6 +3,8 @@ import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { shopifyAdminGraphQL, weightToOz, toOrderGid } from "@/lib/shopifyAdmin";
 import { normalizeShippingAddress, type CanonicalAddress } from "@/lib/fulfillmentOrder";
 import { guardApi } from "@/lib/access/api";
+import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import type { AddressVerification } from "@/lib/addressCheck";
 
 type OrderQueryResponse = {
   order: {
@@ -117,6 +119,32 @@ export type FulfillmentOrderDetail = {
   totalProductWeightOz: number;
 };
 
+// The order's Google Maps address check, with the checker's first name.
+// Never fails the order load: null when it can't be read.
+async function loadAddressVerification(orderId: string): Promise<AddressVerification | null> {
+  if (!supabaseAdmin) return null;
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("order_status")
+      .select("address_verified_at, address_verified_by, address_verified_hash")
+      .eq("shopify_order_id", orderId)
+      .maybeSingle();
+    if (error || !data?.address_verified_at) return null;
+    let firstName: string | null = null;
+    if (data.address_verified_by) {
+      const who = await supabaseAdmin
+        .from("employee_accounts")
+        .select("first_name")
+        .eq("user_id", data.address_verified_by)
+        .maybeSingle();
+      firstName = (who.data?.first_name as string | null | undefined) ?? null;
+    }
+    return { verifiedAt: data.address_verified_at, verifiedByFirstName: firstName, hash: data.address_verified_hash ?? null };
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ orderId: string }> },
@@ -169,7 +197,7 @@ export async function GET(
       ),
     };
 
-    return NextResponse.json({ ok: true, order: detail });
+    return NextResponse.json({ ok: true, order: detail, addressVerification: await loadAddressVerification(orderId) });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected server error.";
     const status =

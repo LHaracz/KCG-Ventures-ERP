@@ -26,14 +26,14 @@ import {
 import type { SupplierInfo } from "@/lib/procurement/poPrefill";
 
 export const btn =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-black shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
 export const btnPrimary =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md bg-emerald-600 px-2 py-1 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md bg-emerald-700 px-2 py-1 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70";
 export const btnDanger =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-300 bg-white px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50";
-export const linkBtn = "text-xs font-medium text-emerald-800 underline hover:text-emerald-900";
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-300 bg-surface px-2 py-1 text-xs font-medium text-danger-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-70";
+export const linkBtn = "text-xs font-medium text-success-800 underline hover:text-success-900";
 
-const badgeBase = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-black ring-1";
+const badgeBase = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1";
 
 export function StockBadge({ alert }: { alert: StockAlert }) {
   const cls =
@@ -42,8 +42,8 @@ export function StockBadge({ alert }: { alert: StockAlert }) {
       : alert.state === "below"
         ? "bg-orange-200 ring-orange-500"
         : alert.state === "ok"
-          ? "bg-white ring-zinc-300"
-          : "bg-zinc-100 ring-zinc-300";
+          ? "bg-surface ring-line-strong"
+          : "bg-surface-strong ring-line-strong";
   return (
     <span className={`${badgeBase} ${cls}`} data-testid="stock-badge" data-state={alert.state}>
       {alert.label}
@@ -56,7 +56,7 @@ export function NoSupplierBadge() {
 }
 
 export function PaymentChips({ methods }: { methods: readonly string[] | null | undefined }) {
-  if (!methods || methods.length === 0) return <span className="text-xs text-black">—</span>;
+  if (!methods || methods.length === 0) return <span className="text-xs text-fg">—</span>;
   return (
     <span className="inline-flex flex-wrap gap-1">
       {methods.map((m) => (
@@ -186,7 +186,7 @@ function ListingSubtable<L extends AnyListing>({
   onDeleteOwner?: () => void;
 }) {
   return (
-    <div className="space-y-2 bg-zinc-50 px-3 py-3" data-testid={`subtable-${ownerId}`}>
+    <div className="space-y-2 bg-surface-muted px-3 py-3" data-testid={`subtable-${ownerId}`}>
       {onDeleteOwner && (
         <div className="flex justify-end">
           <button type="button" className={btnDanger} onClick={onDeleteOwner} data-testid="equipment-delete">
@@ -195,12 +195,12 @@ function ListingSubtable<L extends AnyListing>({
         </div>
       )}
       {listings.length === 0 ? (
-        <p className="text-xs text-black">No suppliers yet for {ownerName}.</p>
+        <p className="text-xs text-fg">No suppliers yet for {ownerName}.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full border-collapse text-left text-xs text-black">
-            <thead className="text-[11px] text-black">
-              <tr className="border-b border-zinc-200">
+          <table className="min-w-full border-collapse text-left text-xs text-fg">
+            <thead className="text-[11px] text-fg">
+              <tr className="border-b border-line">
                 <th className="px-2 py-1 font-semibold">Preferred</th>
                 <th className="px-2 py-1 font-semibold">Supplier</th>
                 <th className="px-2 py-1 font-semibold">Links</th>
@@ -215,7 +215,7 @@ function ListingSubtable<L extends AnyListing>({
             </thead>
             <tbody>
               {listings.map((l) => (
-                <tr key={l.id} className="border-b border-zinc-100 align-top" data-testid="supplier-link-row">
+                <tr key={l.id} className="border-b border-line-soft align-top" data-testid="supplier-link-row">
                   <td className="px-2 py-1.5">
                     <button
                       type="button"
@@ -223,7 +223,7 @@ function ListingSubtable<L extends AnyListing>({
                       aria-pressed={l.is_preferred}
                       aria-label={l.is_preferred ? `${l.supplier.name} is the preferred supplier` : `Make ${l.supplier.name} the preferred supplier`}
                       title={l.is_preferred ? "Preferred supplier" : "Make this the preferred supplier"}
-                      className={`text-base leading-none ${l.is_preferred ? "text-amber-500" : "text-black hover:text-amber-500"}`}
+                      className={`text-base leading-none ${l.is_preferred ? "text-warning-500" : "text-fg hover:text-warning-500"}`}
                     >
                       {l.is_preferred ? "★" : "☆"}
                     </button>
@@ -319,11 +319,11 @@ export function ProcurementTable({
   highlightId?: string | null;
   handlers: TableHandlers;
 }) {
-  if (rows.length === 0) return <p className="rounded-md border border-zinc-200 bg-white p-4 text-sm text-black">No raw materials match.</p>;
+  if (rows.length === 0) return <p className="rounded-md border border-line bg-surface p-4 text-sm text-fg">No raw materials match.</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-      <table className="min-w-full border-collapse text-left text-xs text-black" data-testid="procurement-table">
-        <thead className="bg-zinc-50 text-[11px] text-black">
+    <div className="overflow-x-auto rounded-md border border-line bg-surface">
+      <table className="min-w-full border-collapse text-left text-xs text-fg" data-testid="procurement-table">
+        <thead className="bg-surface-muted text-[11px] text-fg">
           <tr>
             <th className="w-6 px-2 py-2" aria-label="Expand" />
             <th className="px-2 py-2 font-semibold">Material</th>
@@ -351,7 +351,7 @@ export function ProcurementTable({
                   id={`material-${id}`}
                   data-testid="material-row"
                   data-material-id={id}
-                  className={`border-t border-zinc-100 align-top ${highlightId === id ? "bg-emerald-50" : ""}`}
+                  className={`border-t border-line-soft align-top ${highlightId === id ? "bg-emerald-50" : ""}`}
                 >
                   <td className="px-2 py-2">
                     <button
@@ -359,7 +359,7 @@ export function ProcurementTable({
                       onClick={() => h.onToggle(id)}
                       aria-expanded={open}
                       aria-label={`${open ? "Hide" : "Show"} suppliers for ${row.name}`}
-                      className="text-black"
+                      className="text-fg"
                     >
                       <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`}>
                         <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
@@ -454,11 +454,11 @@ export function ProcurementTable({
 /** Read-only, above a prefilled Purchase Order. Not part of the PO: never printed, never stored. */
 export function SupplierInfoBox({ info }: { info: SupplierInfo }) {
   return (
-    <section className="rounded-md border border-sky-300 bg-sky-50 p-4 text-xs text-black" data-testid="supplier-info-box" aria-label="Supplier info">
+    <section className="rounded-md border border-sky-300 bg-sky-50 p-4 text-xs text-fg" data-testid="supplier-info-box" aria-label="Supplier info">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-black">Supplier info: {info.name}</p>
-          <p className="text-[11px] text-black">For your reference only. This is not printed on the PO.</p>
+          <p className="text-sm font-semibold text-fg">Supplier info: {info.name}</p>
+          <p className="text-[11px] text-fg">For your reference only. This is not printed on the PO.</p>
         </div>
         {info.reference_url && (
           <ExternalLink href={info.reference_url} title={`${info.reference_label} at ${info.name}`}>
@@ -535,11 +535,11 @@ export function EquipmentTable({
   highlightId?: string | null;
   handlers: EquipmentHandlers;
 }) {
-  if (rows.length === 0) return <p className="rounded-md border border-zinc-200 bg-white p-4 text-sm text-black">No equipment matches.</p>;
+  if (rows.length === 0) return <p className="rounded-md border border-line bg-surface p-4 text-sm text-fg">No equipment matches.</p>;
   return (
-    <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-      <table className="min-w-full border-collapse text-left text-xs text-black" data-testid="equipment-table">
-        <thead className="bg-zinc-50 text-[11px] text-black">
+    <div className="overflow-x-auto rounded-md border border-line bg-surface">
+      <table className="min-w-full border-collapse text-left text-xs text-fg" data-testid="equipment-table">
+        <thead className="bg-surface-muted text-[11px] text-fg">
           <tr>
             <th className="w-6 px-2 py-2" aria-label="Expand" />
             <th className="px-2 py-2 font-semibold">Equipment</th>
@@ -564,11 +564,11 @@ export function EquipmentTable({
                   id={`equipment-${id}`}
                   data-testid="equipment-row"
                   data-equipment-id={id}
-                  className={`border-t border-zinc-100 align-top ${highlightId === id ? "bg-emerald-50" : ""}`}
+                  className={`border-t border-line-soft align-top ${highlightId === id ? "bg-emerald-50" : ""}`}
                 >
                   <td className="px-2 py-2">
                     {!row.archived && (
-                      <button type="button" onClick={() => h.onToggle(id)} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} suppliers for ${row.name}`} className="text-black">
+                      <button type="button" onClick={() => h.onToggle(id)} aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} suppliers for ${row.name}`} className="text-fg">
                         <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`}>
                           <path fillRule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clipRule="evenodd" />
                         </svg>
@@ -576,10 +576,10 @@ export function EquipmentTable({
                     )}
                   </td>
                   <td className="px-2 py-2">
-                    <button type="button" className="text-left font-medium text-black hover:underline" onClick={() => h.onEditItem(row)} title="Edit this equipment item" data-testid="equipment-name">
+                    <button type="button" className="text-left font-medium text-fg hover:underline" onClick={() => h.onEditItem(row)} title="Edit this equipment item" data-testid="equipment-name">
                       {row.name}
                     </button>
-                    {row.archived && <span className="ml-2 rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-black">Archived</span>}
+                    {row.archived && <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Archived</span>}
                     {row.item.description && (
                       <span className="block max-w-[16rem] truncate text-[11px]" title={row.item.description}>
                         {row.item.description}
@@ -682,7 +682,7 @@ export function ProcurementTabs({ tab, onChange }: { tab: ProcurementTab; onChan
     { key: "equipment", label: "Equipment" },
   ];
   return (
-    <div className="flex gap-1 border-b border-zinc-200" role="tablist" aria-label="Procurement">
+    <div className="flex gap-1 border-b border-line" role="tablist" aria-label="Procurement">
       {tabs.map((t) => (
         <button
           key={t.key}
@@ -691,7 +691,7 @@ export function ProcurementTabs({ tab, onChange }: { tab: ProcurementTab; onChan
           aria-selected={tab === t.key}
           data-testid={`tab-${t.key}`}
           onClick={() => onChange(t.key)}
-          className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium text-black ${tab === t.key ? "border-emerald-600" : "border-transparent hover:border-zinc-300"}`}
+          className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium text-fg ${tab === t.key ? "border-emerald-600" : "border-transparent hover:border-line-strong"}`}
         >
           {t.label}
         </button>
@@ -737,7 +737,7 @@ export function BackToProcurementLink({ tab, className = linkBtn }: { tab?: stri
 /** Lead time under the price in the raw material subtable ("Lead time: 14 days"). */
 export function LeadTimeText({ link }: { link: { lead_time_days: number | null; lead_time_note: string | null } }) {
   return (
-    <div className="mt-1 text-[11px] text-black" data-testid="lead-time">
+    <div className="mt-1 text-[11px] text-fg" data-testid="lead-time">
       {link.lead_time_days === null ? "No lead time" : `Lead time: ${leadTimeLabel(link.lead_time_days)}`}
       {link.lead_time_note && <div>{link.lead_time_note}</div>}
     </div>

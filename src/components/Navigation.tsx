@@ -28,7 +28,7 @@ function NavLink({
   item,
   active,
   onClick,
-  inactiveTextClassName = "text-black",
+  inactiveTextClassName = "text-fg",
 }: {
   item: NavLeaf;
   active: boolean;
@@ -41,8 +41,8 @@ function NavLink({
       onClick={onClick}
       className={`block rounded-md px-3 py-1.5 text-sm font-medium transition ${
         active
-          ? "bg-emerald-600 text-white"
-          : `${inactiveTextClassName} hover:bg-zinc-100`
+          ? "bg-emerald-700 text-white"
+          : `${inactiveTextClassName} hover:bg-surface-strong`
       }`}
     >
       {item.label}
@@ -52,7 +52,7 @@ function NavLink({
 
 function SectionHeading({ title }: { title: string }) {
   return (
-    <div className="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-black underline decoration-zinc-300 underline-offset-4">
+    <div className="mt-4 mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-fg underline decoration-line-strong underline-offset-4">
       {title}
     </div>
   );
@@ -80,14 +80,14 @@ function CategorySection({
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
-        className="flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[11px] font-medium uppercase tracking-wide text-black hover:bg-zinc-100"
+        className="flex w-full items-center justify-between rounded-md px-3 py-1 text-left text-[11px] font-medium uppercase tracking-wide text-fg hover:bg-surface-strong"
       >
         <span>{category.title}</span>
         <svg
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
-          className={`h-3 w-3 shrink-0 text-zinc-500 transition-transform ${
+          className={`h-3 w-3 shrink-0 text-fg-subtle transition-transform ${
             isOpen ? "rotate-90" : ""
           }`}
         >
@@ -126,21 +126,24 @@ function AccountControls({
   onLogout: () => void;
 }) {
   if (isLoading) {
-    return <span className="text-xs text-black">Checking session…</span>;
+    return <span className="text-xs text-fg">Checking session…</span>;
   }
   if (user) {
     return (
       <div className="flex flex-col gap-2">
-        <span className="truncate text-xs text-black" title={user.email ?? ""}>
+        <Link
+          href="/account"
+          title={user.email ?? ""}
+          aria-label={`Account settings for ${fullName ?? user.email ?? "your account"}`}
+          className="-mx-1 truncate rounded-md px-1 py-0.5 text-xs text-fg hover:bg-surface-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          data-testid="account-link"
+        >
           {fullName ?? user.email}
-        </span>
-        <Link href="/set-password" className="text-xs font-medium text-emerald-700 underline">
-          Change password
         </Link>
         <button
           type="button"
           onClick={onLogout}
-          className="w-full rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+          className="w-full rounded-md bg-inverse px-3 py-1.5 text-xs font-medium text-white hover:bg-inverse-hover"
         >
           Log out
         </button>
@@ -150,7 +153,7 @@ function AccountControls({
   return (
     <Link
       href="/login"
-      className="inline-flex w-full items-center justify-center rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+      className="inline-flex w-full items-center justify-center rounded-md bg-inverse px-3 py-1.5 text-xs font-medium text-white hover:bg-inverse-hover"
     >
       Log in
     </Link>
@@ -270,7 +273,7 @@ function SidebarResizeHandle({
     >
       <div
         className={`mx-auto h-full transition-all ${
-          isDragging ? "w-1 bg-emerald-500" : "w-px bg-zinc-200 group-hover:w-1 group-hover:bg-emerald-400"
+          isDragging ? "w-1 bg-emerald-500" : "w-px bg-surface-stronger group-hover:w-1 group-hover:bg-emerald-400"
         }`}
       />
     </div>
@@ -326,16 +329,16 @@ export function Navigation() {
     <>
       {/* Desktop sidebar */}
       <aside
-        className="relative hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:border-r md:border-zinc-200 md:bg-white"
+        className="relative hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:border-r md:border-line md:bg-surface"
         style={{ width: sidebarWidth }}
       >
-        <div className="border-b border-zinc-200 px-4 py-4">
-          <span className="text-sm font-semibold text-emerald-700">
+        <div className="border-b border-line px-4 py-4">
+          <span className="text-sm font-semibold text-success-700">
             KCG Ventures ERP
           </span>
         </div>
         <NavMenu pathname={pathname} sidebar={sidebar} />
-        <div className="border-t border-zinc-200 px-3 py-3">
+        <div className="border-t border-line px-3 py-3">
           <AccountControls isLoading={isLoading} user={user} fullName={me?.fullName ?? null} onLogout={handleLogout} />
         </div>
         <SidebarResizeHandle
@@ -346,14 +349,14 @@ export function Navigation() {
       </aside>
 
       {/* Mobile top bar */}
-      <div className="border-b bg-white md:hidden">
+      <div className="border-b bg-surface md:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <span className="text-sm font-semibold text-emerald-700">
+          <span className="text-sm font-semibold text-success-700">
             KCG Ventures ERP
           </span>
           <button
             type="button"
-            className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50"
+            className="rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
@@ -365,10 +368,10 @@ export function Navigation() {
         {mobileOpen && (
           <div
             id="mobile-nav"
-            className="flex max-h-[calc(100vh-56px)] flex-col border-t border-zinc-200"
+            className="flex max-h-[calc(100vh-56px)] flex-col border-t border-line"
           >
             <NavMenu pathname={pathname} sidebar={sidebar} onNavigate={() => setMobileOpen(false)} />
-            <div className="border-t border-zinc-200 px-3 py-3">
+            <div className="border-t border-line px-3 py-3">
               <AccountControls
                 isLoading={isLoading}
                 user={user}

@@ -13,12 +13,12 @@ import { lineSheetFilename, type LineSheetWithLines } from "@/lib/retail/lineShe
 import { formatLongDate } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
 
-const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-black">Loading…</p> });
+const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
 export default function Page() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <Inner />
       </Suspense>
     </AuthGuard>
@@ -62,14 +62,14 @@ function Inner() {
     }
   };
   return (
-    <div className="mx-auto max-w-5xl space-y-4 text-black">
+    <div className="mx-auto max-w-5xl space-y-4 text-fg">
       <BackToRetail tab="line-sheets" />
       {error && <p className={errorBox} role="alert">{error}</p>}
       {sheet && (
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h1 className="text-2xl font-semibold text-black">{sheet.name}</h1>
+              <h1 className="text-2xl font-semibold text-fg">{sheet.name}</h1>
               <p className="text-sm">
                 {sheet.lines.length} products · Prices saved on {formatLongDate(nyDateOf(sheet.prices_saved_at))}
                 {sheet.last_downloaded_at ? ` · Last downloaded ${formatLongDate(nyDateOf(sheet.last_downloaded_at))}` : ""}
@@ -85,7 +85,7 @@ function Inner() {
             )}
           </div>
           <p className={infoBox}>The PDF uses the prices and letterhead saved with this line sheet. Edit it and choose Refresh prices to update them.</p>
-          <div className="h-[80vh] overflow-hidden rounded-md border border-zinc-200 bg-zinc-100">{pdfUrl ? <PdfViewer fileUrl={pdfUrl} /> : <p className="p-4 text-xs text-black">Loading PDF…</p>}</div>
+          <div className="h-[80vh] overflow-hidden rounded-md border border-line bg-surface-strong">{pdfUrl ? <PdfViewer fileUrl={pdfUrl} /> : <p className="p-4 text-xs text-fg">Loading PDF…</p>}</div>
         </>
       )}
       {!sheet && !error && <p className="text-xs">Loading…</p>}

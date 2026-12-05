@@ -13,7 +13,7 @@ import type { PoPrefillResult } from "@/lib/procurement/service";
 
 export default function NewPurchaseOrderPage() {
   return (
-    <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+    <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
       <NewPurchaseOrderPageInner />
     </Suspense>
   );
@@ -91,43 +91,43 @@ function NewPurchaseOrderPageInner() {
         <div>
           <div className="mb-1 flex flex-wrap gap-3">
             {launchId && (
-              <Link href={`/growth/launches/${encodeURIComponent(launchId)}?tab=ingredients`} className="inline-block text-[11px] font-medium text-emerald-700 underline">
+              <Link href={`/growth/launches/${encodeURIComponent(launchId)}?tab=ingredients`} className="inline-block text-[11px] font-medium text-success-700 underline">
                 ← Back to the launch
               </Link>
             )}
-            <BackToProcurementLink tab={procurement?.tab ?? backTab} className="inline-block text-[11px] font-medium text-emerald-700 underline" />
-            <Link href="/inventory/purchase-orders" className="inline-block text-[11px] font-medium text-emerald-700 underline">
+            <BackToProcurementLink tab={procurement?.tab ?? backTab} className="inline-block text-[11px] font-medium text-success-700 underline" />
+            <Link href="/inventory/purchase-orders" className="inline-block text-[11px] font-medium text-success-700 underline">
               ← Back to Purchase Orders
             </Link>
           </div>
-          <h1 className="text-2xl font-semibold text-zinc-900">
+          <h1 className="text-2xl font-semibold text-fg-1">
             {duplicateFromPo ? `Duplicate ${duplicateFromPo.po_number}` : "New Purchase Order"}
           </h1>
-          {duplicateFromPo && <p className="text-sm text-black">Review the details below — nothing is saved until you create it.</p>}
+          {duplicateFromPo && <p className="text-sm text-fg">Review the details below — nothing is saved until you create it.</p>}
         </div>
         {duplicateError && (
-          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900" role="alert">
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-warning-900" role="alert">
             {duplicateError}
           </p>
         )}
         {procurementError && (
-          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900" role="alert">
+          <p className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-warning-900" role="alert">
             {procurementError}
           </p>
         )}
         {procurement && (
           <>
             {procurement.prefill.warnings.map((w) => (
-              <p key={w} className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-black" role="alert">
+              <p key={w} className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg" role="alert">
                 {w}
               </p>
             ))}
             <SupplierInfoBox info={procurement.supplierInfo} />
-            <p className="text-sm text-black">Review the details below. Nothing is saved, and no PO number is used, until you create it. {procurement.tab === "equipment" ? "The unit price comes from the listing when one is saved; check it before saving." : "Fill in the unit prices before saving."}</p>
+            <p className="text-sm text-fg">Review the details below. Nothing is saved, and no PO number is used, until you create it. {procurement.tab === "equipment" ? "The unit price comes from the listing when one is saved; check it before saving." : "Fill in the unit prices before saving."}</p>
           </>
         )}
         {loadingDuplicateSource || loadingProcurement ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : (
           <PurchaseOrderForm mode="create" duplicateFromPo={duplicateFromPo} prefill={procurement?.prefill ?? null} />
         )}

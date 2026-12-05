@@ -72,21 +72,21 @@ export default function NotificationSettingsPage() {
     <AuthGuard>
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
-          <h1 className="mb-1 text-2xl font-semibold text-zinc-900">
+          <h1 className="mb-1 text-2xl font-semibold text-fg-1">
             Notification Settings
           </h1>
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-fg-muted">
             One combined email is sent once per day to all recipients: today&apos;s
             production tasks by account plus low-stock digest.
           </p>
         </header>
 
         {loading ? (
-          <p className="text-sm text-black">Loading…</p>
+          <p className="text-sm text-fg">Loading…</p>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 rounded-md border border-zinc-200 bg-white p-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-4 rounded-md border border-line bg-surface p-4 text-xs">
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Recipient email addresses (comma-separated)
               </label>
               <textarea
@@ -94,14 +94,14 @@ export default function NotificationSettingsPage() {
                 value={emails}
                 onChange={(e) => setEmails(e.target.value)}
                 placeholder="one@example.com, another@example.com"
-                className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong px-2 py-1.5 text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-fg-muted">
                 Everyone in this list receives the same combined email (low stock + production by account).
               </p>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Timezone
               </label>
               <input
@@ -109,15 +109,15 @@ export default function NotificationSettingsPage() {
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
                 placeholder="America/New_York"
-                className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong px-2 py-1.5 text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
-              <p className="mt-1 text-[11px] text-zinc-600">
+              <p className="mt-1 text-[11px] text-fg-muted">
                 Used to calculate &quot;today&quot; and send time (e.g.
                 America/New_York).
               </p>
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Production reminder hours (legacy; kept for compatibility)
               </label>
               <input
@@ -125,11 +125,11 @@ export default function NotificationSettingsPage() {
                 value={productionHours}
                 onChange={(e) => setProductionHours(e.target.value)}
                 placeholder="8,12,16,20"
-                className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-md border border-line-strong px-2 py-1.5 text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
             </div>
             <div>
-              <label className="mb-1 block font-medium text-zinc-800">
+              <label className="mb-1 block font-medium text-fg-2">
                 Daily digest send hour (0–23, e.g. 7 for 7 AM)
               </label>
               <input
@@ -138,18 +138,18 @@ export default function NotificationSettingsPage() {
                 max={23}
                 value={lowStockHour}
                 onChange={(e) => setLowStockHour(e.target.value === "" ? 0 : parseInt(e.target.value, 10))}
-                className="w-20 rounded-md border border-zinc-300 px-2 py-1.5 text-black shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-20 rounded-md border border-line-strong px-2 py-1.5 text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
             </div>
             {message && (
-              <p className={message.type === "ok" ? "text-sm text-green-700" : "text-sm text-red-600"} role="alert">
+              <p className={message.type === "ok" ? "text-sm text-success-alt-700" : "text-sm text-danger-600"} role="alert">
                 {message.text}
               </p>
             )}
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70"
             >
               {saving ? "Saving…" : "Save settings"}
             </button>

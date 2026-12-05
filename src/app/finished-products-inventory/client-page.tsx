@@ -78,7 +78,7 @@ const TYPE_LABELS: Record<string, string> = {
 };
 const typeLabel = (t: string) => TYPE_LABELS[t] ?? t;
 const formatDelta = (d: number) => (d > 0 ? `+${d}` : String(d));
-const deltaClass = (d: number) => (d > 0 ? "text-emerald-800" : d < 0 ? "text-red-700" : "text-black");
+const deltaClass = (d: number) => (d > 0 ? "text-success-800" : d < 0 ? "text-danger-700" : "text-fg");
 
 const COUNT_REASONS = ["Sold at market", "Recount", "Damaged", "Other"] as const;
 
@@ -91,7 +91,7 @@ function todayNy(): string {
 export default function FinishedProductsInventoryPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-sm text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-sm text-fg">Loading…</p>}>
         <FinishedProductsInventory />
       </Suspense>
     </AuthGuard>
@@ -230,11 +230,11 @@ function FinishedProductsInventory() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 text-black">
+    <div className="mx-auto max-w-6xl space-y-6 text-fg">
       <section className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="mb-1 text-2xl font-semibold text-black">Finished Products Inventory</h1>
-          <p className="text-sm text-black">
+          <h1 className="mb-1 text-2xl font-semibold text-fg">Finished Products Inventory</h1>
+          <p className="text-sm text-fg">
             BotanIQals finished goods, tracked by batch box. In boxes is what is on the shelf; Awaiting pick is what unpicked
             orders need; Available is the difference.
           </p>
@@ -244,22 +244,22 @@ function FinishedProductsInventory() {
         </button>
       </section>
 
-      <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+      <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
         <div className="mb-3">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className={`${inputClassName} max-w-xs`} />
         </div>
         {loading ? (
-          <p className="text-sm text-black">Loading…</p>
+          <p className="text-sm text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {loadError}
           </p>
         ) : visibleRows.length === 0 ? (
-          <p className="text-sm text-black">No BotanIQals products found.</p>
+          <p className="text-sm text-fg">No BotanIQals products found.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full border-collapse text-left text-sm text-black">
-              <thead className="bg-zinc-50 text-xs uppercase tracking-wide text-black">
+            <table className="min-w-full border-collapse text-left text-sm text-fg">
+              <thead className="bg-surface-muted text-xs uppercase tracking-wide text-fg">
                 <tr>
                   <th className="px-3 py-2 font-medium">
                     <button type="button" onClick={() => toggleSort("name")}>
@@ -286,11 +286,11 @@ function FinishedProductsInventory() {
                   const history = historyByProduct.get(row.productId) ?? [];
                   return (
                     <Fragment key={row.productId}>
-                      <tr className={`border-b border-zinc-100 ${isLow ? "bg-amber-50" : ""}`} data-testid={`fg-row-${row.name}`}>
+                      <tr className={`border-b border-line-soft ${isLow ? "bg-amber-50" : ""}`} data-testid={`fg-row-${row.name}`}>
                         <td className="px-3 py-2 font-medium">
                           {row.name}
                           {!row.batchTracked && (
-                            <span className="ml-2 rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-black">Not batch tracked</span>
+                            <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Not batch tracked</span>
                           )}
                         </td>
                         <td className="px-3 py-2 font-semibold">{row.inBoxes}</td>
@@ -299,29 +299,29 @@ function FinishedProductsInventory() {
                           {row.available == null ? (
                             "—"
                           ) : row.available < 0 ? (
-                            <span className="text-red-700">Short by {-row.available}</span>
+                            <span className="text-danger-700">Short by {-row.available}</span>
                           ) : (
                             row.available
                           )}
                           {isLow && row.available != null && row.available >= 0 && (
-                            <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-medium text-black">Low stock</span>
+                            <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-medium text-fg">Low stock</span>
                           )}
                         </td>
                         <td className="px-3 py-2">{row.activeBatches ?? "—"}</td>
                         <td className="px-3 py-2">{formatNyDate(row.updatedAt)}</td>
                         <td className="px-3 py-2">
-                          <button type="button" onClick={() => toggleHistory(row)} className="text-xs font-medium text-emerald-800 underline">
+                          <button type="button" onClick={() => toggleHistory(row)} className="text-xs font-medium text-success-800 underline">
                             {isExpanded ? "Hide history" : "Transaction History"}
                           </button>
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="border-b border-zinc-100 bg-zinc-50">
+                        <tr className="border-b border-line-soft bg-surface-muted">
                           <td colSpan={7} className="px-3 py-3">
                             {historyError ? (
-                              <p className="text-xs text-red-700">{historyError}</p>
+                              <p className="text-xs text-danger-700">{historyError}</p>
                             ) : history.length === 0 ? (
-                              <p className="text-xs text-black">No transactions yet.</p>
+                              <p className="text-xs text-fg">No transactions yet.</p>
                             ) : (
                               <TransactionsTable rows={history} batchCodeById={batchCodeById} />
                             )}
@@ -348,7 +348,7 @@ function TransactionsTable({ rows, batchCodeById }: { rows: TransactionRow[]; ba
     return "Manual";
   };
   return (
-    <table className="min-w-full border-collapse text-left text-xs text-black">
+    <table className="min-w-full border-collapse text-left text-xs text-fg">
       <thead>
         <tr>
           <th className="px-2 py-1 font-medium">Type</th>
@@ -362,7 +362,7 @@ function TransactionsTable({ rows, batchCodeById }: { rows: TransactionRow[]; ba
       </thead>
       <tbody>
         {rows.map((t) => (
-          <tr key={t.id} className="border-t border-zinc-200">
+          <tr key={t.id} className="border-t border-line">
             <td className="px-2 py-1">{typeLabel(t.type)}</td>
             <td className="px-2 py-1">{t.batch_id ? batchCodeById.get(t.batch_id) ?? "—" : "—"}</td>
             <td className={`px-2 py-1 font-medium ${deltaClass(t.quantity_delta)}`}>{formatDelta(t.quantity_delta)}</td>
@@ -434,14 +434,14 @@ function ActiveBatchesPanel({
   const codeMap = useMemo(() => new Map((overview?.batches ?? []).map((b) => [b.id, b.batchCode])), [overview]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 text-black" data-testid="active-batches-panel">
+    <div className="mx-auto max-w-7xl space-y-5 text-fg" data-testid="active-batches-panel">
       <section className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <button type="button" onClick={onBack} className="mb-2 text-sm font-medium text-emerald-800 underline">
+          <button type="button" onClick={onBack} className="mb-2 text-sm font-medium text-success-800 underline">
             ← Back
           </button>
-          <h1 className="text-2xl font-semibold text-black">Active Batches</h1>
-          <p className="text-sm text-black">Every batch box on the shelf, oldest first per product. Pick from the box marked &quot;Next to pick&quot;.</p>
+          <h1 className="text-2xl font-semibold text-fg">Active Batches</h1>
+          <p className="text-sm text-fg">Every batch box on the shelf, oldest first per product. Pick from the box marked &quot;Next to pick&quot;.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={primaryButton} onClick={onCount}>
@@ -453,7 +453,7 @@ function ActiveBatchesPanel({
         </div>
       </section>
       {flash && (
-        <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-black ring-1 ring-emerald-300" role="status">
+        <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-fg ring-1 ring-emerald-300" role="status">
           {flash}{" "}
           <button type="button" className="ml-2 underline" onClick={onDismissFlash}>
             Dismiss
@@ -464,14 +464,14 @@ function ActiveBatchesPanel({
         <input type="checkbox" checked={showEmptied} onChange={(e) => setShowEmptied(e.target.checked)} className="h-4 w-4" />
         Show emptied batches
       </label>
-      <section className="overflow-x-auto rounded-lg border border-zinc-200 bg-white shadow-sm">
+      <section className="overflow-x-auto rounded-lg border border-line bg-surface shadow-sm">
         {!overview ? (
           <p className="p-4 text-sm">Loading…</p>
         ) : groups.length === 0 ? (
           <p className="p-4 text-sm">No batches yet.</p>
         ) : (
-          <table className="min-w-full text-left text-sm text-black">
-            <thead className="bg-zinc-50 text-xs uppercase tracking-wide">
+          <table className="min-w-full text-left text-sm text-fg">
+            <thead className="bg-surface-muted text-xs uppercase tracking-wide">
               <tr>
                 <th className="px-3 py-2 font-medium">Batch ID</th>
                 <th className="px-3 py-2 font-medium">Product</th>
@@ -485,7 +485,7 @@ function ActiveBatchesPanel({
             <tbody>
               {groups.map(([productName, list]) => (
                 <Fragment key={productName}>
-                  <tr className="bg-zinc-100">
+                  <tr className="bg-surface-strong">
                     <td colSpan={7} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide">
                       {productName}
                     </td>
@@ -493,7 +493,7 @@ function ActiveBatchesPanel({
                   {list.map((b) => (
                     <Fragment key={b.id}>
                       <tr
-                        className="cursor-pointer border-b border-zinc-100 hover:bg-zinc-50"
+                        className="cursor-pointer border-b border-line-soft hover:bg-surface-muted"
                         onClick={() => toggle(b)}
                         data-testid={`batch-row-${b.batchCode}`}
                       >
@@ -508,14 +508,14 @@ function ActiveBatchesPanel({
                         <td className="px-3 py-2">{b.plannedQty}</td>
                         <td className="px-3 py-2">
                           <span className="flex flex-wrap gap-1">
-                            {b.nextToPick && <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-[11px] font-medium text-black">Next to pick</span>}
-                            {b.needsCount && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-black">Needs count</span>}
-                            {b.status === "depleted" && <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-black">Emptied</span>}
+                            {b.nextToPick && <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-[11px] font-medium text-fg">Next to pick</span>}
+                            {b.needsCount && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg">Needs count</span>}
+                            {b.status === "depleted" && <span className="rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Emptied</span>}
                           </span>
                         </td>
                       </tr>
                       {expanded === b.id && (
-                        <tr className="bg-zinc-50">
+                        <tr className="bg-surface-muted">
                           <td colSpan={7} className="px-3 py-3">
                             {!detail.get(b.id) ? (
                               <p className="text-xs">Loading…</p>
@@ -666,7 +666,7 @@ function CountBoxesModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Count boxes">
-      <div className="mt-8 w-full max-w-4xl rounded-md border border-zinc-200 bg-white p-4 text-black shadow-lg">
+      <div className="mt-8 w-full max-w-4xl rounded-md border border-line bg-surface p-4 text-fg shadow-lg">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-semibold">{step === "count" ? "Count boxes" : "Count boxes: review changes"}</h2>
           <button type="button" onClick={onClose} className="text-sm underline">
@@ -674,7 +674,7 @@ function CountBoxesModal({
           </button>
         </div>
         {error && (
-          <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-black ring-1 ring-red-300" role="alert">
+          <p className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-fg ring-1 ring-red-300" role="alert">
             {error}
           </p>
         )}
@@ -686,7 +686,7 @@ function CountBoxesModal({
             </label>
             <div className="max-h-[55vh] overflow-auto">
               <table className="min-w-full text-left text-sm">
-                <thead className="sticky top-0 bg-zinc-50 text-xs uppercase tracking-wide">
+                <thead className="sticky top-0 bg-surface-muted text-xs uppercase tracking-wide">
                   <tr>
                     <th className="px-2 py-2 font-medium">Batch</th>
                     <th className="px-2 py-2 font-medium">Product</th>
@@ -700,7 +700,7 @@ function CountBoxesModal({
                     const e = entries[b.id] ?? { counted: "", reason: "", note: "" };
                     const differs = e.counted.trim() !== "" && Number(e.counted) !== expected[b.id];
                     return (
-                      <tr key={b.id} className={`border-b border-zinc-100 align-top ${staleIds.has(b.id) ? "bg-amber-50" : ""}`} data-testid={`count-row-${b.batchCode}`}>
+                      <tr key={b.id} className={`border-b border-line-soft align-top ${staleIds.has(b.id) ? "bg-amber-50" : ""}`} data-testid={`count-row-${b.batchCode}`}>
                         <td className="px-2 py-2 font-semibold">
                           {b.batchCode}
                           {staleIds.has(b.id) && <div className="text-[11px] font-normal">Changed: re-enter</div>}
@@ -788,7 +788,7 @@ function CountBoxesModal({
                   {changes.map((b) => {
                     const c = Number(entries[b.id].counted);
                     return (
-                      <tr key={b.id} className="border-t border-zinc-200">
+                      <tr key={b.id} className="border-t border-line">
                         <td className="px-2 py-1 font-semibold">{b.batchCode}</td>
                         <td className="px-2 py-1">{b.productName}</td>
                         <td className="px-2 py-1">{expected[b.id]}</td>
@@ -898,7 +898,7 @@ function AddBatchModal({
         </div>
         <YouName label="Added by" />
         {error && (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-sm text-danger-700" role="alert">
             {error}
           </p>
         )}

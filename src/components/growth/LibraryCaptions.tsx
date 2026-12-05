@@ -61,7 +61,7 @@ export function MenuButton({ label, items, ariaLabel, className = btn }: { label
         {label}
       </button>
       {open && (
-        <div ref={menu} id={id} role="menu" onKeyDown={onKey} className="absolute right-0 z-30 mt-1 min-w-44 rounded-md border border-zinc-200 bg-white py-1 text-black shadow-lg">
+        <div ref={menu} id={id} role="menu" onKeyDown={onKey} className="absolute right-0 z-30 mt-1 min-w-44 rounded-md border border-line bg-surface py-1 text-fg shadow-lg">
           {items.map((it) => (
             <button
               key={it.label}
@@ -73,7 +73,7 @@ export function MenuButton({ label, items, ariaLabel, className = btn }: { label
                 close();
                 it.onSelect();
               }}
-              className={`block w-full px-3 py-2 text-left text-sm ${it.danger ? "text-red-700" : "text-black"} hover:bg-zinc-100 focus:bg-zinc-100 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50`}
+              className={`block w-full px-3 py-2 text-left text-sm ${it.danger ? "text-danger-700" : "text-fg"} hover:bg-surface-strong focus:bg-surface-strong focus:outline-none disabled:cursor-not-allowed disabled:opacity-70`}
             >
               {it.label}
             </button>
@@ -116,7 +116,7 @@ export function Popover({ label, children, ariaLabel, className = btn, align = "
               button.current?.focus();
             }
           }}
-          className={`absolute ${align === "right" ? "right-0" : "left-0"} z-30 mt-1 w-80 max-w-[90vw] rounded-md border border-zinc-200 bg-white p-3 text-black shadow-lg`}
+          className={`absolute ${align === "right" ? "right-0" : "left-0"} z-30 mt-1 w-80 max-w-[90vw] rounded-md border border-line bg-surface p-3 text-fg shadow-lg`}
         >
           {children}
         </div>
@@ -139,7 +139,7 @@ export function useToast(): [ReactNode, (text: string) => void] {
   }, []);
   const node = (
     <div aria-live="polite" role="status" className="pointer-events-none fixed bottom-4 left-1/2 z-[70] -translate-x-1/2">
-      {text && <p className="pointer-events-auto rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm text-black shadow-lg" data-testid="toast">{text}</p>}
+      {text && <p className="pointer-events-auto rounded-md border border-line-strong bg-surface px-4 py-2 text-sm text-fg shadow-lg" data-testid="toast">{text}</p>}
     </div>
   );
   return [node, show];
@@ -152,9 +152,9 @@ export function HashtagField({ name, value, onChange, label = "Hashtags", error 
   const id = `f-${name}`;
   return (
     <div data-testid={`hashtags-${name}`}>
-      <label htmlFor={id} className="text-xs font-medium text-black">{label}</label>
+      <label htmlFor={id} className="text-xs font-medium text-fg">{label}</label>
       <textarea id={id} rows={3} value={value} onChange={(e) => onChange(e.target.value)} className={input} aria-invalid={!!error || parsed.invalid.length > 0} aria-describedby={`${id}-hint`} />
-      <p id={`${id}-hint`} className="mt-1 text-[11px] text-black">
+      <p id={`${id}-hint`} className="mt-1 text-[11px] text-fg">
         Paste or type all hashtags, separated by spaces. No numbering. {parsed.tags.length} hashtag{parsed.tags.length === 1 ? "" : "s"}.
       </p>
       {parsed.invalid.length > 0 && (
@@ -256,7 +256,7 @@ export function CopyFallback({ text, message, onClose }: { text: string; message
   }, []);
   return (
     <Dialog title="Copy captions" onClose={onClose} wide>
-      <div className="space-y-2 text-black" data-testid="copy-fallback">
+      <div className="space-y-2 text-fg" data-testid="copy-fallback">
         <p className="text-sm">Press Ctrl+C (or Cmd+C) to copy.</p>
         <textarea ref={area} readOnly value={text} rows={14} className={input} aria-label="Captions to copy" />
         <div className="flex justify-end gap-2">
@@ -341,7 +341,7 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
   return (
     <Dialog title={`Edit caption: ${post.name}`} onClose={requestClose} wide>
       <div
-        className="space-y-3 text-black"
+        className="space-y-3 text-fg"
         data-testid="caption-editor"
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !busy) {
@@ -359,11 +359,11 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div>
                 <p className="text-xs font-semibold">Their caption</p>
-                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-zinc-200 bg-white p-2 text-xs">{conflict.theirs || "(empty)"}</p>
+                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-line bg-surface p-2 text-xs">{conflict.theirs || "(empty)"}</p>
               </div>
               <div>
                 <p className="text-xs font-semibold">Your text</p>
-                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-zinc-200 bg-white p-2 text-xs">{text || "(empty)"}</p>
+                <p className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded border border-line bg-surface p-2 text-xs">{text || "(empty)"}</p>
               </div>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -407,7 +407,7 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
             {hits.risky.length > 0 && <p>Watch words: {hits.risky.map((h) => `“${h.phrase}”`).join(", ")}</p>}
           </div>
         )}
-        <details className="rounded-md border border-zinc-200 p-2">
+        <details className="rounded-md border border-line p-2">
           <summary className="cursor-pointer text-xs font-medium">Preview final caption</summary>
           <p className="mt-2 whitespace-pre-wrap text-xs" data-testid="final-caption-preview">{finalCaption || "(empty)"}</p>
         </details>
@@ -420,7 +420,7 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
           ) : (
             <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto" data-testid="caption-versions">
               {versions.map((v) => (
-                <li key={v.id} className="flex items-start justify-between gap-2 rounded border border-zinc-200 p-1 text-xs">
+                <li key={v.id} className="flex items-start justify-between gap-2 rounded border border-line p-1 text-xs">
                   <span>
                     <span className="font-medium">{v.changed_by_name ?? "Unknown"}</span>, {new Date(v.changed_at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" })}: {v.caption.slice(0, 80)}
                     {v.caption.length > 80 ? "…" : ""}

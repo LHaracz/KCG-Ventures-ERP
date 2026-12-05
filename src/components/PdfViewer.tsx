@@ -37,7 +37,7 @@ type PageEntry = {
 };
 
 const buttonClassName =
-  "rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
 
 export function PdfViewer({ fileUrl }: { fileUrl: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -213,13 +213,13 @@ export function PdfViewer({ fileUrl }: { fileUrl: string }) {
   const handleFitWidth = () => setFitToWidth(true);
 
   return (
-    <div className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-md border border-zinc-200 bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-3 py-2">
+    <div className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-md border border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface-muted px-3 py-2">
         <div className="flex items-center gap-1.5">
           <button type="button" onClick={handleZoomOut} className={buttonClassName} aria-label="Zoom out">
             −
           </button>
-          <span className="w-12 text-center text-xs text-zinc-700">{Math.round(scale * 100)}%</span>
+          <span className="w-12 text-center text-xs text-fg-3">{Math.round(scale * 100)}%</span>
           <button type="button" onClick={handleZoomIn} className={buttonClassName} aria-label="Zoom in">
             +
           </button>
@@ -232,20 +232,20 @@ export function PdfViewer({ fileUrl }: { fileUrl: string }) {
             Fit width
           </button>
         </div>
-        <div className="text-xs font-medium text-zinc-700">
+        <div className="text-xs font-medium text-fg-3">
           {pages.length > 0 ? `Page ${currentPage} of ${pages.length}` : ""}
         </div>
       </div>
 
       <div
         ref={containerRef}
-        className="flex-1 overflow-auto bg-zinc-100 px-4 py-4"
+        className="flex-1 overflow-auto bg-surface-strong px-4 py-4"
         style={{ touchAction: "pan-x pan-y pinch-zoom" }}
       >
-        {loading && <p className="pt-8 text-center text-xs text-zinc-600">Loading PDF…</p>}
+        {loading && <p className="pt-8 text-center text-xs text-fg-muted">Loading PDF…</p>}
         {!loading && error && (
           <p
-            className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-red-700"
+            className="mx-auto mt-8 max-w-md rounded-md border border-red-200 bg-red-50 px-3 py-2 text-center text-xs text-danger-700"
             role="alert"
           >
             {error}

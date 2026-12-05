@@ -17,7 +17,7 @@ type Tab = "leads" | "trips" | "follow-ups";
 export default function ProspectingPage() {
   return (
     <AuthGuard>
-      <Suspense fallback={<p className="text-xs text-black">Loading…</p>}>
+      <Suspense fallback={<p className="text-xs text-fg">Loading…</p>}>
         <ProspectingInner />
       </Suspense>
     </AuthGuard>
@@ -54,14 +54,14 @@ function ProspectingInner() {
     : "No goal set";
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 text-black">
+    <div className="mx-auto max-w-7xl space-y-4 text-fg">
       <div>
-        <h1 className="text-2xl font-semibold text-black">Retail Prospecting</h1>
-        <p className="text-sm text-black">Stores to visit, what happened, and when to follow up.</p>
+        <h1 className="text-2xl font-semibold text-fg">Retail Prospecting</h1>
+        <p className="text-sm text-fg">Stores to visit, what happened, and when to follow up.</p>
       </div>
       {error && <p className={errorBox} role="alert">{error}</p>}
       {actionError && <p className={errorBox} role="alert">{actionError}</p>}
-      {!data && !error && <p className="text-xs text-black">Loading…</p>}
+      {!data && !error && <p className="text-xs text-fg">Loading…</p>}
       {data && (
         <section className={`${card} grid grid-cols-1 gap-3 md:grid-cols-[14rem_1fr_10rem]`} data-testid="prospecting-summary">
           <div>
@@ -69,8 +69,8 @@ function ProspectingInner() {
             <p className="font-semibold" data-testid="goal-text">{goalText}</p>
             {data.goal.percent !== null && (
               <>
-                <div className="mt-1 h-2 rounded bg-zinc-200" aria-hidden="true">
-                  <div className="h-2 rounded bg-emerald-600" style={{ width: `${data.goal.percent}%` }} />
+                <div className="mt-1 h-2 rounded bg-surface-stronger" aria-hidden="true">
+                  <div className="h-2 rounded bg-emerald-700" style={{ width: `${data.goal.percent}%` }} />
                 </div>
                 <p className="text-[11px]">
                   {data.goal.percent}% {data.goal.daysRemaining !== null ? `· ${data.goal.daysRemaining >= 0 ? `${data.goal.daysRemaining} days left` : `${-data.goal.daysRemaining} days past the date`}` : ""}
@@ -88,7 +88,7 @@ function ProspectingInner() {
                   key={s}
                   onClick={() => setStatusFilter(statusFilter === s ? "" : s)}
                   aria-pressed={statusFilter === s}
-                  className={`rounded-md border px-2 py-1 text-xs ${touch} inline-flex items-center ${statusFilter === s ? "border-emerald-600 bg-emerald-50" : "border-zinc-200 bg-white"}`}
+                  className={`rounded-md border px-2 py-1 text-xs ${touch} inline-flex items-center ${statusFilter === s ? "border-emerald-600 bg-emerald-50" : "border-line bg-surface"}`}
                   data-testid={`funnel-${s}`}
                 >
                   {LEAD_STATUS_LABEL[s]}: <span className="ml-1 font-semibold">{data.funnel[s] ?? 0}</span>
@@ -202,7 +202,7 @@ function LeadsTab({
           <input aria-label="Notes" placeholder="Notes" value={quick.notes} onChange={(e) => setQuick({ ...quick, notes: e.target.value })} className={`${input} ${touch}`} />
           <button type="button" className={`${btnPrimary} ${touch}`} onClick={quickAdd}>Add</button>
         </div>
-        {quickError && <p className="text-[11px] text-red-700">{quickError}</p>}
+        {quickError && <p className="text-[11px] text-danger-700">{quickError}</p>}
       </div>
       <div className="flex flex-wrap items-end gap-2">
         <input aria-label="Search stores" placeholder="Search stores" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} ${touch} w-56`} />
@@ -236,11 +236,11 @@ function LeadsTab({
         <button type="button" className={`${btn} ${touch} ml-auto`} onClick={() => setEditing("new")}>Add with all details</button>
       </div>
       {rows.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">{data.leads.length === 0 ? "No stores yet. Add one above." : "No stores match."}</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">{data.leads.length === 0 ? "No stores yet. Add one above." : "No stores match."}</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-          <table className="min-w-full text-left text-sm text-black" data-testid="leads-table">
-            <thead className="bg-zinc-50 text-xs">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+          <table className="min-w-full text-left text-sm text-fg" data-testid="leads-table">
+            <thead className="bg-surface-muted text-xs">
               <tr>
                 {["Store", "Category", "City", "Status", "Contact", "Next follow-up", "Assigned", "Last activity"].map((h) => (
                   <th key={h} className="px-3 py-2 font-semibold">{h}</th>
@@ -249,9 +249,9 @@ function LeadsTab({
             </thead>
             <tbody>
               {rows.map((l) => (
-                <tr key={l.id} className={`border-t border-zinc-100 align-top ${l.follow_up_due ? "bg-amber-50" : ""}`} data-testid="lead-row">
+                <tr key={l.id} className={`border-t border-line-soft align-top ${l.follow_up_due ? "bg-amber-50" : ""}`} data-testid="lead-row">
                   <td className="px-3 py-2">
-                    <Link href={`/growth/prospecting/leads/${l.id}`} className="font-medium text-black underline">{l.name}</Link>
+                    <Link href={`/growth/prospecting/leads/${l.id}`} className="font-medium text-fg underline">{l.name}</Link>
                     {l.retailer_id && <span className="ml-1"><Badge tone="emerald">Retailer</Badge></span>}
                     {l.phone && <div><a href={`tel:${l.phone.replace(/[^\d+]/g, "")}`} className="text-xs underline">{l.phone}</a></div>}
                   </td>
@@ -276,7 +276,7 @@ function LeadsTab({
       )}
       {lostFor && (
         <Dialog title={`Why was ${lostFor.name} lost?`} onClose={() => setLostFor(null)}>
-          <div className="space-y-3 text-black">
+          <div className="space-y-3 text-fg">
             <TextField name="lost-reason" label="Reason" value={lostReason} onChange={setLostReason} required />
             <div className="flex justify-end gap-2">
               <button type="button" className={`${btn} ${touch}`} onClick={() => setLostFor(null)}>Cancel</button>
@@ -319,9 +319,9 @@ function TripsTab({ data }: { data: ProspectingData }) {
         <button type="button" className={`${btnPrimary} ${touch}`} onClick={() => setOpen(true)}>New trip</button>
       </div>
       {data.trips.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">No trips yet.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">No trips yet.</p>
       ) : (
-        <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white">
+        <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface">
           {data.trips.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-sm">
               <Link href={`/growth/prospecting/trips/${t.id}`} className="font-medium underline">{t.name}</Link>
@@ -334,7 +334,7 @@ function TripsTab({ data }: { data: ProspectingData }) {
       )}
       {open && (
         <Dialog title="New trip" onClose={() => setOpen(false)}>
-          <div className="space-y-3 text-black">
+          <div className="space-y-3 text-fg">
             <ErrorSummary message={errors.form ?? null} errors={{}} />
             <TextField name="trip-name" label="Name" value={v.name} onChange={(x) => setV({ ...v, name: x })} required error={errors.name} />
             <TextField name="trip-date" label="Date" type="date" value={v.trip_date} onChange={(x) => setV({ ...v, trip_date: x })} required error={errors.trip_date} />
@@ -357,9 +357,9 @@ function FollowUpsTab({ data, reload }: { data: ProspectingData; reload: () => P
   return (
     <section className="space-y-2">
       {due.length === 0 ? (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">No follow-ups due.</p>
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">No follow-ups due.</p>
       ) : (
-        <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white" data-testid="follow-ups">
+        <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface" data-testid="follow-ups">
           {due.map((l) => {
             const overdue = l.next_follow_up_date! < data.today;
             return (
@@ -367,7 +367,7 @@ function FollowUpsTab({ data, reload }: { data: ProspectingData; reload: () => P
                 <span>
                   <Link href={`/growth/prospecting/leads/${l.id}`} className="font-medium underline">{l.name}</Link>
                   {l.city ? ` · ${l.city}` : ""} · {LEAD_STATUS_LABEL[l.status]}
-                  <span className={`ml-2 ${overdue ? "font-semibold text-red-700" : ""}`}>{overdue ? "Overdue since" : "Due"} {fmtDate(l.next_follow_up_date)}</span>
+                  <span className={`ml-2 ${overdue ? "font-semibold text-danger-700" : ""}`}>{overdue ? "Overdue since" : "Due"} {fmtDate(l.next_follow_up_date)}</span>
                 </span>
                 <button type="button" className={`${btnPrimary} ${touch}`} onClick={() => setLogging(l)}>Log activity</button>
               </li>
@@ -394,7 +394,7 @@ function GoalDialog({ data, onClose, onSaved }: { data: ProspectingData; onClose
   };
   return (
     <Dialog title="Retailer goal" onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <TextField name="goal-n" label="Retailers to win" value={goal} onChange={setGoal} inputMode="numeric" error={errors.goal_retailers} />
         <TextField name="goal-date" label="By" type="date" value={date} onChange={setDate} error={errors.goal_date} />
         <p className="text-[11px]">Progress counts leads marked Won.</p>

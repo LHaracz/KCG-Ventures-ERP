@@ -115,6 +115,7 @@ export const PAGE_RULES: Record<string, Rule> = {
   "/auth/accept-invite": PUBLIC,
   "/auth/invalid-link": PUBLIC,
   "/set-password": SIGNED_IN,
+  "/account": SIGNED_IN, // Account Settings: email, role, password, theme
   "/complete-profile": SIGNED_IN,
   "/no-access": SIGNED_IN,
 

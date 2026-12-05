@@ -55,12 +55,12 @@ const emptyPresetForm: PresetForm = {
 };
 
 const inputBase =
-  "rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-zinc-600 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 const inputClassName = `w-full ${inputBase}`;
 const primaryButton =
-  "rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70";
 const secondaryButton =
-  "rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70";
 
 const numOrEmpty = (v: number | string | null | undefined) => (v === null || v === undefined ? "" : String(Number(v)));
 
@@ -288,25 +288,25 @@ export default function PackagingSetupPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto max-w-5xl space-y-6 text-black">
+      <div className="mx-auto max-w-5xl space-y-6 text-fg">
         <header>
-          <Link href="/fulfillments" className="mb-2 inline-block text-[11px] font-medium text-emerald-800 underline">
+          <Link href="/fulfillments" className="mb-2 inline-block text-[11px] font-medium text-success-800 underline">
             ← Back to Fulfillments
           </Link>
-          <h1 className="mb-1 text-2xl font-semibold text-black">Packaging Setup</h1>
-          <p className="text-sm text-black">
+          <h1 className="mb-1 text-2xl font-semibold text-fg">Packaging Setup</h1>
+          <p className="text-sm text-fg">
             Package sizes (shared by everyone) and the points each product takes up. The ERP uses these to suggest a package
             for every order on the Pick List and Shipping Assignments.
           </p>
         </header>
 
         {/* Package presets ------------------------------------------------------ */}
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 text-sm font-semibold text-black">Packages</h2>
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-3 text-sm font-semibold text-fg">Packages</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <form onSubmit={handlePresetSubmit} className="space-y-2 text-xs">
               <div>
-                <label htmlFor="preset-nickname" className="mb-1 block font-medium text-black">
+                <label htmlFor="preset-nickname" className="mb-1 block font-medium text-fg">
                   Nickname
                 </label>
                 <input
@@ -321,7 +321,7 @@ export default function PackagingSetupPage() {
               <div className="grid grid-cols-3 gap-2">
                 {(["length_in", "width_in", "height_in"] as const).map((k) => (
                   <div key={k}>
-                    <label htmlFor={`preset-${k}`} className="mb-1 block font-medium text-black">
+                    <label htmlFor={`preset-${k}`} className="mb-1 block font-medium text-fg">
                       {k === "length_in" ? "L" : k === "width_in" ? "W" : "H"} (in)
                     </label>
                     <input
@@ -339,7 +339,7 @@ export default function PackagingSetupPage() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="preset-tare" className="mb-1 block font-medium text-black">
+                  <label htmlFor="preset-tare" className="mb-1 block font-medium text-fg">
                     Tare weight (oz)
                   </label>
                   <input
@@ -354,7 +354,7 @@ export default function PackagingSetupPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="preset-max-points" className="mb-1 block font-medium text-black">
+                  <label htmlFor="preset-max-points" className="mb-1 block font-medium text-fg">
                     Max points
                   </label>
                   <input
@@ -369,17 +369,17 @@ export default function PackagingSetupPage() {
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-black">
+              <p className="text-[11px] text-fg">
                 Max points is how much this package holds. Each package needs a different value; packages are ordered smallest to
                 largest by it. Leave it blank to keep a package out of suggestions.
               </p>
               {presetError && (
-                <p className="text-xs text-red-700" role="alert">
+                <p className="text-xs text-danger-700" role="alert">
                   {presetError}
                 </p>
               )}
               {presetMessage && (
-                <p className="text-xs text-emerald-800" role="status">
+                <p className="text-xs text-success-800" role="status">
                   {presetMessage}
                 </p>
               )}
@@ -397,9 +397,9 @@ export default function PackagingSetupPage() {
 
             <div className="text-xs">
               {loading ? (
-                <p className="text-black">Loading…</p>
+                <p className="text-fg">Loading…</p>
               ) : presets.length === 0 ? (
-                <p className="text-black">No package presets yet.</p>
+                <p className="text-fg">No package presets yet.</p>
               ) : (
                 <div className="space-y-2">
                   {[...presets]
@@ -413,12 +413,12 @@ export default function PackagingSetupPage() {
                         key={p.id}
                         data-testid={`preset-${p.nickname}`}
                         className={`flex items-center justify-between rounded border px-2 py-1.5 ${
-                          p.max_points === null ? "border-amber-300 bg-amber-50" : "border-zinc-100 bg-zinc-50"
+                          p.max_points === null ? "border-amber-300 bg-amber-50" : "border-line-soft bg-surface-muted"
                         }`}
                       >
                         <div>
-                          <div className="font-medium text-black">{p.nickname}</div>
-                          <div className="text-[11px] text-black">
+                          <div className="font-medium text-fg">{p.nickname}</div>
+                          <div className="text-[11px] text-fg">
                             {p.length_in}×{p.width_in}×{p.height_in} in · {p.tare_weight_oz} oz tare ·{" "}
                             {p.max_points === null ? (
                               <span className="font-medium">⚠ Set max points to use this package</span>
@@ -428,10 +428,10 @@ export default function PackagingSetupPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <button type="button" onClick={() => handleEditPreset(p)} className="text-[11px] font-medium text-emerald-800 underline">
+                          <button type="button" onClick={() => handleEditPreset(p)} className="text-[11px] font-medium text-success-800 underline">
                             Edit
                           </button>
-                          <button type="button" onClick={() => handleDeletePreset(p.id)} className="text-[11px] font-medium text-red-700 underline">
+                          <button type="button" onClick={() => handleDeletePreset(p.id)} className="text-[11px] font-medium text-danger-700 underline">
                             Delete
                           </button>
                         </div>
@@ -444,25 +444,25 @@ export default function PackagingSetupPage() {
         </section>
 
         {/* Product packaging rules ------------------------------------------------ */}
-        <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-1 text-sm font-semibold text-black">Product packaging rules</h2>
-          <p className="mb-3 text-xs text-black">
+        <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
+          <h2 className="mb-1 text-sm font-semibold text-fg">Product packaging rules</h2>
+          <p className="mb-3 text-xs text-fg">
             Every active BotanIQals product. Points: how much room one unit takes. Smallest allowed package: the product never
             ships in anything smaller. Save each row after changing it.
           </p>
           {rulesError && (
-            <p className="mb-2 text-xs text-red-700" role="alert">
+            <p className="mb-2 text-xs text-danger-700" role="alert">
               {rulesError}
             </p>
           )}
           {loading ? (
-            <p className="text-xs text-black">Loading…</p>
+            <p className="text-xs text-fg">Loading…</p>
           ) : products.length === 0 ? (
-            <p className="text-xs text-black">No active BotanIQals products found in Products &amp; BOM.</p>
+            <p className="text-xs text-fg">No active BotanIQals products found in Products &amp; BOM.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-left text-xs text-black">
-                <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-black">
+              <table className="min-w-full text-left text-xs text-fg">
+                <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg">
                   <tr>
                     <th className="px-3 py-2 font-medium">Product</th>
                     <th className="px-3 py-2 font-medium">Points</th>
@@ -479,7 +479,7 @@ export default function PackagingSetupPage() {
                     const dirty = isDirty(p.id);
                     const minIsUnusable = !!d.minPackageId && !sized.some((s) => s.id === d.minPackageId);
                     return (
-                      <tr key={p.id} data-testid={`rule-${p.name}`} className={`border-b border-zinc-100 align-top ${notSet ? "bg-amber-50" : ""}`}>
+                      <tr key={p.id} data-testid={`rule-${p.name}`} className={`border-b border-line-soft align-top ${notSet ? "bg-amber-50" : ""}`}>
                         <td className="px-3 py-2">
                           <div className="font-medium">{p.name}</div>
                           {notSet && <div className="text-[11px]">Not set: orders with this product go to Needs Review</div>}
@@ -522,9 +522,9 @@ export default function PackagingSetupPage() {
                             <button type="button" className={primaryButton} disabled={!dirty || st.saving} onClick={() => saveRule(p.id)}>
                               {st.saving ? "Saving…" : "Save"}
                             </button>
-                            {st.saved && !dirty && <span className="text-[11px] text-emerald-800">Saved</span>}
+                            {st.saved && !dirty && <span className="text-[11px] text-success-800">Saved</span>}
                             {st.error && (
-                              <span className="text-[11px] text-red-700" role="alert">
+                              <span className="text-[11px] text-danger-700" role="alert">
                                 {st.error}
                               </span>
                             )}
@@ -569,9 +569,9 @@ function TestPanel({
     : null;
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm" aria-label="Test panel">
-      <h2 className="mb-1 text-sm font-semibold text-black">Test panel</h2>
-      <p className="mb-3 text-xs text-black">Pick products and quantities to see what package an order would get. Uses the values in the table above, including unsaved changes.</p>
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-sm" aria-label="Test panel">
+      <h2 className="mb-1 text-sm font-semibold text-fg">Test panel</h2>
+      <p className="mb-3 text-xs text-fg">Pick products and quantities to see what package an order would get. Uses the values in the table above, including unsaved changes.</p>
       <div className="space-y-2">
         {lines.map((l, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">
@@ -609,7 +609,7 @@ function TestPanel({
         </button>
       </div>
       {result && (
-        <div className="mt-4 rounded-md bg-zinc-50 p-3 text-xs text-black" data-testid="test-result">
+        <div className="mt-4 rounded-md bg-surface-muted p-3 text-xs text-fg" data-testid="test-result">
           <p className="text-sm">
             <strong>{result.status === "suggested" ? result.presetName : "Needs Review"}</strong> · {result.totalPoints} points
           </p>
@@ -660,11 +660,11 @@ function PreviewPanel({ api }: { api: ReturnType<typeof useAuthedApi> }) {
   };
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm" aria-label="Last 90 days preview">
+    <section className="rounded-lg border border-line bg-surface p-4 shadow-sm" aria-label="Last 90 days preview">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-black">Last 90 days preview</h2>
-          <p className="text-xs text-black">
+          <h2 className="text-sm font-semibold text-fg">Last 90 days preview</h2>
+          <p className="text-xs text-fg">
             Runs the current saved rules over the last 90 days of imported orders (every channel except POS). Read-only.
           </p>
         </div>
@@ -673,12 +673,12 @@ function PreviewPanel({ api }: { api: ReturnType<typeof useAuthedApi> }) {
         </button>
       </div>
       {error && (
-        <p className="mt-2 text-xs text-red-700" role="alert">
+        <p className="mt-2 text-xs text-danger-700" role="alert">
           {error}
         </p>
       )}
       {preview && (
-        <div className="mt-4 space-y-4 text-xs text-black" data-testid="preview-result">
+        <div className="mt-4 space-y-4 text-xs text-fg" data-testid="preview-result">
           <p>
             {preview.orderCount} orders since {formatNyDate(preview.since)}.
           </p>

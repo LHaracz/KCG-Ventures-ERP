@@ -44,15 +44,15 @@ export default function EditPurchaseOrderPage() {
     <AuthGuard>
       <div className="mx-auto max-w-4xl space-y-4">
         <div>
-          <Link href={`/inventory/purchase-orders/${id}`} className="mb-1 inline-block text-[11px] font-medium text-emerald-700 underline">
+          <Link href={`/inventory/purchase-orders/${id}`} className="mb-1 inline-block text-[11px] font-medium text-success-700 underline">
             ← Back to purchase order
           </Link>
-          <h1 className="text-2xl font-semibold text-zinc-900">Edit {po ? po.po_number : "Purchase Order"}</h1>
+          <h1 className="text-2xl font-semibold text-fg-1">Edit {po ? po.po_number : "Purchase Order"}</h1>
         </div>
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-red-700" role="alert">
+          <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-700" role="alert">
             {loadError}
           </p>
         ) : po ? (

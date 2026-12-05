@@ -256,14 +256,14 @@ export function feasibilityBadge(feasibility: Feasibility | null): {
   className: string;
 } {
   if (!feasibility) {
-    return { label: "No targets yet", className: "bg-zinc-100 text-zinc-600" };
+    return { label: "No targets yet", className: "bg-surface-strong text-fg-muted" };
   }
   if (feasibility.mode === "MiniLeaf") {
     return feasibility.feasible
-      ? { label: "Feasible", className: "bg-emerald-100 text-emerald-800" }
-      : { label: "Warning", className: "bg-amber-100 text-amber-800" };
+      ? { label: "Feasible", className: "bg-emerald-100 text-success-800" }
+      : { label: "Warning", className: "bg-amber-100 text-warning-800" };
   }
   return feasibility.feasible
-    ? { label: "Feasible", className: "bg-emerald-100 text-emerald-800" }
-    : { label: "Not feasible", className: "bg-red-100 text-red-800" };
+    ? { label: "Feasible", className: "bg-emerald-100 text-success-800" }
+    : { label: "Not feasible", className: "bg-red-100 text-danger-800" };
 }

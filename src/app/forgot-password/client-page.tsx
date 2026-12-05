@@ -25,17 +25,17 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center text-black">
-      <h1 className="mb-2 text-xl font-semibold text-black">Reset your password</h1>
+    <div className="mx-auto flex min-h-[70vh] max-w-md flex-col justify-center text-fg">
+      <h1 className="mb-2 text-xl font-semibold text-fg">Reset your password</h1>
       {sent ? (
-        <p className="text-sm text-black" role="status">
+        <p className="text-sm text-fg" role="status">
           If that address has an account, we sent it a link to set a new password. The link works once.
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-4">
-          <p className="text-sm text-black">Enter the email you sign in with. We&apos;ll email you a link to set a new password.</p>
+          <p className="text-sm text-fg">Enter the email you sign in with. We&apos;ll email you a link to set a new password.</p>
           <div>
-            <label htmlFor="reset-email" className="mb-1 block text-sm font-medium text-black">
+            <label htmlFor="reset-email" className="mb-1 block text-sm font-medium text-fg">
               Email
             </label>
             <input
@@ -45,20 +45,20 @@ export default function ForgotPasswordPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-black"
+              className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-sm text-fg"
             />
           </div>
           {error && (
-            <p className="text-sm text-red-700" role="alert">
+            <p className="text-sm text-danger-700" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" disabled={sending} className="w-full rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60">
+          <button type="submit" disabled={sending} className="w-full rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70">
             {sending ? "Sending…" : "Send reset link"}
           </button>
         </form>
       )}
-      <Link href="/login" className="mt-4 text-sm font-medium text-emerald-700 underline">
+      <Link href="/login" className="mt-4 text-sm font-medium text-success-700 underline">
         Back to sign in
       </Link>
     </div>

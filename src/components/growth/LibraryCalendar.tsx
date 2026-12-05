@@ -27,9 +27,9 @@ const QUALITY_CLASS: Record<string, string> = {
   good: "bg-emerald-50 border-emerald-200",
   weak: "bg-amber-50 border-amber-200",
   avoid: "bg-red-50 border-red-300",
-  none: "bg-zinc-50 border-zinc-200",
+  none: "bg-surface-muted border-line",
 };
-const HINT_CLASS: Record<string, string> = { in_window: "text-emerald-800", outside_window: "text-amber-800", avoid: "text-red-700", weak: "text-amber-800", no_data: "text-black", paid_skip: "text-black" };
+const HINT_CLASS: Record<string, string> = { in_window: "text-success-800", outside_window: "text-warning-800", avoid: "text-danger-700", weak: "text-warning-800", no_data: "text-fg", paid_skip: "text-fg" };
 
 const windowsOf = (data: MarketingData): WindowRow[] => data.windows.map((w) => ({ ...w, ranges: Array.isArray(w.ranges) ? w.ranges : [] }));
 const dayNote = (data: MarketingData, date: string) => data.dayNotes.find((n) => n.day_of_week === weekdayOf(date))?.note ?? null;
@@ -39,14 +39,14 @@ const pillarById = (data: MarketingData, id: string | null | undefined) => data.
 /** "Tuesday on TikTok: 2 to 6pm (peak)", plus the day's note. Never blocks anything. */
 export function ScheduleHintLine({ data, date, time, platform, intent }: { data: MarketingData; date: string; time?: string | null; platform: string; intent?: string | null }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !platform) return null;
-  if (intent === "paid") return <p className="text-[11px] text-black">{data.referenceNotes.paid_ads_note || "Paid ads follow the ad platform's delivery, not posting windows."}</p>;
+  if (intent === "paid") return <p className="text-[11px] text-fg">{data.referenceNotes.paid_ads_note || "Paid ads follow the ad platform's delivery, not posting windows."}</p>;
   if (!PLATFORMS.includes(platform as (typeof PLATFORMS)[number])) return null;
   const h = scheduleHint({ date, time, platform, windows: windowsOf(data), intent });
   const note = dayNote(data, date);
   return (
     <div className="text-[11px]" data-testid={`hint-${platform}`}>
       <p className={HINT_CLASS[h.state]}>{h.message}</p>
-      {note && <p className="text-black">{dayName(weekdayOf(date))}: {note}</p>}
+      {note && <p className="text-fg">{dayName(weekdayOf(date))}: {note}</p>}
     </div>
   );
 }
@@ -72,7 +72,7 @@ export function PillarMixStrip({ data }: { data: MarketingData }) {
       <p className="text-xs font-semibold">Pillar mix (last 28 days)</p>
       <div className="flex flex-wrap gap-1">
         {mix.map((m) => (
-          <span key={m.pillar_id} className={`rounded border px-2 py-0.5 text-xs ${m.count === 0 ? "border-amber-300 bg-amber-50 font-medium" : "border-zinc-200 bg-white"}`} title={m.name}>
+          <span key={m.pillar_id} className={`rounded border px-2 py-0.5 text-xs ${m.count === 0 ? "border-amber-300 bg-amber-50 font-medium" : "border-line bg-surface"}`} title={m.name}>
             {m.code} {m.name}: {m.count}
           </span>
         ))}
@@ -167,13 +167,13 @@ export function ScheduleDialog({
   const title = entry ? `Edit schedule: ${entryName(data, entry)}` : item && premadeId ? `Add to calendar: ${item.name}` : "New post";
   return (
     <Dialog title={title} onClose={onClose} wide>
-      <div className="space-y-3 text-black" data-testid="schedule-dialog">
+      <div className="space-y-3 text-fg" data-testid="schedule-dialog">
         <ErrorSummary message={message} errors={errors} />
         {!entry && !premadeId && (
           <div className="space-y-1">
             <label htmlFor="f-sch-search" className="text-xs font-medium">Library post</label>
             <input id="f-sch-search" placeholder="Search by name or caption" value={q} onChange={(e) => setQ(e.target.value)} className={input} autoFocus />
-            <ul className="max-h-56 space-y-0.5 overflow-y-auto rounded-md border border-zinc-200 p-1" role="listbox" aria-label="Library posts" data-testid="schedule-post-list">
+            <ul className="max-h-56 space-y-0.5 overflow-y-auto rounded-md border border-line p-1" role="listbox" aria-label="Library posts" data-testid="schedule-post-list">
               {list.length === 0 && <li className="p-2 text-xs">Nothing matches.</li>}
               {list.map((p) => (
                 <li key={p.id} role="option" aria-selected={pickedId === p.id} aria-disabled={p.status === "paused"}>
@@ -181,7 +181,7 @@ export function ScheduleDialog({
                     type="button"
                     disabled={p.status === "paused"}
                     onClick={() => { setPickedId(p.id); setAnyway(false); }}
-                    className={`w-full rounded px-2 py-1.5 text-left text-sm ${touch} ${pickedId === p.id ? "bg-emerald-50 ring-1 ring-emerald-400" : "hover:bg-zinc-50"} disabled:cursor-not-allowed disabled:opacity-60`}
+                    className={`w-full rounded px-2 py-1.5 text-left text-sm ${touch} ${pickedId === p.id ? "bg-emerald-50 ring-1 ring-emerald-400" : "hover:bg-surface-muted"} disabled:cursor-not-allowed disabled:opacity-70`}
                   >
                     <PostOption data={data} p={p} />
                   </button>
@@ -198,7 +198,7 @@ export function ScheduleDialog({
                 {platforms.map((pl) => {
                   const isLocked = locked.some((r) => r.platform === pl);
                   return (
-                    <span key={pl} className="inline-flex items-center gap-1 rounded-full border border-zinc-300 bg-white px-3 py-1 text-sm">
+                    <span key={pl} className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface px-3 py-1 text-sm">
                       {PLATFORM_LABEL[pl] ?? pl}
                       {isLocked ? (
                         <span className="text-[11px]">(Posted)</span>
@@ -294,11 +294,11 @@ export function EntryPopover({ data, post, onClose, onEdit, onChanged }: { data:
   };
   return (
     <Dialog title={view.name} onClose={onClose} wide>
-      <div className="space-y-3 text-black" data-testid="entry-popover">
+      <div className="space-y-3 text-fg" data-testid="entry-popover">
         {error && <p className={errorBox} role="alert">{error}</p>}
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {group.map((r) => (
-            <span key={r.id} className="rounded-full border border-zinc-300 px-2 py-0.5 text-xs">
+            <span key={r.id} className="rounded-full border border-line-strong px-2 py-0.5 text-xs">
               {PLATFORM_SHORT[r.platform] ?? r.platform}{r.status === "posted" ? " (Posted)" : ""}
             </span>
           ))}
@@ -306,7 +306,7 @@ export function EntryPopover({ data, post, onClose, onEdit, onChanged }: { data:
           <Chip tone={post.status === "posted" ? "green" : "blue"}>{post.status[0].toUpperCase() + post.status.slice(1)}</Chip>
         </div>
         {!post.premade_post_id && <p className="text-xs">This entry was made before the library and shows what was stored.</p>}
-        <details className="rounded-md border border-zinc-200 p-2" open>
+        <details className="rounded-md border border-line p-2" open>
           <summary className="cursor-pointer text-xs font-medium">{post.status === "posted" ? "Caption as posted" : "Final caption (what will be posted)"}</summary>
           <p className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap text-xs" data-testid="entry-caption">{view.caption || "(no caption)"}</p>
         </details>
@@ -361,10 +361,10 @@ export function BestTimesTab({ data, reload }: { data: MarketingData; reload: ()
   return (
     <section className="space-y-4">
       <p className="text-xs font-medium">Times shown in Eastern Time (America/New_York).</p>
-      {data.windows.length === 0 && <p className="rounded-md border border-dashed border-zinc-300 p-4 text-center text-sm">No posting windows yet. They arrive with the playbook import.</p>}
-      <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+      {data.windows.length === 0 && <p className="rounded-md border border-dashed border-line-strong p-4 text-center text-sm">No posting windows yet. They arrive with the playbook import.</p>}
+      <div className="overflow-x-auto rounded-md border border-line bg-surface">
         <table className="min-w-full text-left text-xs" data-testid="best-times-table">
-          <thead className="bg-zinc-50">
+          <thead className="bg-surface-muted">
             <tr>
               <th className="px-3 py-2 font-semibold">Day</th>
               {BT_PLATFORMS.map((p) => <th key={p.key} className="px-3 py-2 font-semibold">{p.label}</th>)}
@@ -375,7 +375,7 @@ export function BestTimesTab({ data, reload }: { data: MarketingData; reload: ()
             {DAY_ORDER.map((d) => {
               const note = data.dayNotes.find((n) => n.day_of_week === d)?.note;
               return (
-                <tr key={d} className="border-t border-zinc-100 align-top">
+                <tr key={d} className="border-t border-line-soft align-top">
                   <td className="px-3 py-2">
                     <p className="font-medium">{dayName(d)}</p>
                     {note && <p className="mt-1 max-w-48 text-[11px]">{note}</p>}
@@ -415,12 +415,12 @@ export function BestTimesTab({ data, reload }: { data: MarketingData; reload: ()
         {reels.length === 0 ? (
           <p className="text-xs">No reels have a best window yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+          <div className="overflow-x-auto rounded-md border border-line bg-surface">
             <table className="min-w-full text-left text-xs" data-testid="reel-windows">
-              <thead className="bg-zinc-50"><tr>{["Reel", "Best window", "Why"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
+              <thead className="bg-surface-muted"><tr>{["Reel", "Best window", "Why"].map((h) => <th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead>
               <tbody>
                 {reels.map((r) => (
-                  <tr key={r.id} className="border-t border-zinc-100 align-top">
+                  <tr key={r.id} className="border-t border-line-soft align-top">
                     <td className="px-3 py-2"><Link className="underline" href={`/growth/marketing?tab=library&item=${r.id}`}>{r.display_name}</Link></td>
                     <td className="px-3 py-2">{r.best_window_text}</td>
                     <td className="px-3 py-2">{r.best_window_why ?? "—"}</td>
@@ -447,7 +447,7 @@ function WindowDialog({ row, onClose, onSaved }: { row: WindowRowDb; onClose: ()
   const [errors, setErrors] = useState<Record<string, string>>({});
   return (
     <Dialog title={`${dayName(row.day_of_week)} on ${PLATFORM_LABEL[row.platform] ?? row.platform}`} onClose={onClose}>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextField name="w-text" label="Window text" value={text} onChange={setText} error={errors.window_text} />
         <Select name="w-quality" label="Quality" value={quality} onChange={setQuality} options={Object.entries(QUALITY_LABEL).map(([value, label]) => ({ value, label }))} error={errors.quality} />
@@ -462,7 +462,7 @@ function WindowDialog({ row, onClose, onSaved }: { row: WindowRowDb; onClose: ()
               <button type="button" className={btn} onClick={() => setRanges(ranges.filter((_, j) => j !== i))} aria-label="Remove range">✕</button>
             </div>
           ))}
-          {errors.ranges && <p className="text-xs text-red-700">{errors.ranges}</p>}
+          {errors.ranges && <p className="text-xs text-danger-700">{errors.ranges}</p>}
           <button type="button" className={btn} onClick={() => setRanges([...ranges, { start: "12:00", end: "13:00", note: "" }])} disabled={ranges.length >= 6}>Add range</button>
         </fieldset>
         <p className="text-[11px]">Saving marks this window as your own data.</p>
@@ -508,12 +508,12 @@ function RhythmEditor({ data, reload }: { data: MarketingData; reload: () => Pro
       {rows.length === 0 ? (
         <p className="text-xs">No rhythm rows.</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full text-left text-xs">
-            <thead className="bg-zinc-50"><tr>{["Days", "Label", "Pillars", "Active", "Note", ""].map((h) => <th key={h || "a"} className="px-3 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
+            <thead className="bg-surface-muted"><tr>{["Days", "Label", "Pillars", "Active", "Note", ""].map((h) => <th key={h || "a"} className="px-3 py-2 font-semibold">{h || <span className="sr-only">Actions</span>}</th>)}</tr></thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-zinc-100 align-top">
+                <tr key={r.id} className="border-t border-line-soft align-top">
                   <td className="px-3 py-2">{[...r.days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((d) => DAY_SHORT[d]).join(", ")}</td>
                   <td className="px-3 py-2">{r.label}</td>
                   <td className="px-3 py-2">{pillarText(r.pillar_ids)}</td>
@@ -561,7 +561,7 @@ function RhythmDialog({ data, row, onClose, onSaved }: { data: MarketingData; ro
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   return (
     <Dialog title={row ? "Edit rhythm row" : "New rhythm row"} onClose={onClose} wide>
-      <div className="space-y-3 text-black">
+      <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <fieldset>
           <legend className="mb-1 text-xs font-medium">Days</legend>
@@ -572,12 +572,12 @@ function RhythmDialog({ data, row, onClose, onSaved }: { data: MarketingData; ro
               </label>
             ))}
           </div>
-          {errors.days && <p className="text-xs text-red-700">{errors.days}</p>}
+          {errors.days && <p className="text-xs text-danger-700">{errors.days}</p>}
         </fieldset>
         <TextField name="rh-label" label="Label" value={label} onChange={setLabel} required error={errors.label} />
         <fieldset>
           <legend className="mb-1 text-xs font-medium">Pillars</legend>
-          <ul className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-zinc-200 p-1">
+          <ul className="max-h-48 space-y-0.5 overflow-y-auto rounded-md border border-line p-1">
             {data.pillars.filter((p) => !p.archived_at || pillarIds.includes(p.id)).map((p) => (
               <li key={p.id}>
                 <label className={`flex items-center gap-2 text-sm ${touch}`}>
@@ -641,7 +641,7 @@ export function AvoidListSection({ data, reload }: { data: MarketingData; reload
         <TextField name="av-note" label="Note (optional)" value={note} onChange={setNote} />
         <button type="button" className={btnPrimary} onClick={async () => { if (await run(() => saveAvoidPhraseApi(null, { phrase, note }))) { setPhrase(""); setNote(""); } }}>Add phrase</button>
       </div>
-      <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200 bg-white">
+      <ul className="divide-y divide-line-soft rounded-md border border-line bg-surface">
         {data.avoidPhrases.length === 0 && <li className="px-3 py-2 text-sm">No phrases yet.</li>}
         {data.avoidPhrases.map((w) => (
           <li key={w.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm ${w.archived_at ? "opacity-60" : ""}`}>
@@ -652,7 +652,7 @@ export function AvoidListSection({ data, reload }: { data: MarketingData; reload
               </span>
             ) : (
               <span>
-                <span className="font-medium text-red-700">{w.phrase}</span>
+                <span className="font-medium text-danger-700">{w.phrase}</span>
                 {w.note && <span className="ml-2 text-xs">{w.note}</span>}
                 <span className="ml-2"><Badge>{w.source === "playbook" ? "Playbook" : "Manual"}</Badge></span>
                 {w.archived_at && <span className="ml-1"><Badge>Archived</Badge></span>}

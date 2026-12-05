@@ -8,11 +8,11 @@ import { SetPasswordForm } from "@/components/access/SetPasswordForm";
 export default function SetPasswordPage() {
   const [done, setDone] = useState(false);
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center text-black">
+    <div className="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center text-fg">
       {done ? (
         <div role="status">
-          <p className="text-sm text-black">Your password was changed.</p>
-          <Link href="/" className="mt-3 inline-block text-sm font-medium text-emerald-700 underline">
+          <p className="text-sm text-fg">Your password was changed.</p>
+          <Link href="/" className="mt-3 inline-block text-sm font-medium text-success-700 underline">
             Back to the Dashboard
           </Link>
         </div>

@@ -96,7 +96,7 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
     <section className="space-y-3">
       <div className="flex flex-wrap items-end gap-2">
         <div>
-          <label htmlFor="inv-search" className="mb-1 block text-xs font-medium text-black">
+          <label htmlFor="inv-search" className="mb-1 block text-xs font-medium text-fg">
             Search
           </label>
           <input id="inv-search" placeholder="Invoice #, order #, retailer or PO" value={search} onChange={(e) => setSearch(e.target.value)} className={`${input} w-64`} />
@@ -117,18 +117,18 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
           ]}
         />
         <div>
-          <label htmlFor="inv-from" className="mb-1 block text-xs font-medium text-black">
+          <label htmlFor="inv-from" className="mb-1 block text-xs font-medium text-fg">
             Invoice date from
           </label>
           <input id="inv-from" type="date" value={query.from ?? ""} onChange={(e) => setFilter({ from: e.target.value })} className={input} />
         </div>
         <div>
-          <label htmlFor="inv-to" className="mb-1 block text-xs font-medium text-black">
+          <label htmlFor="inv-to" className="mb-1 block text-xs font-medium text-fg">
             to
           </label>
           <input id="inv-to" type="date" value={query.to ?? ""} onChange={(e) => setFilter({ to: e.target.value })} className={input} />
         </div>
-        <label className="inline-flex items-center gap-2 pb-1.5 text-xs text-black">
+        <label className="inline-flex items-center gap-2 pb-1.5 text-xs text-fg">
           <input type="checkbox" checked={!!query.deleted} onChange={(e) => setFilter({ deleted: e.target.checked })} />
           Show deleted
         </label>
@@ -139,16 +139,16 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
           {error}
         </p>
       )}
-      {!result && !error && <p className="text-xs text-black">Loading…</p>}
+      {!result && !error && <p className="text-xs text-fg">Loading…</p>}
       {result && result.rows.length === 0 && (
-        <p className="rounded-md border border-dashed border-zinc-300 p-6 text-center text-sm text-black">
+        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">
           {result.total === 0 && !query.q && !query.business && !query.retailer && !query.terms && !query.from && !query.to ? "No invoices yet." : "No invoices match."}
         </p>
       )}
       {result && result.rows.length > 0 && (
-        <div className="overflow-x-auto rounded-md border border-zinc-200 bg-white">
-          <table className="min-w-full text-left text-xs text-black">
-            <thead className="bg-zinc-50">
+        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+          <table className="min-w-full text-left text-xs text-fg">
+            <thead className="bg-surface-muted">
               <tr>
                 <th className="px-3 py-2 font-semibold">Invoice</th>
                 <th className="px-3 py-2 font-semibold">Shopify order</th>
@@ -168,9 +168,9 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
               {result.rows.map((r) => {
                 const deleted = !!r.deleted_at;
                 return (
-                  <tr key={r.id} className={`border-t border-zinc-100 align-top ${deleted ? "bg-zinc-50" : ""}`}>
+                  <tr key={r.id} className={`border-t border-line-soft align-top ${deleted ? "bg-surface-muted" : ""}`}>
                     <td className="px-3 py-2">
-                      <Link href={`/fulfillment/retail/invoices/${r.id}`} className={`font-medium text-black underline ${deleted ? "line-through" : ""}`}>
+                      <Link href={`/fulfillment/retail/invoices/${r.id}`} className={`font-medium text-fg underline ${deleted ? "line-through" : ""}`}>
                         {r.invoice_number}
                       </Link>
                       <div className="mt-1 flex flex-wrap gap-1">
@@ -225,7 +225,7 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
         </div>
       )}
       {result && result.total > 0 && (
-        <div className="flex items-center justify-between text-xs text-black">
+        <div className="flex items-center justify-between text-xs text-fg">
           <span>
             {result.total} invoice{result.total === 1 ? "" : "s"} · page {result.page} of {pages}
           </span>
@@ -271,7 +271,7 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
 function FilterSelect({ id, label, value, onChange, options }: { id: string; label: string; value: string; onChange: (v: string) => void; options: Array<{ value: string; label: string }> }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-black">
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-fg">
         {label}
       </label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${input} w-44`}>

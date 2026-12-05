@@ -37,7 +37,7 @@ import {
 const SETTINGS_ID = "e0000000-0000-0000-0000-000000000001";
 
 const inputClassName =
-  "w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-black placeholder:text-gray-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500";
+  "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
 
 type GlobalForm = {
   trailing_window_days: number | "";
@@ -70,7 +70,7 @@ function ChevronIcon({ open }: { open: boolean }) {
       viewBox="0 0 20 20"
       fill="currentColor"
       aria-hidden="true"
-      className={`h-3.5 w-3.5 shrink-0 text-zinc-500 transition-transform ${open ? "rotate-90" : ""}`}
+      className={`h-3.5 w-3.5 shrink-0 text-fg-subtle transition-transform ${open ? "rotate-90" : ""}`}
     >
       <path
         fillRule="evenodd"
@@ -438,8 +438,8 @@ export default function ProductionOptimizationPage() {
       <div className="mx-auto max-w-6xl space-y-6">
         <section className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="mb-1 text-2xl font-semibold text-zinc-900">BotanIQals Optimization</h1>
-            <p className="text-sm text-black">
+            <h1 className="mb-1 text-2xl font-semibold text-fg-1">BotanIQals Optimization</h1>
+            <p className="text-sm text-fg">
               Recommended production quantities based on demand history, current finished-goods
               inventory, and raw-material availability.
             </p>
@@ -447,28 +447,28 @@ export default function ProductionOptimizationPage() {
         </section>
 
         {loading ? (
-          <p className="text-xs text-black">Loading…</p>
+          <p className="text-xs text-fg">Loading…</p>
         ) : loadError ? (
-          <p className="text-xs text-red-600" role="alert">
+          <p className="text-xs text-danger-600" role="alert">
             {loadError}
           </p>
         ) : (
           <>
-            <section className="rounded-lg border border-zinc-200 bg-white shadow-sm">
+            <section className="rounded-lg border border-line bg-surface shadow-sm">
               <button
                 type="button"
                 onClick={() => setSettingsOpen((v) => !v)}
                 aria-expanded={settingsOpen}
                 className="flex w-full items-center justify-between px-4 py-3 text-left"
               >
-                <span className="text-sm font-semibold text-zinc-900">Tune Settings</span>
+                <span className="text-sm font-semibold text-fg-1">Tune Settings</span>
                 <ChevronIcon open={settingsOpen} />
               </button>
 
               {settingsOpen && (
-                <div className="space-y-5 border-t border-zinc-200 px-4 py-4">
+                <div className="space-y-5 border-t border-line px-4 py-4">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-zinc-700">Objective</label>
+                    <label className="mb-1 block text-xs font-medium text-fg-3">Objective</label>
                     <select
                       value={objective}
                       onChange={(e) => setObjective(e.target.value as Objective)}
@@ -483,12 +483,12 @@ export default function ProductionOptimizationPage() {
                   </div>
 
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                       Global Defaults
                     </h3>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-600">Trailing window (days)</label>
+                        <label className="mb-1 block text-[11px] text-fg-muted">Trailing window (days)</label>
                         <input
                           type="number"
                           min="1"
@@ -504,7 +504,7 @@ export default function ProductionOptimizationPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-600">Safety stock (qty)</label>
+                        <label className="mb-1 block text-[11px] text-fg-muted">Safety stock (qty)</label>
                         <input
                           type="number"
                           min="0"
@@ -520,7 +520,7 @@ export default function ProductionOptimizationPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-600">Min stock buffer (qty)</label>
+                        <label className="mb-1 block text-[11px] text-fg-muted">Min stock buffer (qty)</label>
                         <input
                           type="number"
                           min="0"
@@ -536,7 +536,7 @@ export default function ProductionOptimizationPage() {
                         />
                       </div>
                       <div>
-                        <label className="mb-1 block text-[11px] text-zinc-600">Lead time (days)</label>
+                        <label className="mb-1 block text-[11px] text-fg-muted">Lead time (days)</label>
                         <input
                           type="number"
                           min="0"
@@ -555,18 +555,18 @@ export default function ProductionOptimizationPage() {
                   </div>
 
                   <div>
-                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                    <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-fg-subtle">
                       Per-Product Overrides
                     </h3>
-                    <p className="mb-2 text-[11px] text-zinc-600">
+                    <p className="mb-2 text-[11px] text-fg-muted">
                       Blank fields use the global default above.
                     </p>
                     {products.length === 0 ? (
-                      <p className="text-xs text-zinc-600">No BotanIQals products found.</p>
+                      <p className="text-xs text-fg-muted">No BotanIQals products found.</p>
                     ) : (
-                      <div className="overflow-x-auto rounded border border-zinc-100">
+                      <div className="overflow-x-auto rounded border border-line-soft">
                         <table className="min-w-full border-collapse text-left text-xs">
-                          <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                          <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                             <tr>
                               <th className="px-3 py-2 font-medium">Product</th>
                               <th className="px-3 py-2 font-medium">Trailing Window</th>
@@ -579,8 +579,8 @@ export default function ProductionOptimizationPage() {
                             {products.map((p) => {
                               const form = overrideForms[p.id] || emptyOverrideForm;
                               return (
-                                <tr key={p.id} className="border-t border-zinc-100">
-                                  <td className="px-3 py-2 font-medium text-zinc-900">{p.name}</td>
+                                <tr key={p.id} className="border-t border-line-soft">
+                                  <td className="px-3 py-2 font-medium text-fg-1">{p.name}</td>
                                   {(["trailing_window_days", "safety_stock_qty", "min_buffer_qty", "lead_time_days"] as const).map(
                                     (field) => (
                                       <td key={field} className="px-3 py-1.5">
@@ -608,13 +608,13 @@ export default function ProductionOptimizationPage() {
                       type="button"
                       onClick={handleSaveSettings}
                       disabled={savingSettings}
-                      className="rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-md bg-inverse px-3 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-inverse-hover disabled:cursor-not-allowed disabled:opacity-70"
                     >
                       {savingSettings ? "Saving…" : "Save Settings"}
                     </button>
                     {settingsMessage && (
                       <span
-                        className={`text-xs ${settingsMessage.type === "ok" ? "text-emerald-700" : "text-red-600"}`}
+                        className={`text-xs ${settingsMessage.type === "ok" ? "text-success-700" : "text-danger-600"}`}
                       >
                         {settingsMessage.text}
                       </span>
@@ -629,49 +629,49 @@ export default function ProductionOptimizationPage() {
                 type="button"
                 onClick={handleRun}
                 disabled={running}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {running ? "Running…" : "Run Optimization"}
               </button>
               {runError && (
-                <span className="text-xs text-red-600" role="alert">
+                <span className="text-xs text-danger-600" role="alert">
                   {runError}
                 </span>
               )}
             </section>
 
             {displayedSummary && (
-              <section className="rounded-lg border border-zinc-200 bg-white p-4 shadow-sm">
+              <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-sm font-semibold text-zinc-900">
+                    <h2 className="text-sm font-semibold text-fg-1">
                       Objective: {OBJECTIVE_LABELS[displayedSummary.objective]}
                     </h2>
                     {selectedRunId && (
-                      <p className="text-[11px] text-zinc-500">Viewing a previous run — not the latest live result.</p>
+                      <p className="text-[11px] text-fg-subtle">Viewing a previous run — not the latest live result.</p>
                     )}
                   </div>
-                  <div className="flex gap-4 text-xs text-zinc-700">
+                  <div className="flex gap-4 text-xs text-fg-3">
                     <span>
-                      Total units: <span className="font-semibold text-zinc-900">{Math.round(displayedSummary.totalRecommendedUnits)}</span>
+                      Total units: <span className="font-semibold text-fg-1">{Math.round(displayedSummary.totalRecommendedUnits)}</span>
                     </span>
                     <span>
-                      Revenue: <span className="font-semibold text-zinc-900">{formatMoney(displayedSummary.totalProjectedRevenue)}</span>
+                      Revenue: <span className="font-semibold text-fg-1">{formatMoney(displayedSummary.totalProjectedRevenue)}</span>
                     </span>
                     <span>
-                      Profit: <span className="font-semibold text-zinc-900">{formatMoney(displayedSummary.totalProjectedProfit)}</span>
+                      Profit: <span className="font-semibold text-fg-1">{formatMoney(displayedSummary.totalProjectedProfit)}</span>
                     </span>
                   </div>
                 </div>
 
                 {displayedSummary.rows.length === 0 ? (
-                  <p className="text-xs text-zinc-600">
+                  <p className="text-xs text-fg-muted">
                     No products need production right now — every BotanIQals product&apos;s target quantity is 0.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="min-w-full border-collapse text-left text-xs">
-                      <thead className="bg-zinc-50 text-[11px] uppercase tracking-wide text-zinc-500">
+                      <thead className="bg-surface-muted text-[11px] uppercase tracking-wide text-fg-subtle">
                         <tr>
                           <th className="px-3 py-2 font-medium">Product</th>
                           <th className="px-3 py-2 font-medium">Current On Hand</th>
@@ -691,22 +691,22 @@ export default function ProductionOptimizationPage() {
                           .slice()
                           .sort((a, b) => b.recommendedQty - a.recommendedQty)
                           .map((row) => (
-                            <tr key={row.productId} className="border-b border-zinc-100">
-                              <td className="px-3 py-2 font-medium text-zinc-900">{row.productName}</td>
-                              <td className="px-3 py-2 text-zinc-700">{row.currentOnHandQty}</td>
-                              <td className="px-3 py-2 text-zinc-700">{row.dailyDemandRate.toFixed(2)}</td>
-                              <td className="px-3 py-2 text-zinc-700">{row.targetQty.toFixed(2)}</td>
+                            <tr key={row.productId} className="border-b border-line-soft">
+                              <td className="px-3 py-2 font-medium text-fg-1">{row.productName}</td>
+                              <td className="px-3 py-2 text-fg-3">{row.currentOnHandQty}</td>
+                              <td className="px-3 py-2 text-fg-3">{row.dailyDemandRate.toFixed(2)}</td>
+                              <td className="px-3 py-2 text-fg-3">{row.targetQty.toFixed(2)}</td>
                               <td className="px-3 py-2">
-                                <span className="text-sm font-bold text-emerald-700">
+                                <span className="text-sm font-bold text-success-700">
                                   {Math.round(row.recommendedQty)}
                                 </span>
                               </td>
-                              <td className="px-3 py-2 text-zinc-700">{row.fillRatePct.toFixed(1)}%</td>
-                              <td className="px-3 py-2 text-zinc-700">{formatMoney(row.unitCost)}</td>
-                              <td className="px-3 py-2 text-zinc-700">{formatMoney(row.salePrice)}</td>
-                              <td className="px-3 py-2 text-zinc-700">{formatMoney(row.projectedRevenue)}</td>
-                              <td className="px-3 py-2 text-zinc-700">{formatMoney(row.projectedProfit)}</td>
-                              <td className="px-3 py-2 text-zinc-700">{row.limitingRawMaterial || "—"}</td>
+                              <td className="px-3 py-2 text-fg-3">{row.fillRatePct.toFixed(1)}%</td>
+                              <td className="px-3 py-2 text-fg-3">{formatMoney(row.unitCost)}</td>
+                              <td className="px-3 py-2 text-fg-3">{formatMoney(row.salePrice)}</td>
+                              <td className="px-3 py-2 text-fg-3">{formatMoney(row.projectedRevenue)}</td>
+                              <td className="px-3 py-2 text-fg-3">{formatMoney(row.projectedProfit)}</td>
+                              <td className="px-3 py-2 text-fg-3">{row.limitingRawMaterial || "—"}</td>
                             </tr>
                           ))}
                       </tbody>
@@ -718,7 +718,7 @@ export default function ProductionOptimizationPage() {
 
             {previousRuns.length > 0 && (
               <section className="flex items-center gap-2">
-                <label className="text-xs font-medium text-zinc-700">Previous Runs</label>
+                <label className="text-xs font-medium text-fg-3">Previous Runs</label>
                 <select
                   value={selectedRunId}
                   onChange={(e) => setSelectedRunId(e.target.value)}
