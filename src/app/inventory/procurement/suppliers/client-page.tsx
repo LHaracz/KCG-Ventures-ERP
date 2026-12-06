@@ -1,5 +1,6 @@
 "use client";
 
+import { useUrlParams } from "@/components/growth/useUrlParams";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,11 +33,13 @@ export default function SuppliersPage() {
 }
 
 function SuppliersInner() {
+  const urlParams = useUrlParams();
   const { user } = useSupabase();
   const router = useRouter();
   const [data, setData] = useState<ProcurementData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
+  // ?q= (from global search: the supplier's name) starts the list filtered to it.
+  const [search, setSearch] = useState(() => urlParams.get("q"));
   const [showArchived, setShowArchived] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [editor, setEditor] = useState<{ supplier: Supplier | null } | null>(null);

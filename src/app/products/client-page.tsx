@@ -63,7 +63,8 @@ function ProductsPageInner() {
   const [productError, setProductError] = useState<string | null>(null);
   const [productSaving, setProductSaving] = useState(false);
 
-  const [selectedProductId, setSelectedProductId] = useState<string>("");
+  // ?product= (from global search) opens that product's details.
+  const [selectedProductId, setSelectedProductId] = useState<string>(() => url.get("product"));
   const [bomEditing, setBomEditing] = useState<BomForm | null>(null);
   const [bomError, setBomError] = useState<string | null>(null);
   const [bomSaving, setBomSaving] = useState(false);

@@ -203,6 +203,8 @@ export const API_RULES: Record<string, Rule> = {
   "/api/account/me": SIGNED_IN,
   // Sidebar count badges: signed-in only, feature-filtered inside (only the counts for features the caller holds).
   "/api/nav/badges": SIGNED_IN,
+  // Global search: signed in only; each result group is feature-filtered in the route (src/lib/globalSearch.ts).
+  "/api/search": SIGNED_IN,
   "/api/account/set-password": SIGNED_IN,
   "/api/account/complete-profile": SIGNED_IN,
   "/api/account/employees": ALWAYS, // active employee names, for "trainer" and "Authorized by" pickers

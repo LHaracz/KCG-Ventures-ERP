@@ -1,5 +1,7 @@
 "use client";
 
+import { GlobalSearch, SearchButton, openGlobalSearch } from "@/components/GlobalSearch";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
@@ -381,6 +383,7 @@ export function Navigation() {
 
   return (
     <>
+      {sidebar ? <GlobalSearch /> : null}
       {/* Desktop sidebar */}
       <aside
         className="relative hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:border-r md:border-line md:bg-surface"
@@ -390,6 +393,7 @@ export function Navigation() {
           <span className="text-sm font-semibold text-success-700">
             KCG Ventures ERP
           </span>
+          {sidebar ? <SearchButton className="mt-3" /> : null}
         </div>
         <NavMenu pathname={pathname} sidebar={sidebar} counts={counts} narrow={sidebarWidth < NARROW_SIDEBAR_WIDTH} />
         <div className="border-t border-line px-3 py-3">
@@ -408,6 +412,16 @@ export function Navigation() {
           <span className="text-sm font-semibold text-success-700">
             KCG Ventures ERP
           </span>
+          {sidebar ? (
+            <button
+              type="button"
+              onClick={openGlobalSearch}
+              aria-label="Search"
+              className="ml-auto rounded-md border border-line bg-surface p-1.5 text-fg-2 shadow-sm hover:bg-surface-muted"
+            >
+              <Search aria-hidden="true" className="h-4 w-4" />
+            </button>
+          ) : null}
           <button
             type="button"
             className="rounded-md border border-line bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
