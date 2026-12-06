@@ -49,6 +49,7 @@ export default function AccountPage() {
             title="Password"
             intro="Change the password you use to sign in."
             submitLabel="Change password"
+            guardUnsaved
             onDone={() => {
               setPasswordChanged(true);
               setFormKey((k) => k + 1);

@@ -181,7 +181,7 @@ export function Checkbox({ name, label, checked, onChange, hint }: { name: strin
 
 export function Badge({ children, tone = "zinc" }: { children: ReactNode; tone?: "zinc" | "amber" | "red" | "emerald" | "blue" }) {
   const ring = { zinc: "bg-surface-strong ring-line-strong", amber: "bg-amber-100 ring-amber-400", red: "bg-red-100 ring-red-400", emerald: "bg-emerald-100 ring-emerald-600", blue: "bg-sky-100 ring-sky-400" }[tone];
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ${ring}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 text-fg ring-1 ${ring}`}>{children}</span>;
 }
 
 export type RetailTab = "retailers" | "invoices" | "line-sheets";

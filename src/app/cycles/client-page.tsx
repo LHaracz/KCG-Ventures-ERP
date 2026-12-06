@@ -1053,10 +1053,10 @@ export default function CyclesPage() {
                         <span
                           className={
                             row.complianceLabel === "Clear"
-                              ? "rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-success-800"
+                              ? "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-100 text-success-800"
                               : row.complianceLabel === "—"
                                 ? "text-fg-faint"
-                                : "rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-warning-800"
+                                : "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-amber-100 text-warning-800"
                           }
                         >
                           {row.complianceLabel}
@@ -1525,7 +1525,7 @@ function CyclesTable({
                   </Link>
                   {tab === "in_progress" && isProduced && (
                     <div className="mt-1">
-                      <span className="inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-success-800">
+                      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-100 text-success-800">
                         Produced
                       </span>
                     </div>
@@ -1535,7 +1535,7 @@ function CyclesTable({
                 <td className="px-3 py-2 text-fg-3">{formatDate(cycle.end_date)}</td>
                 <td className="px-3 py-2">
                   <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
+                    className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${badge.className}`}
                   >
                     {badge.label}
                   </span>
@@ -1546,7 +1546,7 @@ function CyclesTable({
                 <td className="px-3 py-2 text-fg-3">
                   {targetCount} target{targetCount === 1 ? "" : "s"}
                   {shortageCount > 0 && (
-                    <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-800">
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-red-100 text-danger-800">
                       {shortageCount} shortage{shortageCount === 1 ? "" : "s"}
                     </span>
                   )}

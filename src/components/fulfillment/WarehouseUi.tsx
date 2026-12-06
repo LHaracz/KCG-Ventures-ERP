@@ -5,15 +5,16 @@
  * Fulfillments list and the order detail Packaging card. All text is black;
  * times are America/New_York.
  */
+import { StatusChip } from "@/components/ui/StatusChip";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { fulfillmentStatusBadge, type FulfillmentStatus } from "@/lib/fulfillmentStatus";
+import { fulfillmentStatusColor, fulfillmentStatusLabel, type FulfillmentStatus } from "@/lib/fulfillmentStatus";
 import { formatNyDateTime } from "@/lib/nyTime";
 import type { EffectivePackage } from "@/lib/packagingEngine";
 import type { LoaderMeta } from "@/lib/fulfillmentOrdersLoader";
 import type { StagingBox } from "@/lib/warehouse";
 
 export const flaggedBadgeClassName =
-  "inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium text-white";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-600 text-white";
 
 export const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-sm text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -33,8 +34,7 @@ export function StatusBadge({ status, isFlagged, flaggedReason }: { status: Fulf
       </span>
     );
   }
-  const badge = fulfillmentStatusBadge(status);
-  return <span className={badge.className}>{badge.label}</span>;
+  return <StatusChip colorClass={fulfillmentStatusColor(status)} label={fulfillmentStatusLabel(status)} />;
 }
 
 /** Suggested/effective package, with the reason on hover. */
@@ -53,7 +53,7 @@ export function PackageBadge({ pkg, showOverridden = true }: { pkg: EffectivePac
       {showOverridden && pkg.overridden && (
         <span
           title={`Original suggestion: ${pkg.suggestionLabel}${pkg.suggestion.reason ? ` (${pkg.suggestion.reason})` : ""}`}
-          className="inline-flex rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg"
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-surface-stronger text-fg"
         >
           Overridden
         </span>

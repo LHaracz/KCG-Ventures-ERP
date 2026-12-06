@@ -1,5 +1,6 @@
 "use client";
 
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { FormEvent, useState } from "react";
 import { checkPassword } from "@/lib/access/passwordPolicy";
 import { supabase } from "@/lib/supabaseClient";
@@ -10,11 +11,14 @@ export function SetPasswordForm({
   intro,
   submitLabel = "Save password",
   onDone,
+  guardUnsaved = false,
 }: {
   title: string;
   intro?: string;
   submitLabel?: string;
   onDone: () => void;
+  /** Ask before leaving the page with a typed, unsaved password (Account Settings). */
+  guardUnsaved?: boolean;
 }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -23,6 +27,7 @@ export function SetPasswordForm({
   const checks = checkPassword(password);
   const allOk = checks.every((c) => c.ok);
   const matches = password.length > 0 && password === confirm;
+  const guard = useUnsavedChangesGuard(guardUnsaved && !saving && (password !== "" || confirm !== ""));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,6 +43,7 @@ export function SetPasswordForm({
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Couldn't save the password.");
+      guard.release();
       onDone();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save the password.");
@@ -48,6 +54,7 @@ export function SetPasswordForm({
 
   return (
     <form onSubmit={submit} className="space-y-4 text-fg" data-testid="set-password-form">
+      {guard.modal}
       <div>
         <h1 className="text-xl font-semibold text-fg">{title}</h1>
         {intro && <p className="mt-1 text-sm text-fg">{intro}</p>}

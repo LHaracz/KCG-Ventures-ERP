@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSupabase } from "@/components/InstantProvider";
@@ -68,13 +70,13 @@ export function ReorderSection() {
       </h2>
       <p className="mt-0.5 text-xs text-fg-muted">Raw materials below par even counting what&apos;s on open purchase orders. Worked out when this page opens.</p>
       {rows === null ? (
-        <p className="mt-2 text-xs text-fg">Loading…</p>
+        <Skeleton variant="table" rows={4} columns={5} label="Loading reorder alerts" className="mt-2" />
       ) : error ? (
         <p className="mt-2 text-xs text-danger-700" role="alert">
           {error}
         </p>
       ) : rows.length === 0 ? (
-        <p className="mt-2 text-xs text-fg-muted">Nothing needs a reorder.</p>
+        <EmptyState message="Nothing needs a reorder." />
       ) : (
         <div className="mt-3 overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-xs" data-testid="reorder-table">

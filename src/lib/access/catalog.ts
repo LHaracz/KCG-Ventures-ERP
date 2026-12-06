@@ -205,6 +205,8 @@ export const API_RULES: Record<string, Rule> = {
   "/api/nav/badges": SIGNED_IN,
   // Global search: signed in only; each result group is feature-filtered in the route (src/lib/globalSearch.ts).
   "/api/search": SIGNED_IN,
+  // Browser error reports from the error page (one sanitized log line, nothing stored).
+  "/api/client-errors": SIGNED_IN,
   "/api/account/set-password": SIGNED_IN,
   "/api/account/complete-profile": SIGNED_IN,
   "/api/account/employees": ALWAYS, // active employee names, for "trainer" and "Authorized by" pickers

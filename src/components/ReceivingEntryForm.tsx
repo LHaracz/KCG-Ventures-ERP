@@ -26,6 +26,8 @@ import { AgainstPurchaseOrderField, quantityInLineUnit, type ReceivingPoLine } f
 import { isPastDate } from "@/lib/expiry";
 import { nyToday } from "@/lib/nyTime";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { createSupplierApi } from "@/lib/procurement/client";
 import { EMPTY_SUPPLIER } from "@/lib/procurement/validation";
 
@@ -192,8 +194,8 @@ export function SupplierPicker({
                 >
                   <span>{s.name}</span>
                   {filtered
-                    ? s.is_preferred && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-fg">Preferred</span>
-                    : s.listed_for && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-fg">Listed</span>}
+                    ? s.is_preferred && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-100 text-fg">Preferred</span>
+                    : s.listed_for && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-100 text-fg">Listed</span>}
                 </button>
               </li>
             ))}
@@ -588,6 +590,8 @@ export function ReceivingEntryForm({
     if (!loading && !loadError && initialValues === null) setInitialValues(draftJson);
   }, [loading, loadError, initialValues, draftJson]);
   const dirty = initialValues !== null && (draftJson !== initialValues || pendingFiles.length > 0);
+  // Typed values are kept as a draft within half a second; only attached files would be lost by leaving.
+  const guard = useUnsavedChangesGuard(dirty && pendingFiles.length > 0 && !submitting);
   const formKey = `receiving:${correctsEntryId ? `correct-${correctsEntryId}` : preselectRawMaterialId || "new"}`;
   const draft = useFormDraft<DraftValues>(userId && initialValues !== null ? draftKey(userId, formKey) : null, draftValues, {
     dirty,
@@ -804,6 +808,7 @@ export function ReceivingEntryForm({
       const payload = await res.json();
       if (!res.ok) throw new Error(payload.error || "Failed to save this receiving entry.");
       draft.finish();
+      guard.release();
       // Raw Materials users without the Logs feature go back to Raw Materials.
       router.push(canViewLogs ? `/compliance/logs/entries/${payload.entryId}` : "/inventory");
     } catch (err) {
@@ -814,7 +819,7 @@ export function ReceivingEntryForm({
     }
   };
 
-  if (loading) return <p className="text-xs text-fg">Loading…</p>;
+  if (loading) return <Skeleton variant="detail" label="Loading receiving form" />;
   if (loadError)
     return (
       <p className="text-xs text-danger-700" role="alert">
@@ -840,6 +845,7 @@ export function ReceivingEntryForm({
 
   return (
     <div>
+      {guard.modal}
       <div>
         <h1 className="text-2xl font-semibold text-fg">
           {correctsEntryId ? `Correct Receiving Entry${original ? ` #${original.entryNumber}` : ""}` : "New Receiving Entry"}

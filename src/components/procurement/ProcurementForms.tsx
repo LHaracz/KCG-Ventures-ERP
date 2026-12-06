@@ -7,6 +7,8 @@
  * the same rules the server uses (src/lib/procurement/validation.ts), and
  * every save goes through /api/procurement.
  */
+import { isDirty } from "@/lib/dirty";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { sortSuppliersForPicker } from "@/lib/receivingMode";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import {
@@ -325,6 +327,8 @@ export function SupplierEditorModal({
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [initialDraft] = useState(draft);
+  const guard = useUnsavedChangesGuard(!saving && isDirty(draft, initialDraft));
 
   const save = async () => {
     setError(null);
@@ -348,6 +352,7 @@ export function SupplierEditorModal({
 
   return (
     <Dialog title={supplier ? `Edit ${supplier.name}` : "Add supplier"} onClose={onClose} wide>
+      {guard.modal}
       {supplier && (
         <p className="mb-3 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-fg" role="note">
           {usageLine(usage, supplier.id)}
@@ -777,6 +782,9 @@ export function EquipmentModal({
   const [errors, setErrors] = useState<Errors>({});
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const guard = useUnsavedChangesGuard(
+    !saving && isDirty({ name, categoryId, newCategory, description }, { name: item?.name ?? "", categoryId: item?.category_id ?? categories[0]?.id ?? NEW_CATEGORY, newCategory: "", description: item?.description ?? "" }),
+  );
 
   const save = async () => {
     setError(null);
@@ -813,6 +821,7 @@ export function EquipmentModal({
 
   return (
     <Dialog title={item ? `Edit ${item.name}` : "Add equipment"} onClose={onClose}>
+      {guard.modal}
         <div className="space-y-3">
           <Text name="name" text="Equipment name" required value={name} onChange={setName} error={errors.name} />
           <div>

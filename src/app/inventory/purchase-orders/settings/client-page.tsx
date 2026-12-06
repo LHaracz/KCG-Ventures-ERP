@@ -350,7 +350,7 @@ function ProfileCard({
           <h2 className="text-sm font-semibold text-fg-1">
             {profile.display_name}
             {profile.archived_at && (
-              <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] font-medium text-fg-muted">Archived</span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-strong text-fg-muted">Archived</span>
             )}
           </h2>
           <p className="text-[11px] text-fg-subtle">Under {profile.legal_name}</p>

@@ -69,6 +69,11 @@ function fetchCounts(supabase: TokenSource, minAgeMs: number): Promise<void> {
   return store.inFlight;
 }
 
+/** The latest counts from the shared store, without starting any request (the sidebar loads them). */
+export function useNavBadgeSnapshot(): NavBadgeCounts {
+  return useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+}
+
 export function useNavBadgeCounts(enabled: boolean, pathname: string | null): NavBadgeCounts {
   const { supabase } = useSupabase();
   const counts = useSyncExternalStore(subscribe, snapshot, serverSnapshot);

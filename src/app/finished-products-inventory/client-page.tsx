@@ -1,5 +1,9 @@
 "use client";
 
+import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
 import { Fragment, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -13,6 +17,13 @@ import { formatNyDate, formatNyDateTime, NY_TIME_ZONE } from "@/lib/nyTime";
 import { Modal, inputClassName, primaryButton, secondaryButton } from "@/components/fulfillment/WarehouseUi";
 import { FeatureLink } from "@/components/access/FeatureLink";
 import { BatchExpTag } from "@/components/batches/BatchExpTag";
+
+/** Remembered: the product sort and Show emptied batches (never the search text). */
+const FILTERS = {
+  sort: { default: "name", allowed: ["name", "available"], label: (v: string) => (v === "available" ? "Sorted by available" : null) },
+  dir: { default: "asc", allowed: ["asc", "desc"], label: (v: string) => (v === "desc" ? "Descending" : null) },
+} as const;
+const BATCH_FILTERS = { emptied: { default: "0", allowed: ["0", "1"], label: (v: string) => (v === "1" ? "Show emptied batches" : null) } } as const;
 
 // Finished Products Inventory (BotanIQals only). Finished goods are tracked
 // by batch: each box on the shelf is one batch of one product. A product's
@@ -110,8 +121,9 @@ function FinishedProductsInventory() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [sortKey, setSortKey] = useState<"name" | "available">("name");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const filters = usePersistedFilters("finished-products", FILTERS);
+  const sortKey = filters.values.sort as "name" | "available";
+  const sortDir = filters.values.dir as "asc" | "desc";
   const [expandedProductId, setExpandedProductId] = useState<string | null>(null);
   const [historyByProduct, setHistoryByProduct] = useState<Map<string, TransactionRow[]>>(new Map());
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -170,10 +182,9 @@ function FinishedProductsInventory() {
   }, [overview, search, sortKey, sortDir]);
 
   const toggleSort = (key: "name" | "available") => {
-    if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    if (sortKey === key) filters.set({ dir: sortDir === "asc" ? "desc" : "asc" });
     else {
-      setSortKey(key);
-      setSortDir("asc");
+      filters.set({ sort: key, dir: "asc" });
     }
   };
 
@@ -248,18 +259,23 @@ function FinishedProductsInventory() {
         </button>
       </section>
 
+      <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
       <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
         <div className="mb-3">
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className={`${inputClassName} max-w-xs`} />
         </div>
         {loading ? (
-          <p className="text-sm text-fg">Loading…</p>
+          <Skeleton variant="table" rows={8} columns={5} label="Loading products" />
         ) : loadError ? (
           <p className="text-sm text-danger-700" role="alert">
             {loadError}
           </p>
         ) : visibleRows.length === 0 ? (
-          <p className="text-sm text-fg">No BotanIQals products found.</p>
+          search.trim() ? (
+            <EmptyState variant="filtered" message="No products match your search." onClearFilters={() => setSearch("")} />
+          ) : (
+            <EmptyState message="No BotanIQals products found." />
+          )
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full border-collapse text-left text-sm text-fg">
@@ -294,7 +310,7 @@ function FinishedProductsInventory() {
                         <td className="px-3 py-2 font-medium">
                           {row.name}
                           {!row.batchTracked && (
-                            <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Not batch tracked</span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-stronger text-fg">Not batch tracked</span>
                           )}
                         </td>
                         <td className="px-3 py-2 font-semibold">{row.inBoxes}</td>
@@ -308,7 +324,7 @@ function FinishedProductsInventory() {
                             row.available
                           )}
                           {isLow && row.available != null && row.available >= 0 && (
-                            <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-medium text-fg">Low stock</span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-amber-200 text-fg">Low stock</span>
                           )}
                         </td>
                         <td className="px-3 py-2">{row.activeBatches ?? "—"}</td>
@@ -401,7 +417,8 @@ function ActiveBatchesPanel({
   onDismissFlash: () => void;
 }) {
   const { supabase } = useSupabase();
-  const [showEmptied, setShowEmptied] = useState(false);
+  const filters = usePersistedFilters("finished-products-batches", BATCH_FILTERS);
+  const showEmptied = filters.values.emptied === "1";
   const canEditExpiry = useAccess().has("inventory.finished_products");
   const [editingExpiry, setEditingExpiry] = useState<BatchRow | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -468,15 +485,18 @@ function ActiveBatchesPanel({
           </button>
         </p>
       )}
+      <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={showEmptied} onChange={(e) => setShowEmptied(e.target.checked)} className="h-4 w-4" />
+        <input type="checkbox" checked={showEmptied} onChange={(e) => filters.set({ emptied: e.target.checked ? "1" : "0" })} className="h-4 w-4" />
         Show emptied batches
       </label>
       <section className="overflow-x-auto rounded-lg border border-line bg-surface shadow-sm">
         {!overview ? (
-          <p className="p-4 text-sm">Loading…</p>
+          <div className="p-4">
+            <Skeleton variant="table" rows={8} columns={8} label="Loading batches" />
+          </div>
         ) : groups.length === 0 ? (
-          <p className="p-4 text-sm">No batches yet.</p>
+          <EmptyState message="No batches yet." />
         ) : (
           <table className="min-w-full text-left text-sm text-fg">
             <thead className="bg-surface-muted text-xs uppercase tracking-wide">
@@ -502,13 +522,14 @@ function ActiveBatchesPanel({
                   {list.map((b) => (
                     <Fragment key={b.id}>
                       <tr
-                        className="cursor-pointer border-b border-line-soft hover:bg-surface-muted"
+                        className="group cursor-pointer border-b border-line-soft hover:bg-surface-muted"
                         onClick={() => toggle(b)}
                         data-testid={`batch-row-${b.batchCode}`}
                       >
                         <td className="px-3 py-2 font-semibold">
                           <span className="mr-1">{expanded === b.id ? "▾" : "▸"}</span>
                           {b.batchCode}
+                          <CopyButton text={b.batchCode} what="batch number" reveal="hover" />
                         </td>
                         <td className="px-3 py-2">{b.productName}</td>
                         <td className="px-3 py-2">{formatNyDateTime(b.submittedAt)}</td>
@@ -533,9 +554,9 @@ function ActiveBatchesPanel({
                         <td className="px-3 py-2">{b.plannedQty}</td>
                         <td className="px-3 py-2">
                           <span className="flex flex-wrap gap-1">
-                            {b.nextToPick && <span className="rounded-full bg-emerald-200 px-2 py-0.5 text-[11px] font-medium text-fg">Next to pick</span>}
-                            {b.needsCount && <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg">Needs count</span>}
-                            {b.status === "depleted" && <span className="rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Emptied</span>}
+                            {b.nextToPick && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-200 text-fg">Next to pick</span>}
+                            {b.needsCount && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-amber-200 text-fg">Needs count</span>}
+                            {b.status === "depleted" && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-surface-stronger text-fg">Emptied</span>}
                           </span>
                         </td>
                       </tr>

@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { FollowUpsDueWidget, LaunchTasksDueWidget } from "@/components/growth/DashboardWidgets";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -128,8 +130,8 @@ export default function Home() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-sm text-fg">
-        Loading dashboard…
+      <div className="mx-auto max-w-6xl p-4">
+        <Skeleton variant="card" cards={4} label="Loading dashboard" />
       </div>
     );
   }
@@ -197,12 +199,9 @@ function ActiveCyclesTable({
         Active Production Cycles
       </h2>
       {loading ? (
-        <p className="text-xs text-fg">Loading cycles…</p>
+        <Skeleton variant="table" rows={4} columns={6} label="Loading cycles" />
       ) : rows.length === 0 ? (
-        <p className="text-xs text-fg">
-          No active cycles right now. Cycles marked Draft or Planned will show up
-          here.
-        </p>
+        <EmptyState message="No active cycles right now. Cycles marked Draft or Planned will show up here." />
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full border-collapse text-left text-xs">
@@ -234,7 +233,7 @@ function ActiveCyclesTable({
                     <td className="px-3 py-2 text-fg-3">{formatDate(cycle.end_date)}</td>
                     <td className="px-3 py-2">
                       <span
-                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${badge.className}`}
                       >
                         {badge.label}
                       </span>
@@ -245,7 +244,7 @@ function ActiveCyclesTable({
                     <td className="px-3 py-2 text-fg-3">
                       {targetCount} target{targetCount === 1 ? "" : "s"}
                       {shortageCount > 0 && (
-                        <span className="ml-2 inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-800">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-red-100 text-danger-800">
                           {shortageCount} shortage{shortageCount === 1 ? "" : "s"}
                         </span>
                       )}

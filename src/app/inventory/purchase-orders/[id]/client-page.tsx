@@ -21,6 +21,10 @@ import {
 } from "@/lib/purchaseOrders";
 import { PoReceivingSection } from "@/components/purchaseOrders/PoReceivingSection";
 import { PoStatusChip } from "@/components/purchaseOrders/PoStatusChip";
+import { usePageTitle } from "@/components/TabTitle";
+import { poTitle } from "@/lib/pageTitle";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
@@ -47,6 +51,7 @@ export default function PurchaseOrderDetailPage() {
   const [po, setPo] = useState<PurchaseOrderWithLines | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  usePageTitle(po ? poTitle(po.po_number) : null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -159,7 +164,9 @@ export default function PurchaseOrderDetailPage() {
   if (loading) {
     return (
       <AuthGuard>
-        <p className="text-xs text-fg">Loading…</p>
+        <div className="mx-auto max-w-4xl">
+          <Skeleton variant="detail" label="Loading purchase order" />
+        </div>
       </AuthGuard>
     );
   }
@@ -191,7 +198,8 @@ export default function PurchaseOrderDetailPage() {
             </Link>
             <h1 className="text-2xl font-semibold text-fg-1">
               {po.po_number}
-              {po.deleted_at && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">Deleted</span>}
+              <CopyButton text={po.po_number} what="PO number" className="ml-1" />
+              {po.deleted_at && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-red-100 text-danger-700">Deleted</span>}
               <span className="ml-2 align-middle">
                 <PoStatusChip status={po.status} />
               </span>

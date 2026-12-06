@@ -7,6 +7,8 @@
  * blocked), the hashtag text area used for subtopics and products, plus a
  * small accessible menu, popover and toast.
  */
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
+import { toast as sharedToast } from "@/components/ui/Toast";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { captionHistoryApi, updateCaptionApi, type MarketingData } from "@/lib/growth/client";
 import { buildCopyText, parseHashtags, stripTrailingHashtagBlock } from "@/lib/growth/naming";
@@ -125,24 +127,9 @@ export function Popover({ label, children, ariaLabel, className = btn, align = "
   );
 }
 
-/** A short message at the bottom of the screen. */
+/** A short message at the bottom of the screen (the shared toast; the node is kept for existing callers). */
 export function useToast(): [ReactNode, (text: string) => void] {
-  const [text, setText] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const show = (t: string) => {
-    setText(t);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setText(null), 6000);
-  };
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
-  const node = (
-    <div aria-live="polite" role="status" className="pointer-events-none fixed bottom-4 left-1/2 z-[70] -translate-x-1/2">
-      {text && <p className="pointer-events-auto rounded-md border border-line-strong bg-surface px-4 py-2 text-sm text-fg shadow-lg" data-testid="toast">{text}</p>}
-    </div>
-  );
-  return [node, show];
+  return [null, sharedToast.info];
 }
 
 // --- Hashtag text area ------------------------------------------------------------------------------------
@@ -307,6 +294,8 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
   const [error, setError] = useState<string | null>(null);
   const [original, setOriginal] = useState(post.caption ?? "");
   const dirty = text !== original;
+  // Leaving the page (links, tab close, Back) asks too; closing the popup keeps its own prompt.
+  const guard = useUnsavedChangesGuard(dirty && !busy);
   useEffect(() => {
     let live = true;
     captionHistoryApi(post.id)
@@ -340,6 +329,7 @@ export function CaptionEditDialog({ data, post, onClose, onSaved }: { data: Mark
   const requestClose = () => (dirty ? setConfirmClose(true) : onClose());
   return (
     <Dialog title={`Edit caption: ${post.name}`} onClose={requestClose} wide>
+      {guard.modal}
       <div
         className="space-y-3 text-fg"
         data-testid="caption-editor"

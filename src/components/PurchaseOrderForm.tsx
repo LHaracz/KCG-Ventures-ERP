@@ -1,5 +1,8 @@
 "use client";
 
+import { isDirty } from "@/lib/dirty";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSupabase } from "@/components/InstantProvider";
@@ -361,9 +364,16 @@ export function PurchaseOrderForm({
   const [profiles, setProfiles] = useState<CompanyProfile[]>([]);
   const [loadingProfiles, setLoadingProfiles] = useState(true);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // What the form opened with; leaving with changes asks first.
+  const [baseline, setBaseline] = useState<Draft | null>(null);
+  const init = (d: Draft) => {
+    setDraft(d);
+    setBaseline(d);
+  };
   const [pendingProfileSwitch, setPendingProfileSwitch] = useState<CompanyProfile | null>(null);
   const [saving, setSaving] = useState<"save" | "save-download" | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const guard = useUnsavedChangesGuard(!!draft && !!baseline && saving === null && isDirty(draft, baseline));
   // Raw material choices for the optional per-line link. Fails soft: no list, no picker.
   const [materials, setMaterials] = useState<PickerMaterial[]>([]);
 
@@ -389,20 +399,20 @@ export function PurchaseOrderForm({
         const data = await fetchActiveCompanyProfiles(supabase);
         setProfiles(data);
         if (mode === "edit" && initialPo) {
-          setDraft(draftFromExistingPo(initialPo));
+          init(draftFromExistingPo(initialPo));
         } else if (mode === "create" && duplicateFromPo) {
-          setDraft(draftFromDuplicateSource(duplicateFromPo));
+          init(draftFromDuplicateSource(duplicateFromPo));
         } else if (mode === "create" && prefill) {
           // The business profile's defaults first (the form's normal default), then the supplier and lines.
-          setDraft(applyPrefillToDraft(data.length > 0 ? applyProfileDefaults(emptyDraft(), data[0]) : emptyDraft(), prefill, EMPTY_PO_LINE));
+          init(applyPrefillToDraft(data.length > 0 ? applyProfileDefaults(emptyDraft(), data[0]) : emptyDraft(), prefill, EMPTY_PO_LINE));
         } else if (data.length > 0) {
-          setDraft(applyProfileDefaults(emptyDraft(), data[0]));
+          init(applyProfileDefaults(emptyDraft(), data[0]));
         } else {
-          setDraft(emptyDraft());
+          init(emptyDraft());
         }
       } catch (err: any) {
         setSaveError(err.message || "Failed to load business profiles.");
-        setDraft(emptyDraft());
+        init(emptyDraft());
       } finally {
         setLoadingProfiles(false);
       }
@@ -548,6 +558,7 @@ export function PurchaseOrderForm({
           return;
         }
       }
+      guard.release();
       router.push(`/inventory/purchase-orders/${result.id}`);
     } catch (err: any) {
       setSaveError(err.message || "Failed to save this purchase order.");
@@ -556,7 +567,7 @@ export function PurchaseOrderForm({
   };
 
   if (loadingProfiles || !draft) {
-    return <p className="text-xs text-fg">Loading…</p>;
+    return <Skeleton variant="detail" label="Loading purchase order form" />;
   }
 
   if (profiles.length === 0) {
@@ -573,6 +584,7 @@ export function PurchaseOrderForm({
 
   return (
     <div className="space-y-6">
+      {guard.modal}
       {saveError && (
         <p className="rounded-md border border-red-300 bg-red-50 p-2 text-xs text-danger-700" role="alert">
           {saveError}
@@ -939,7 +951,9 @@ export function PurchaseOrderForm({
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          onClick={() => router.push("/inventory/purchase-orders")}
+          onClick={async () => {
+            if (await guard.confirmLeave()) router.push("/inventory/purchase-orders");
+          }}
           disabled={saving !== null}
           className="rounded-md border border-line-strong bg-surface px-4 py-2 text-xs font-medium text-fg-2 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
         >

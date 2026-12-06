@@ -7,7 +7,7 @@
 // events, and full notes in Recent adjustments. Supabase, the address and
 // the router are mocked. Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, createElement } from "react";
+import { Fragment, act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 
 const env = vi.hoisted(() => ({
@@ -77,6 +77,7 @@ vi.mock("@/components/growth/useUrlParams", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: env.push }) }));
 
 import RawMaterialsPage from "@/app/inventory/client-page";
+import { Toaster, toast } from "@/components/ui/Toast";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement;
@@ -102,6 +103,7 @@ beforeEach(() => {
     inventory_items: [{ id: "jar10", name: "Jar 10", unit: "pcs", cost_per_unit: 0.3838, quantity_on_hand: 5, par_level: null, last_count_date: null }, ...items(3)],
     inventory_adjustments: [{ id: "a1", inventory_item: "i1", adjustment_type: "usage", quantity_delta: -2, note: "A very long note that must be shown in full without being cut off at all", created_at: "2026-11-20T15:00:00Z" }],
   };
+  localStorage.clear();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -109,11 +111,13 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  toast.clear();
   vi.useRealTimers();
 });
 const flush = () => act(async () => new Promise((r) => setTimeout(r, 0)));
 const render = async () => {
-  await act(async () => root.render(createElement(RawMaterialsPage)));
+  // The shared toast lives in the app shell; mount it here too.
+  await act(async () => root.render(createElement(Fragment, null, createElement(RawMaterialsPage), createElement(Toaster))));
   await flush();
   await flush();
 };

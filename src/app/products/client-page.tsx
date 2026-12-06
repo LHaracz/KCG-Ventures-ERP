@@ -1,5 +1,8 @@
 "use client";
 
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+import { useDirtySince, useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
@@ -45,12 +48,17 @@ const BUSINESS_TABS: Array<{ key: Business; label: string }> = [
   { key: "botaniqals", label: "BotanIQals" },
   { key: "minileaf", label: "MiniLeaf" },
 ];
+/** Remembered: the business switch (never the product search). */
+const FILTERS = {
+  business: { default: "all", allowed: ["all", "botaniqals", "minileaf"], label: (v: string) => `Business ${BUSINESS_TABS.find((t) => t.key === v)?.label ?? v}` },
+} as const;
 
 function ProductsPageInner() {
   const { user, supabase } = useSupabase();
   // Business switch (?business=) and product search, above the Products list.
   const url = useUrlParams();
-  const business = businessFromParam(url.get("business"));
+  const filters = usePersistedFilters("products", FILTERS);
+  const business = businessFromParam(filters.values.business);
   const [productSearch, setProductSearch] = useState("");
   const [products, setProducts] = useState<any[]>([]);
   const [microgreens, setMicrogreens] = useState<any[]>([]);
@@ -68,6 +76,10 @@ function ProductsPageInner() {
   const [bomEditing, setBomEditing] = useState<BomForm | null>(null);
   const [bomError, setBomError] = useState<string | null>(null);
   const [bomSaving, setBomSaving] = useState(false);
+  // Leaving the page with the product or BOM line form changed asks first.
+  const productDirty = useDirtySince(editing, editing ? (editing.id ?? "new") : null);
+  const bomDirty = useDirtySince(bomEditing, bomEditing ? String((bomEditing as { id?: string }).id ?? "new") : null);
+  const guard = useUnsavedChangesGuard((productDirty && !productSaving) || (bomDirty && !bomSaving));
 
   const [variants, setVariants] = useState<any[]>([]);
   const [variantEditing, setVariantEditing] = useState<{
@@ -157,7 +169,7 @@ function ProductsPageInner() {
   );
   const clearProductFilters = () => {
     setProductSearch("");
-    url.set({ business: null });
+    filters.set({ business: null });
   };
 
   const productVariants = selectedProductId
@@ -868,6 +880,8 @@ function ProductsPageInner() {
   return (
     <AuthGuard>
       <div className="mx-auto max-w-5xl space-y-6">
+        {guard.modal}
+        <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
         <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="mb-1 text-2xl font-semibold text-fg-1">
@@ -900,7 +914,7 @@ function ProductsPageInner() {
                       key={t.key}
                       type="button"
                       aria-pressed={business === t.key}
-                      onClick={() => url.set({ business: t.key === "all" ? null : t.key })}
+                      onClick={() => filters.set({ business: t.key === "all" ? null : t.key })}
                       className={`px-3 py-1.5 text-xs text-fg ${business === t.key ? "bg-emerald-100 font-semibold" : "bg-surface hover:bg-surface-muted"}`}
                     >
                       {t.label} ({counts[t.key]})
@@ -932,7 +946,7 @@ function ProductsPageInner() {
               </div>
               <div className="max-h-64 space-y-2 overflow-y-auto">
                 {isLoading ? (
-                  <p className="text-xs text-fg">Loading products…</p>
+                  <Skeleton variant="card" cards={4} label="Loading products" />
                 ) : products.length && !visibleProducts.length ? (
                   <p className="text-xs text-fg" data-testid="no-products-match">
                     No products match.{" "}
@@ -960,7 +974,7 @@ function ProductsPageInner() {
                           <div className="text-xs font-medium text-fg">
                             {p.name}
                             {business === "all" && (
-                              <span className="ml-2 rounded-full bg-surface-strong px-1.5 py-0.5 text-[10px] font-medium text-fg ring-1 ring-line-strong" data-testid="business-label">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-strong text-fg ring-1 ring-line-strong" data-testid="business-label">
                                 {businessOf(p) === "minileaf" ? "MiniLeaf" : "BotanIQals"}
                               </span>
                             )}

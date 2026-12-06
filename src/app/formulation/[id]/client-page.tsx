@@ -1,5 +1,7 @@
 "use client";
 
+import { isDirty } from "@/lib/dirty";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -229,6 +231,12 @@ export default function FormulationDetailPage() {
       );
     }
   }, [selected?.id, selected?.status, JSON.stringify(selectedLines)]);
+
+  // The draft's formula lines changed and not saved yet: leaving the page asks first.
+  const comparable = (ls: Array<{ line_type: string; raw_material_id: string | null; qty_per_unit: unknown; reason: string | null }>) =>
+    ls.filter((l) => l.raw_material_id).map((l) => ({ t: l.line_type, m: l.raw_material_id, q: String(l.qty_per_unit ?? ""), r: (l.reason ?? "").trim() }));
+  const formulaDirty = selected?.status === "draft" && isDirty(comparable(editLines), comparable(selectedLines));
+  const guard = useUnsavedChangesGuard(formulaDirty && !savingDraft);
 
   const assumedSalePrice = fp?.product_id ? null : fp?.draft_sale_price_per_unit ?? null;
   const cost = useMemo(
@@ -607,6 +615,7 @@ export default function FormulationDetailPage() {
   return (
     <AuthGuard>
       <div className="mx-auto max-w-4xl space-y-6">
+        {guard.modal}
         <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="mb-1 text-2xl font-semibold text-fg-1">{fp.name}</h1>

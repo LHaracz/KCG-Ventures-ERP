@@ -166,7 +166,7 @@ function SuppliersInner() {
                       </td>
                       <td className="px-2 py-2 font-medium">
                         {s.name}
-                        {s.archived_at && <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Archived</span>}
+                        {s.archived_at && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-stronger text-fg">Archived</span>}
                       </td>
                       <td className="px-2 py-2">{s.website_url ? <ExternalLink href={s.website_url}>Website</ExternalLink> : "—"}</td>
                       <td className="px-2 py-2">

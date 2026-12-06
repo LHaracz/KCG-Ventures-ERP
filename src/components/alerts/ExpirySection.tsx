@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSupabase } from "@/components/InstantProvider";
@@ -68,13 +70,13 @@ export function ExpirySection() {
         {parts.lots && parts.batches ? "Ingredient lots in use and finished batches with stock left." : parts.lots ? "Ingredient lots in use." : "Finished batches with stock left."} Worked out when this page opens.
       </p>
       {items === null ? (
-        <p className="mt-2 text-xs text-fg">Loading…</p>
+        <Skeleton variant="table" rows={4} columns={4} label="Loading expiry alerts" className="mt-2" />
       ) : error ? (
         <p className="mt-2 text-xs text-danger-700" role="alert">
           {error}
         </p>
       ) : items.length === 0 ? (
-        <p className="mt-2 text-xs text-fg-muted">Nothing is expired or expiring soon.</p>
+        <EmptyState message="Nothing is expired or expiring soon." />
       ) : (
         bands.map((band) => {
           const rows = items.filter((i) => i.band === band.key);
@@ -82,7 +84,7 @@ export function ExpirySection() {
           return (
             <div key={band.key} className="mt-3" data-testid={`expiry-band-${band.key}`}>
               <h3 className="text-xs font-semibold text-fg-1">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${EXPIRY_BAND_CHIP[band.key]}`}>{band.title}</span> <span className="text-fg-muted">({rows.length})</span>
+                <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${EXPIRY_BAND_CHIP[band.key]}`}>{band.title}</span> <span className="text-fg-muted">({rows.length})</span>
               </h3>
               <div className="mt-1 overflow-x-auto">
                 <table className="min-w-full border-collapse text-left text-xs">

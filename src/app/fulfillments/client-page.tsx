@@ -15,6 +15,18 @@ import { LastUpdatedNote } from "@/components/fulfillment/WarehouseUi";
 import type { LoaderMeta } from "@/lib/fulfillmentOrdersLoader";
 import { FeatureLink } from "@/components/access/FeatureLink";
 import { isPastPickingNotFulfilled } from "@/lib/orderQueues";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+
+type StatusFilter = FulfillmentStatus | "all" | "flagged" | "needs_new_label";
+const STATUS_OPTIONS = ["all", "flagged", "needs_new_label", ...FULFILLMENT_STATUSES] as const;
+/** Remembered: status and sort (never the order # or customer search text). */
+const FILTERS = {
+  status: { default: "all", allowed: STATUS_OPTIONS, label: (v: string) => `Status ${v === "flagged" ? "Flagged" : v === "needs_new_label" ? "Needs new label" : fulfillmentStatusLabel(v as FulfillmentStatus)}` },
+  sort: { default: "asc", allowed: ["asc", "desc"], label: (v: string) => (v === "desc" ? "Order # descending" : null) },
+} as const;
 
 type FulfillmentListRow = {
   orderId: string;
@@ -33,7 +45,7 @@ type FulfillmentListRow = {
 };
 
 const flaggedBadgeClassName =
-  "inline-flex items-center rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium text-white";
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-600 text-white";
 
 const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -61,8 +73,16 @@ export default function FulfillmentsPage() {
   const [customerFilter, setCustomerFilter] = useState("");
   const [dateAfter, setDateAfter] = useState("");
   const [dateBefore, setDateBefore] = useState("");
-  const [statusFilter, setStatusFilter] = useState<FulfillmentStatus | "all" | "flagged" | "needs_new_label">("all");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
+  const filters = usePersistedFilters("fulfillments", FILTERS);
+  const statusFilter = filters.values.status as StatusFilter;
+  const sortDirection = filters.values.sort as "asc" | "desc";
+  const clearFilters = () => {
+    setOrderIdFilter("");
+    setCustomerFilter("");
+    setDateAfter("");
+    setDateBefore("");
+    filters.reset();
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -248,9 +268,7 @@ export default function FulfillmentsPage() {
               <select
                 id="fulfillments-status-filter"
                 value={statusFilter}
-                onChange={(e) =>
-                  setStatusFilter(e.target.value as FulfillmentStatus | "all" | "flagged" | "needs_new_label")
-                }
+                onChange={(e) => filters.set({ status: e.target.value })}
                 className={inputClassName}
               >
                 <option value="all">All</option>
@@ -267,7 +285,7 @@ export default function FulfillmentsPage() {
               <label className="mb-1 block text-xs font-medium text-fg-2">Sort by Order #</label>
               <select
                 value={sortDirection}
-                onChange={(e) => setSortDirection(e.target.value as "asc" | "desc")}
+                onChange={(e) => filters.set({ sort: e.target.value })}
                 className={inputClassName}
               >
                 <option value="asc">Ascending</option>
@@ -277,17 +295,18 @@ export default function FulfillmentsPage() {
           </div>
         </section>
 
+        <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
         <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           {ordersLoading ? (
-            <p className="text-xs text-fg">Loading unfulfilled orders…</p>
+            <Skeleton variant="table" rows={8} columns={9} label="Loading unfulfilled orders" />
           ) : ordersError ? (
             <p className="text-xs text-danger-600" role="alert">
               {ordersError}
             </p>
           ) : orders.length === 0 ? (
-            <p className="text-xs text-fg">No unfulfilled orders right now.</p>
+            <EmptyState message="No unfulfilled orders right now." />
           ) : visibleOrders.length === 0 ? (
-            <p className="text-xs text-fg">No orders match the current filters.</p>
+            <EmptyState variant="filtered" message="No orders match the current filters." onClearFilters={clearFilters} />
           ) : (
             <div className="overflow-x-auto">
               <table className="min-w-full border-collapse text-left text-xs">
@@ -308,8 +327,10 @@ export default function FulfillmentsPage() {
                   {visibleOrders.map((o) => {
                     const badge = fulfillmentStatusBadge(o.status);
                     return (
-                      <tr key={o.orderId} className="border-b border-line-soft">
-                        <td className="px-3 py-2 font-medium text-fg-1">{o.name}</td>
+                      <tr key={o.orderId} className="group border-b border-line-soft">
+                        <td className="whitespace-nowrap px-3 py-2 font-medium text-fg-1">
+                          {o.name} <CopyButton text={o.name} what="order number" reveal="hover" />
+                        </td>
                         <td className="px-3 py-2 text-fg-3">{formatDate(o.createdAt)}</td>
                         <td className="px-3 py-2 text-fg-3">{o.customerName}</td>
                         <td className="px-3 py-2 text-fg-3">{o.itemCount}</td>
@@ -331,7 +352,7 @@ export default function FulfillmentsPage() {
                             <span className={badge.className}>{badge.label}</span>
                           )}
                           {o.needsNewLabel && (
-                            <span className="ml-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg" data-testid="needs-new-label">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-1 bg-amber-200 text-fg" data-testid="needs-new-label">
                               Needs new label
                             </span>
                           )}

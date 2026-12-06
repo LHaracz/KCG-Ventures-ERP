@@ -205,7 +205,7 @@ export default function ComplianceLogsHubPage() {
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-sm font-semibold text-fg-1">{logType.name}</h3>
                       {isOverdue && (
-                        <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-warning-800">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 shrink-0 bg-amber-100 text-warning-800">
                           Overdue
                         </span>
                       )}
@@ -248,7 +248,7 @@ export default function ComplianceLogsHubPage() {
                           <td className="px-2 py-1.5 text-fg-3">{entry.performed_by_name}</td>
                           <td className="px-2 py-1.5">
                             {entry.is_out_of_spec && (
-                              <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-100 text-danger-700">
                                 Out of spec
                               </span>
                             )}

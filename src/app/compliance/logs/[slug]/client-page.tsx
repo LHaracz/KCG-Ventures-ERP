@@ -1,5 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -8,6 +12,9 @@ import { useSupabase } from "@/components/InstantProvider";
 import { formatDate } from "@/lib/date";
 import { isLateEntry, supersedingEntryId, type LogEntry, type LogEntryFile, type LogType } from "@/lib/complianceLogs";
 import { generateLogEntriesPdf } from "@/lib/logEntryPdfExport";
+
+/** Remembered: Out of spec only (dates and "performed by" are one-off lookups). */
+const FILTERS = { spec: { default: "", allowed: ["", "out"], label: (v: string) => (v === "out" ? "Out of spec only" : null) } } as const;
 
 function csvEscape(value: string): string {
   if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
@@ -28,7 +35,14 @@ export default function LogEntriesPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [performedByFilter, setPerformedByFilter] = useState("");
-  const [outOfSpecOnly, setOutOfSpecOnly] = useState(false);
+  const filters = usePersistedFilters(`log-${slug}`, FILTERS);
+  const outOfSpecOnly = filters.values.spec === "out";
+  const clearFilters = () => {
+    setDateFrom("");
+    setDateTo("");
+    setPerformedByFilter("");
+    filters.reset();
+  };
 
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportPdfError, setExportPdfError] = useState<string | null>(null);
@@ -198,7 +212,7 @@ export default function LogEntriesPage() {
         </Link>
 
         {loading ? (
-          <p className="text-xs text-fg">Loading…</p>
+          <Skeleton variant="table" rows={8} columns={5} label="Loading entries" />
         ) : loadError ? (
           <p className="text-xs text-danger-600" role="alert">
             {loadError}
@@ -273,7 +287,7 @@ export default function LogEntriesPage() {
                 <input
                   type="checkbox"
                   checked={outOfSpecOnly}
-                  onChange={(e) => setOutOfSpecOnly(e.target.checked)}
+                  onChange={(e) => filters.set({ spec: e.target.checked ? "out" : null })}
                   className="h-3.5 w-3.5"
                 />
                 Out of spec only
@@ -286,9 +300,14 @@ export default function LogEntriesPage() {
               </p>
             )}
 
+            <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
             <section className="rounded-md border border-line bg-surface p-4">
               {filteredEntries.length === 0 ? (
-                <p className="text-xs text-fg">No entries match these filters.</p>
+                entries.length === 0 ? (
+                  <EmptyState message="No entries yet." action={{ label: "New Entry", href: `/compliance/logs/${logType.slug}/new`, feature: "compliance.logs" }} />
+                ) : (
+                  <EmptyState variant="filtered" message="No entries match these filters." onClearFilters={clearFilters} />
+                )
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full border-collapse text-left text-xs">
@@ -319,22 +338,22 @@ export default function LogEntriesPage() {
                             <td className="px-2 py-1.5">
                               <div className="flex flex-wrap gap-1">
                                 {entry.is_out_of_spec && (
-                                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-100 text-danger-700">
                                     Out of spec
                                   </span>
                                 )}
                                 {late && (
-                                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-warning-800">
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-amber-100 text-warning-800">
                                     Late entry
                                   </span>
                                 )}
                                 {corrected && (
-                                  <span className="rounded-full bg-surface-strong px-2 py-0.5 text-[10px] font-medium text-fg-muted">
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-surface-strong text-fg-muted">
                                     Corrected
                                   </span>
                                 )}
                                 {reviewed && (
-                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-success-800">
+                                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-emerald-100 text-success-800">
                                     Reviewed
                                   </span>
                                 )}

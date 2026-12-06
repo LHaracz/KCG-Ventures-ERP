@@ -7,6 +7,8 @@
  * best-time hints, rhythm hints, the pillar mix strip, the Best Times tab
  * and the Admin-only avoid list (Settings tab).
  */
+import { isDirty } from "@/lib/dirty";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { editScheduleApi, markPostedApi, removeFromCalendarApi, saveAvoidPhraseApi, saveRhythmApi, scheduleFromLibraryApi, updateWindowApi, type GrowthApiError, type MarketingData } from "@/lib/growth/client";
@@ -134,6 +136,8 @@ export function ScheduleDialog({
   const [platforms, setPlatforms] = useState<string[]>(entry ? [...new Set(group.map((r) => r.platform))] : ["instagram"]);
   const [anyway, setAnyway] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [opened] = useState(() => ({ pickedId, date, time, platforms }));
+  const guard = useUnsavedChangesGuard(!busy && isDirty({ pickedId, date, time, platforms: [...platforms].sort() }, { ...opened, platforms: [...opened.platforms].sort() }));
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const list = data.premades
@@ -167,6 +171,7 @@ export function ScheduleDialog({
   const title = entry ? `Edit schedule: ${entryName(data, entry)}` : item && premadeId ? `Add to calendar: ${item.name}` : "New post";
   return (
     <Dialog title={title} onClose={onClose} wide>
+      {guard.modal}
       <div className="space-y-3 text-fg" data-testid="schedule-dialog">
         <ErrorSummary message={message} errors={errors} />
         {!entry && !premadeId && (

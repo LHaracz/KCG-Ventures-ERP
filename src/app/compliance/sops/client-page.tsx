@@ -227,13 +227,13 @@ export default function SopLibraryPage() {
                         <td className="px-3 py-2 text-fg">
                           {sop.title}
                           {sop.format === "pdf" && (
-                            <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[10px] font-semibold text-fg">PDF</span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-stronger text-fg">PDF</span>
                           )}
                           {sop.draft_type && (
-                            <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-fg">Draft pending</span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-amber-100 text-fg">Draft pending</span>
                           )}
                           {sop.archived_at && (
-                            <span className="ml-2 rounded-full bg-surface-strong px-2 py-0.5 text-[10px] font-semibold text-fg">Archived</span>
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-strong text-fg">Archived</span>
                           )}
                         </td>
                         <td className="px-3 py-2">{sop.sop_number || "—"}</td>

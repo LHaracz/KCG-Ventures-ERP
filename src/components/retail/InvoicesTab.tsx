@@ -5,7 +5,11 @@
  * and filters. Deleted invoices are hidden unless "Show deleted" is on;
  * they can be restored. Download PDF counts as a download.
  */
-import { useCallback, useEffect, useState } from "react";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSupabase } from "@/components/InstantProvider";
 import { deleteInvoiceApi, fetchInvoices, invoicePdfBlob, restoreInvoiceApi, saveBlob, type InvoiceListQuery } from "@/lib/retail/client";
@@ -14,6 +18,14 @@ import { invoiceFilename, editedSinceDownload } from "@/lib/retail/snapshots";
 import { termsSummary, type Terms } from "@/lib/retail/terms";
 import type { Business, InvoiceListRow, Retailer } from "@/lib/retail/types";
 import { Badge, ConfirmDialog, btn, btnDanger, errorBox, input } from "./RetailUi";
+
+const TERMS = ["net", "due_on_receipt", "due_on_delivery", "prepaid", "consignment"];
+const FILTERS = {
+  inv_business: { default: "", label: () => "Business" },
+  inv_retailer: { default: "", label: () => "Retailer" },
+  inv_terms: { default: "", allowed: ["", ...TERMS], label: (v: string) => (v ? `Terms ${v.replace(/_/g, " ")}` : null) },
+  inv_deleted: { default: "", allowed: ["", "1"], label: (v: string) => (v === "1" ? "Show deleted" : null) },
+} as const;
 
 type Confirm = { kind: "delete" | "restore"; row: InvoiceListRow };
 
@@ -29,7 +41,14 @@ const asTerms = (r: InvoiceListRow): Terms => ({
 
 export function InvoicesTab({ businesses, retailers }: { businesses: Business[]; retailers: Retailer[] }) {
   const { user } = useSupabase();
-  const [query, setQuery] = useState<InvoiceListQuery>({ page: 1 });
+  // Remembered: business, retailer, terms and Show deleted (never the search text, dates or page).
+  const filters = usePersistedFilters("retail-invoices", FILTERS);
+  const [local, setLocal] = useState<InvoiceListQuery>({ page: 1 });
+  const fv = filters.values;
+  const query = useMemo<InvoiceListQuery>(
+    () => ({ ...local, business: fv.inv_business || undefined, retailer: fv.inv_retailer || undefined, terms: fv.inv_terms || undefined, deleted: fv.inv_deleted === "1" || undefined }),
+    [local, fv.inv_business, fv.inv_retailer, fv.inv_terms, fv.inv_deleted],
+  );
   const [search, setSearch] = useState("");
   const [result, setResult] = useState<{ rows: InvoiceListRow[]; total: number; page: number; pageSize: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,11 +72,26 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
 
   // Search waits for typing to pause.
   useEffect(() => {
-    const t = setTimeout(() => setQuery((q) => (q.q === search ? q : { ...q, q: search, page: 1 })), 300);
+    const t = setTimeout(() => setLocal((q) => (q.q === search ? q : { ...q, q: search, page: 1 })), 300);
     return () => clearTimeout(t);
   }, [search]);
 
-  const setFilter = (patch: Partial<InvoiceListQuery>) => setQuery((q) => ({ ...q, ...patch, page: 1 }));
+  const setFilter = (patch: Partial<InvoiceListQuery>) => {
+    const remembered: Record<string, string | null> = {};
+    const rest: Partial<InvoiceListQuery> = {};
+    for (const [k, v] of Object.entries(patch)) {
+      if (k === "business" || k === "retailer" || k === "terms") remembered[`inv_${k}`] = (v as string) || null;
+      else if (k === "deleted") remembered.inv_deleted = v ? "1" : null;
+      else (rest as Record<string, unknown>)[k] = v;
+    }
+    if (Object.keys(remembered).length) filters.set(remembered);
+    setLocal((q) => ({ ...q, ...rest, page: 1 }));
+  };
+  const clearFilters = () => {
+    setSearch("");
+    setLocal({ page: 1 });
+    filters.reset();
+  };
 
   const download = async (row: InvoiceListRow) => {
     setBusyId(row.id);
@@ -139,12 +173,14 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
           {error}
         </p>
       )}
-      {!result && !error && <p className="text-xs text-fg">Loading…</p>}
-      {result && result.rows.length === 0 && (
-        <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-sm text-fg">
-          {result.total === 0 && !query.q && !query.business && !query.retailer && !query.terms && !query.from && !query.to ? "No invoices yet." : "No invoices match."}
-        </p>
-      )}
+      <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
+      {!result && !error && <Skeleton variant="table" rows={6} columns={10} label="Loading invoices" />}
+      {result && result.rows.length === 0 &&
+        (result.total === 0 && !query.q && !query.business && !query.retailer && !query.terms && !query.from && !query.to ? (
+          <EmptyState message="No invoices yet." className="rounded-md border border-dashed border-line-strong" />
+        ) : (
+          <EmptyState variant="filtered" message="No invoices match." onClearFilters={clearFilters} className="rounded-md border border-dashed border-line-strong" />
+        ))}
       {result && result.rows.length > 0 && (
         <div className="overflow-x-auto rounded-md border border-line bg-surface">
           <table className="min-w-full text-left text-xs text-fg">
@@ -168,11 +204,12 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
               {result.rows.map((r) => {
                 const deleted = !!r.deleted_at;
                 return (
-                  <tr key={r.id} className={`border-t border-line-soft align-top ${deleted ? "bg-surface-muted" : ""}`}>
+                  <tr key={r.id} className={`group border-t border-line-soft align-top ${deleted ? "bg-surface-muted" : ""}`}>
                     <td className="px-3 py-2">
                       <Link href={`/fulfillment/retail/invoices/${r.id}`} className={`font-medium text-fg underline ${deleted ? "line-through" : ""}`}>
                         {r.invoice_number}
                       </Link>
+                      <CopyButton text={r.invoice_number} what="invoice number" reveal="hover" />
                       <div className="mt-1 flex flex-wrap gap-1">
                         {deleted && <Badge tone="red">Deleted</Badge>}
                         {!deleted && !r.last_downloaded_at && <Badge>Not downloaded</Badge>}
@@ -230,10 +267,10 @@ export function InvoicesTab({ businesses, retailers }: { businesses: Business[];
             {result.total} invoice{result.total === 1 ? "" : "s"} · page {result.page} of {pages}
           </span>
           <div className="flex gap-1">
-            <button type="button" className={btn} disabled={result.page <= 1} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}>
+            <button type="button" className={btn} disabled={result.page <= 1} onClick={() => setLocal((q) => ({ ...q, page: (q.page ?? 1) - 1 }))}>
               Previous
             </button>
-            <button type="button" className={btn} disabled={result.page >= pages} onClick={() => setQuery((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}>
+            <button type="button" className={btn} disabled={result.page >= pages} onClick={() => setLocal((q) => ({ ...q, page: (q.page ?? 1) + 1 }))}>
               Next
             </button>
           </div>

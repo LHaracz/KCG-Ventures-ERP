@@ -1,5 +1,7 @@
 "use client";
 
+import { isDirty } from "@/lib/dirty";
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { apiFetch } from "@/lib/access/clientFetch";
@@ -297,7 +299,7 @@ export default function EmployeesPage() {
                     <tr key={r.id} className="border-t border-line-soft" data-testid={`role-row-${r.name}`}>
                       <td className="px-3 py-2 font-medium">
                         {r.name}
-                        {r.isSystem && <span className="ml-2 rounded-full bg-amber-200 px-2 py-0.5 text-[11px]">Locked</span>}
+                        {r.isSystem && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-amber-200">Locked</span>}
                       </td>
                       <td className="px-3 py-2">{r.isAdmin ? "Full access to everything, including features added in the future." : r.description ?? ""}</td>
                       <td className="px-3 py-2">{r.employeeCount}</td>
@@ -485,10 +487,12 @@ function InviteDialog({ roles, onClose, onSubmit }: { roles: Role[]; onClose: ()
   const [confirmAdmin, setConfirmAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useUnsavedChangesGuard(!busy && (firstName !== "" || lastName !== "" || email !== "" || roleIds.length > 0));
   const adminPicked = roles.some((r) => r.isAdmin && roleIds.includes(r.id));
   const valid = firstName.trim() && lastName.trim() && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) && roleIds.length > 0 && (!adminPicked || confirmAdmin);
   return (
     <Dialog title="Invite employee" onClose={onClose}>
+      {guard.modal}
       <form
         className="space-y-3"
         onSubmit={async (e) => {
@@ -534,9 +538,11 @@ function EmployeeRolesDialog({ emp, roles, onClose, onSubmit }: { emp: Employee;
   const [confirmAdmin, setConfirmAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useUnsavedChangesGuard(!busy && isDirty([...roleIds].sort(), emp.roles.map((r) => r.id).sort()));
   const addingAdmin = roles.some((r) => r.isAdmin && roleIds.includes(r.id) && !emp.roles.some((x) => x.id === r.id));
   return (
     <Dialog title={`Roles for ${nameOf(emp)}`} onClose={onClose}>
+      {guard.modal}
       <div className="space-y-3">
         <RolePicker roles={roles} selected={roleIds} onChange={setRoleIds} />
         {addingAdmin && <AdminConfirm checked={confirmAdmin} onChange={setConfirmAdmin} />}
@@ -609,10 +615,14 @@ function RoleEditor({ role, onClose, onSubmit }: { role: Role | null; onClose: (
   const [features, setFeatures] = useState<string[]>(role?.features ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useUnsavedChangesGuard(
+    !busy && isDirty({ name, description, features: [...features].sort() }, { name: role?.name ?? "", description: role?.description ?? "", features: [...(role?.features ?? [])].sort() }),
+  );
   const preview = useMemo(() => previewSidebarLabels(features), [features]);
   const toggle = (k: string, on: boolean) => setFeatures((f) => (on ? Array.from(new Set([...f, k])) : f.filter((x) => x !== k)));
   return (
     <Dialog title={role ? `Edit role: ${role.name}` : "New role"} onClose={onClose} wide>
+      {guard.modal}
       <div className="grid gap-4 md:grid-cols-[1fr_16rem]">
         <div className="space-y-3">
           <div>

@@ -7,6 +7,7 @@
  * Ship to from the retailer. Everything stays editable. Totals here are a
  * preview: the database computes the stored totals and the invoice number.
  */
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -333,6 +334,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
     try {
       const res = editing ? await updateInvoiceApi(editing.id, payload()) : await createInvoiceApi(payload());
       setDirty(false);
+      guard.release();
       router.push(`/fulfillment/retail/invoices/${res.id}${editing ? "" : "?created=1"}`);
     } catch (e) {
       const err = e as RetailApiError;
@@ -361,15 +363,8 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
     setPreview(null);
   };
 
-  // Leaving with unsaved changes.
-  useEffect(() => {
-    if (!dirty) return;
-    const onBefore = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener("beforeunload", onBefore);
-    return () => window.removeEventListener("beforeunload", onBefore);
-  }, [dirty]);
+  // Leaving with unsaved changes (tab close, links including Cancel, Back) asks first.
+  const guard = useUnsavedChangesGuard(dirty && busy !== "save");
 
   // Warnings: never block saving.
   const warnings: string[] = [];
@@ -394,6 +389,7 @@ export function InvoiceForm({ boot, mode }: { boot: RetailBootstrap; mode: Invoi
 
   return (
     <div className="space-y-4 text-fg">
+      {guard.modal}
       <ErrorSummary message={message} errors={errors} />
 
       <section className={`${card} space-y-3`}>

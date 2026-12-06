@@ -24,6 +24,10 @@ import { LabelHistory, VoidLabelModal, sentence, voidOutcomeText, type LabelRow 
 import { FeatureLink } from "@/components/access/FeatureLink";
 import { useAccess } from "@/components/access/AccessProvider";
 import { formatNyDateTime } from "@/lib/nyTime";
+import { usePageTitle } from "@/components/TabTitle";
+import { orderTitle } from "@/lib/pageTitle";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { addressHash, googleMapsUrl, isVerifiedFor, type AddressVerification } from "@/lib/addressCheck";
 
 const inputClassName =
@@ -90,6 +94,7 @@ export default function FulfillmentOrderDetailPage() {
 
   const [order, setOrder] = useState<FulfillmentOrderDetail | null>(null);
   const [orderLoading, setOrderLoading] = useState(true);
+  usePageTitle(order ? orderTitle(order.name) : null);
   const [orderError, setOrderError] = useState<string | null>(null);
 
   const [presets, setPresets] = useState<PackagePreset[]>([]);
@@ -896,13 +901,14 @@ export default function FulfillmentOrderDetailPage() {
               <h1 className="text-2xl font-semibold text-fg-1">
                 {order ? order.name : "Order"}
               </h1>
+              {order && <CopyButton text={order.name} what="order number" />}
               {order && (
                 <span className={fulfillmentStatusBadge(status).className}>
                   {fulfillmentStatusBadge(status).label}
                 </span>
               )}
               {order && needsNewLabel && (
-                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg" data-testid="needs-new-label-badge">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-amber-200 text-fg" data-testid="needs-new-label-badge">
                   Needs new label
                 </span>
               )}
@@ -987,7 +993,7 @@ export default function FulfillmentOrderDetailPage() {
         </section>
 
         {orderLoading ? (
-          <p className="text-xs text-fg">Loading order…</p>
+          <Skeleton variant="detail" label="Loading order" />
         ) : orderError ? (
           <p className="text-xs text-danger-600" role="alert">
             {orderError}
@@ -1006,7 +1012,10 @@ export default function FulfillmentOrderDetailPage() {
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-fg-subtle">Email</dt>
-                    <dd className="text-right">{order.customerEmail || "—"}</dd>
+                    <dd className="text-right">
+                      {order.customerEmail || "—"}
+                      {order.customerEmail ? <CopyButton text={order.customerEmail} what="customer email" className="ml-1" /> : null}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-4">
                     <dt className="text-fg-subtle">Phone</dt>
@@ -1262,7 +1271,10 @@ export default function FulfillmentOrderDetailPage() {
                       <p className="font-medium text-fg-1">
                         {fulfillmentLog.carrier} {fulfillmentLog.service}
                       </p>
-                      <p className="text-fg-muted">Tracking: {fulfillmentLog.tracking_number}</p>
+                      <p className="text-fg-muted">
+                        Tracking: {fulfillmentLog.tracking_number}
+                        {fulfillmentLog.tracking_number ? <CopyButton text={fulfillmentLog.tracking_number} what="tracking number" className="ml-1" /> : null}
+                      </p>
                       <div className="mt-2 flex gap-2">
                         <button
                           type="button"
@@ -1443,7 +1455,7 @@ export default function FulfillmentOrderDetailPage() {
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <h2 className="text-sm font-semibold text-fg">Finished goods batches</h2>
                   {batchInfo.picks.some((p) => p.isOverride && !p.reversedAt) && (
-                    <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-fg">Picked from different batch</span>
+                    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-violet-100 text-fg">Picked from different batch</span>
                   )}
                 </div>
                 {batchInfo.picks.some((p) => !p.reversedAt) ? (

@@ -1,5 +1,7 @@
 "use client";
 
+import { TabTitle } from "@/components/TabTitle";
+import { Toaster } from "@/components/ui/Toast";
 import { GlobalSearch, SearchButton, openGlobalSearch } from "@/components/GlobalSearch";
 import { Search } from "lucide-react";
 import Link from "next/link";
@@ -383,6 +385,8 @@ export function Navigation() {
 
   return (
     <>
+      <TabTitle />
+      <Toaster />
       {sidebar ? <GlobalSearch /> : null}
       {/* Desktop sidebar */}
       <aside

@@ -260,7 +260,7 @@ export default function CoasPage() {
                             {row.ingredient}
                           </Link>
                           {isCoaMissing(row) && (
-                            <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-red-100 text-danger-700">
                               COA missing
                             </span>
                           )}

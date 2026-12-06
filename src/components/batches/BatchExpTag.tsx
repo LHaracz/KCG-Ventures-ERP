@@ -15,7 +15,7 @@ export function BatchExpTag({ date, today = nyToday(), className = "" }: { date:
   return (
     <span className={`whitespace-nowrap text-[11px] text-fg-muted ${className}`} data-testid="batch-exp" data-expired={expired ? "true" : undefined}>
       {label}
-      {expired ? <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${EXPIRED_CHIP}`}>Expired</span> : null}
+      {expired ? <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-1 ${EXPIRED_CHIP}`}>Expired</span> : null}
     </span>
   );
 }

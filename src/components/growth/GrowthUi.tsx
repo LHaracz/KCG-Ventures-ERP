@@ -78,12 +78,12 @@ export function UrlTabs<T extends string>({
 
 export function RiskBadge({ risk }: { risk: LaunchRisk }) {
   const cls = { on_track: "bg-emerald-100 ring-emerald-600", at_risk: "bg-amber-100 ring-amber-400", late: "bg-red-100 ring-red-400" }[risk];
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ${cls}`} data-testid="risk-badge">{RISK_LABEL[risk]}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 text-fg ring-1 ${cls}`} data-testid="risk-badge">{RISK_LABEL[risk]}</span>;
 }
 
 export function Chip({ tone, children }: { tone: "green" | "amber" | "red" | "blue" | "zinc"; children: ReactNode }) {
   const cls = { green: "bg-emerald-100 ring-emerald-600", amber: "bg-amber-100 ring-amber-400", red: "bg-red-100 ring-red-400", blue: "bg-sky-100 ring-sky-400", zinc: "bg-surface-strong ring-line-strong" }[tone];
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ${cls}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 text-fg ring-1 ${cls}`}>{children}</span>;
 }
 
 /** A plain fixed-height scrollable card for Dashboard widgets. */

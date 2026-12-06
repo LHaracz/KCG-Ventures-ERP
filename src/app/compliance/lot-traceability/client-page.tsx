@@ -1,5 +1,7 @@
 "use client";
 
+import { CopyButton } from "@/components/ui/CopyButton";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -196,7 +198,7 @@ export default function LotTraceabilityPage() {
         {!target ? (
           <p className="text-sm text-fg-muted">Search above to start a trace.</p>
         ) : loading ? (
-          <p className="text-sm">Loading…</p>
+          <Skeleton variant="detail" label="Loading trace" />
         ) : traceError ? (
           <p className="text-sm text-danger-700" role="alert">
             {traceError}
@@ -249,11 +251,12 @@ export default function LotTraceabilityPage() {
                     </thead>
                     <tbody>
                       {trace.batches.map((b) => (
-                        <tr key={b.batch_id} className="border-b border-line-soft">
+                        <tr key={b.batch_id} className="group border-b border-line-soft">
                           <td className={td}>
                             <button type="button" onClick={() => go("batch", b.batch_id)} className="font-medium text-success-700 underline">
                               {b.batch_code}
                             </button>
+                            <CopyButton text={b.batch_code} what="batch number" reveal="hover" />
                           </td>
                           <td className={td}>{b.product_name ?? "—"}</td>
                           <td className={td}>{b.production_date ? formatDate(b.production_date) : "—"}</td>
@@ -332,7 +335,8 @@ function LotDetails({ lot }: { lot: TraceLot }) {
         <h2 id="lot-heading" className="text-sm font-semibold text-fg-1">
           Lot {lot.internal_lot_id}
         </h2>
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${LOT_STATUS_CHIP[lot.status] ?? LOT_STATUS_CHIP.active}`}>{LOT_STATUS_LABEL[lot.status] ?? lot.status}</span>
+        <CopyButton text={lot.internal_lot_id} what="lot number" />
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${LOT_STATUS_CHIP[lot.status] ?? LOT_STATUS_CHIP.active}`}>{LOT_STATUS_LABEL[lot.status] ?? lot.status}</span>
       </div>
       <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-3">
         <Item k="Material" v={lot.material_name ?? "—"} />
@@ -376,6 +380,7 @@ function BatchDetails({ trace, onLot }: { trace: Extract<TraceResult, { kind: "b
       <section className="rounded-md border border-line bg-surface p-4" aria-labelledby="batch-heading" data-testid="batch-details">
         <h2 id="batch-heading" className="text-sm font-semibold text-fg-1">
           Batch {b.batch_code}
+          <CopyButton text={b.batch_code} what="batch number" className="ml-1" />
         </h2>
         <dl className="mt-2 grid gap-2 text-xs sm:grid-cols-3">
           <Item k="Product" v={b.product_name ?? "—"} />
@@ -409,13 +414,16 @@ function BatchDetails({ trace, onLot }: { trace: Extract<TraceResult, { kind: "b
             </thead>
             <tbody>
               {trace.lots.map((l, i) => (
-                <tr key={`${l.raw_material_id}-${l.lot_id ?? i}`} className="border-b border-line-soft">
+                <tr key={`${l.raw_material_id}-${l.lot_id ?? i}`} className="group border-b border-line-soft">
                   <td className={td}>{l.material_name ?? "—"}</td>
                   <td className={td}>
                     {l.recorded && l.lot_id ? (
-                      <button type="button" onClick={() => onLot(l.lot_id!)} className="font-medium text-success-700 underline">
-                        {l.internal_lot_id}
-                      </button>
+                      <>
+                        <button type="button" onClick={() => onLot(l.lot_id!)} className="font-medium text-success-700 underline">
+                          {l.internal_lot_id}
+                        </button>
+                        <CopyButton text={l.internal_lot_id} what="lot number" reveal="hover" />
+                      </>
                     ) : (
                       <span className="text-fg-muted">Lot not recorded</span>
                     )}
@@ -479,7 +487,7 @@ function OrdersTable({
             const invoices = showRetail ? retailByOrder.get(key) ?? [] : [];
             return (
               <Fragment key={o.order_id}>
-                <tr className="border-b border-line-soft" data-testid="trace-order-row">
+                <tr className="group border-b border-line-soft" data-testid="trace-order-row">
                   <td className={td}>
                     <FeatureLink feature="fulfillment.orders" href={`/fulfillments/${o.order_id}`} className="font-medium text-success-700 underline" fallback={<span className="font-medium">{o.order_name}</span>}>
                       {o.order_name}
@@ -502,7 +510,10 @@ function OrdersTable({
                   {showCustomers ? (
                     <>
                       <td className={td}>{c ? c.name || "—" : "…"}</td>
-                      <td className={td}>{c ? c.email || "—" : "…"}</td>
+                      <td className={td}>
+                        {c ? c.email || "—" : "…"}
+                        {c && c.email && c.email.includes("@") ? <CopyButton text={c.email} what="customer email" reveal="hover" /> : null}
+                      </td>
                       <td className={td}>{c ? (c.city === NOT_AVAILABLE || c.city === NOT_IN_SHOPIFY ? c.city : [c.city, c.state].filter(Boolean).join(", ") || "—") : "…"}</td>
                     </>
                   ) : null}
@@ -512,8 +523,9 @@ function OrdersTable({
                 {invoices.map((inv) => (
                   <tr key={inv.invoice_number} className="border-b border-line-soft bg-surface-muted" data-testid="trace-invoice-row">
                     <td className={`${td} pl-6`} colSpan={heads.length}>
-                      Retail invoice {inv.invoice_number} · {inv.retailer ?? "Retailer"} · {formatDate(inv.invoice_date)}{" "}
-                      <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${MATCH_CHIP}`}>Matched by order number</span>
+                      Retail invoice {inv.invoice_number}
+                      <CopyButton text={inv.invoice_number} what="invoice number" reveal="hover" /> · {inv.retailer ?? "Retailer"} · {formatDate(inv.invoice_date)}{" "}
+                      <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-1 ${MATCH_CHIP}`}>Matched by order number</span>
                     </td>
                   </tr>
                 ))}

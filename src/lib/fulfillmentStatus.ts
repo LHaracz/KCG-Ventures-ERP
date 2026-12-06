@@ -36,6 +36,9 @@ export function fulfillmentStatusLabel(status: FulfillmentStatus | null | undefi
   return LABELS[status ?? "preparing_shipment"];
 }
 
+/** The status's own colors (unchanged). */
+export const fulfillmentStatusColor = (status: FulfillmentStatus | null | undefined): string => COLORS[status ?? "preparing_shipment"];
+
 export function fulfillmentStatusBadge(status: FulfillmentStatus | null | undefined): {
   label: string;
   className: string;
@@ -43,6 +46,6 @@ export function fulfillmentStatusBadge(status: FulfillmentStatus | null | undefi
   const s = status ?? "preparing_shipment";
   return {
     label: LABELS[s],
-    className: `inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${COLORS[s]}`,
+    className: `inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${COLORS[s]}`,
   };
 }

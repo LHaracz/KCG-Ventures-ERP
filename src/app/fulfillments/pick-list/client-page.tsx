@@ -1,5 +1,9 @@
 "use client";
 
+import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
 import { BatchExpTag } from "@/components/batches/BatchExpTag";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -28,6 +32,12 @@ type RowMessage = { tone: "error" | "notice"; text: string; link?: { href: strin
 const COUNT_BOXES_HREF = "/finished-products-inventory?view=batches&count=1";
 const OVERRIDE_REASONS = ["Mislabeled box", "Grabbed wrong box", "Other"] as const;
 
+/** Remembered: the Top/Bottom switch and Include flagged (never the search text). */
+const FILTERS = {
+  from: { default: "top", allowed: ["top", "bottom"], label: (v: string) => (v === "bottom" ? "Picking from the bottom" : null) },
+  flagged: { default: "0", allowed: ["0", "1"], label: (v: string) => (v === "1" ? "Including flagged orders" : null) },
+} as const;
+
 const BOX_ERROR_CODES = new Set(["box_in_use", "box_retired", "box_not_found"]);
 
 export default function PickListPage() {
@@ -35,8 +45,9 @@ export default function PickListPage() {
   const api = useAuthedApi();
 
   const [search, setSearch] = useState("");
-  const [fromBottom, setFromBottom] = useState(false);
-  const [includeFlagged, setIncludeFlagged] = useState(false);
+  const filters = usePersistedFilters("pick-list", FILTERS);
+  const fromBottom = filters.values.from === "bottom";
+  const includeFlagged = filters.values.flagged === "1";
 
   // Per-row state survives refreshes (keyed by order id).
   const [selections, setSelections] = useState<Record<string, string>>({});
@@ -237,7 +248,7 @@ export default function PickListPage() {
                       key={label}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => setFromBottom(label === "Bottom")}
+                      onClick={() => filters.set({ from: label === "Bottom" ? "bottom" : "top" })}
                       className={`px-4 py-2 text-sm font-medium ${active ? "bg-emerald-700 text-white" : "bg-surface text-fg hover:bg-surface-muted"}`}
                     >
                       {label}
@@ -250,7 +261,7 @@ export default function PickListPage() {
               <input
                 type="checkbox"
                 checked={includeFlagged}
-                onChange={(e) => setIncludeFlagged(e.target.checked)}
+                onChange={(e) => filters.set({ flagged: e.target.checked ? "1" : "0" })}
                 className="h-4 w-4"
               />
               Include flagged orders{flaggedHiddenCount > 0 ? ` (${flaggedHiddenCount})` : ""}
@@ -259,15 +270,16 @@ export default function PickListPage() {
           <LastUpdatedNote meta={data?.meta} />
         </section>
 
+        <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
         <section className="space-y-3">
           {loading && !data ? (
-            <p className="text-sm text-fg">Loading orders…</p>
+            <Skeleton variant="card" cards={4} label="Loading orders" />
           ) : error && !data ? (
             <p className="text-sm text-danger-700" role="alert">
               {error}
             </p>
           ) : rows.length === 0 ? (
-            <p className="rounded-lg border border-line bg-surface p-4 text-sm text-fg">Nothing waiting to be picked.</p>
+            <EmptyState message="Nothing waiting to be picked." className="rounded-lg border border-line bg-surface" />
           ) : (
             <ul className="space-y-3" aria-label="Orders to pick">
               {rows.map((o) => {
@@ -283,10 +295,11 @@ export default function PickListPage() {
                   >
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_minmax(0,1fr)]">
                       <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="group flex flex-wrap items-center gap-2">
                           <FeatureLink feature="fulfillment.orders" fallback={<span className="text-base font-semibold text-fg">{o.name}</span>} href={`/fulfillments/${o.orderId}`} className="text-base font-semibold text-fg underline">
                             {o.name}
                           </FeatureLink>
+                          <CopyButton text={o.name} what="order number" reveal="hover" />
                           {o.isFlagged && <StatusBadge status={o.status} isFlagged flaggedReason={o.flaggedReason} />}
                         </div>
                         <p className="text-sm text-fg">{formatNyDate(o.createdAt)}</p>
@@ -302,7 +315,7 @@ export default function PickListPage() {
                       <div>
                         <p className="mb-1 text-xs font-medium uppercase tracking-wide text-fg">Pull from shelves</p>
                         {o.batchPlan?.emptiesBatchIds.length ? (
-                          <span className="mb-1 inline-flex rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-medium text-fg" data-testid="box-empties">
+                          <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 mb-1 bg-amber-200 text-fg" data-testid="box-empties">
                             Box empties with this order
                           </span>
                         ) : null}
@@ -337,7 +350,7 @@ export default function PickListPage() {
                                       </Fragment>
                                     ))
                                   )}
-                                  {ov && <span className="ml-1 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-fg">Different batch</span>}
+                                  {ov && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-1 bg-violet-100 text-fg">Different batch</span>}
                                   <button
                                     type="button"
                                     className="ml-2 text-xs text-success-800 underline"

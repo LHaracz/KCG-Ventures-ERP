@@ -1,5 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageSizeSelect, RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+import { pageSizeOptions } from "@/lib/persistedFilters";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AuthGuard } from "@/components/AuthGuard";
@@ -54,6 +58,12 @@ type UnmappedRow = {
 type BusinessTag = "botaniqals" | "minileaf" | "Mixed" | "Unmapped";
 
 const PAGE_SIZE = 100;
+const SIZE_OPTIONS = pageSizeOptions(PAGE_SIZE);
+/** Remembered: business and rows per page (never order/customer search text, dates or page). */
+const FILTERS = {
+  business: { default: "all", allowed: ["all", "botaniqals", "minileaf", "Mixed", "Unmapped"], label: (v: string) => `Business ${v === "all" ? "All" : businessLabel(v as BusinessTag)}` },
+  size: { default: String(PAGE_SIZE), allowed: SIZE_OPTIONS.map(String), label: (v: string) => `${v} rows per page` },
+} as const;
 
 const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -103,7 +113,9 @@ export default function SalesDataPage() {
   const [customerFilter, setCustomerFilter] = useState("");
   const [dateAfter, setDateAfter] = useState("");
   const [dateBefore, setDateBefore] = useState("");
-  const [businessFilter, setBusinessFilter] = useState<"all" | BusinessTag>("all");
+  const filters = usePersistedFilters("sales-data", FILTERS);
+  const businessFilter = filters.values.business as "all" | BusinessTag;
+  const pageSize = Number(filters.values.size) || PAGE_SIZE;
   const [currentPage, setCurrentPage] = useState(1);
 
   const loadAll = async () => {
@@ -172,7 +184,7 @@ export default function SalesDataPage() {
   // stranded past the end of a newly-narrowed result set.
   useEffect(() => {
     setCurrentPage(1);
-  }, [orderNameFilter, customerFilter, dateAfter, dateBefore, businessFilter]);
+  }, [orderNameFilter, customerFilter, dateAfter, dateBefore, businessFilter, pageSize]);
 
   const lineItemsByOrderId = useMemo(() => {
     const map = new Map<string, LineItemRow[]>();
@@ -378,16 +390,16 @@ export default function SalesDataPage() {
     });
   }, [orders, orderNameFilter, customerFilter, dateAfter, dateBefore, businessFilter, businessTagByOrderId]);
 
-  const totalPages = Math.max(1, Math.ceil(visibleOrders.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(visibleOrders.length / pageSize));
 
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
 
   const pagedOrders = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return visibleOrders.slice(start, start + PAGE_SIZE);
-  }, [visibleOrders, currentPage]);
+    const start = (currentPage - 1) * pageSize;
+    return visibleOrders.slice(start, start + pageSize);
+  }, [visibleOrders, currentPage, pageSize]);
 
   return (
     <AuthGuard>
@@ -614,7 +626,7 @@ export default function SalesDataPage() {
               <label className="mb-1 block text-xs font-medium text-fg-2">Business</label>
               <select
                 value={businessFilter}
-                onChange={(e) => setBusinessFilter(e.target.value as "all" | BusinessTag)}
+                onChange={(e) => filters.set({ business: e.target.value })}
                 className={inputClassName}
               >
                 <option value="all">All</option>
@@ -627,17 +639,28 @@ export default function SalesDataPage() {
           </div>
         </section>
 
+        <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
         <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           {loading ? (
-            <p className="text-xs text-fg">Loading orders…</p>
+            <Skeleton variant="table" rows={8} columns={7} label="Loading orders" />
           ) : loadError ? (
             <p className="text-xs text-danger-600" role="alert">
               {loadError}
             </p>
           ) : orders.length === 0 ? (
-            <p className="text-xs text-fg">No orders imported yet. Use Import Orders above.</p>
+            <EmptyState message="No orders imported yet. Use Import Orders above." />
           ) : visibleOrders.length === 0 ? (
-            <p className="text-xs text-fg">No orders match the current filters.</p>
+            <EmptyState
+              variant="filtered"
+              message="No orders match the current filters."
+              onClearFilters={() => {
+                setOrderNameFilter("");
+                setCustomerFilter("");
+                setDateAfter("");
+                setDateBefore("");
+                filters.reset();
+              }}
+            />
           ) : (
             <>
               <div className="overflow-x-auto">
@@ -725,7 +748,8 @@ export default function SalesDataPage() {
                   Page {currentPage} of {totalPages} ({visibleOrders.length} order
                   {visibleOrders.length === 1 ? "" : "s"})
                 </span>
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
+                  <PageSizeSelect id="sales-page-size" value={pageSize} options={SIZE_OPTIONS} onChange={(n) => filters.set({ size: String(n) })} />
                   <button
                     type="button"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}

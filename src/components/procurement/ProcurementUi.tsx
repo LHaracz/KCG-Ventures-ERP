@@ -33,7 +33,7 @@ export const btnDanger =
   "inline-flex items-center justify-center whitespace-nowrap rounded-md border border-red-300 bg-surface px-2 py-1 text-xs font-medium text-danger-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-70";
 export const linkBtn = "text-xs font-medium text-success-800 underline hover:text-success-900";
 
-const badgeBase = "inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium text-fg ring-1";
+const badgeBase = "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 text-fg ring-1";
 
 export function StockBadge({ alert }: { alert: StockAlert }) {
   const cls =
@@ -579,7 +579,7 @@ export function EquipmentTable({
                     <button type="button" className="text-left font-medium text-fg hover:underline" onClick={() => h.onEditItem(row)} title="Edit this equipment item" data-testid="equipment-name">
                       {row.name}
                     </button>
-                    {row.archived && <span className="ml-2 rounded-full bg-surface-stronger px-2 py-0.5 text-[11px] font-medium text-fg">Archived</span>}
+                    {row.archived && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-surface-stronger text-fg">Archived</span>}
                     {row.item.description && (
                       <span className="block max-w-[16rem] truncate text-[11px]" title={row.item.description}>
                         {row.item.description}

@@ -16,8 +16,21 @@ import {
 } from "@/lib/purchaseOrders";
 import { PO_STATUSES, PO_STATUS_LABELS, poStatusOf } from "@/lib/poTracking";
 import { PoStatusChip } from "@/components/purchaseOrders/PoStatusChip";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageSizeSelect, RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+import { pageSizeOptions } from "@/lib/persistedFilters";
 
 const PAGE_SIZE = 20;
+const SIZE_OPTIONS = pageSizeOptions(PAGE_SIZE);
+/** Remembered: business, status, Show deleted and rows per page (never the search text or page). */
+const FILTERS = {
+  business: { default: "all", label: () => "Business" },
+  status: { default: "all", allowed: ["all", ...PO_STATUSES], label: (v: string) => `Status ${PO_STATUS_LABELS[v as keyof typeof PO_STATUS_LABELS] ?? v}` },
+  deleted: { default: "0", allowed: ["0", "1"], label: (v: string) => (v === "1" ? "Show deleted" : null) },
+  size: { default: String(PAGE_SIZE), allowed: SIZE_OPTIONS.map(String), label: (v: string) => `${v} rows per page` },
+} as const;
 
 function PaginationControls({
   page,
@@ -82,9 +95,11 @@ export default function PurchaseOrdersListPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const [search, setSearch] = useState("");
-  const [businessFilter, setBusinessFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [showDeleted, setShowDeleted] = useState(false);
+  const filters = usePersistedFilters("purchase-orders", FILTERS);
+  const businessFilter = filters.values.business;
+  const statusFilter = filters.values.status;
+  const showDeleted = filters.values.deleted === "1";
+  const pageSize = Number(filters.values.size) || PAGE_SIZE;
   const [page, setPage] = useState(1);
 
   const [actionsFor, setActionsFor] = useState<PurchaseOrder | null>(null);
@@ -140,9 +155,15 @@ export default function PurchaseOrdersListPage() {
     });
   }, [orders, search, businessFilter, statusFilter, showDeleted]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filteredOrders.length / pageSize));
   const safePage = Math.min(page, totalPages);
-  const pageRows = filteredOrders.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const pageRows = filteredOrders.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const filtersActive = !!search.trim() || businessFilter !== "all" || statusFilter !== "all";
+  const clearFilters = () => {
+    setSearch("");
+    setPage(1);
+    filters.set({ business: null, status: null });
+  };
 
   const handleDelete = async () => {
     if (!confirmDelete) return;
@@ -208,6 +229,7 @@ export default function PurchaseOrdersListPage() {
           </p>
         )}
 
+        <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
         <section className="rounded-lg border border-line bg-surface p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-end gap-2">
             <div className="min-w-[220px] flex-1">
@@ -227,7 +249,7 @@ export default function PurchaseOrdersListPage() {
               <select
                 value={businessFilter}
                 onChange={(e) => {
-                  setBusinessFilter(e.target.value);
+                  filters.set({ business: e.target.value });
                   setPage(1);
                 }}
                 className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
@@ -248,7 +270,7 @@ export default function PurchaseOrdersListPage() {
                 id="po-status-filter"
                 value={statusFilter}
                 onChange={(e) => {
-                  setStatusFilter(e.target.value);
+                  filters.set({ status: e.target.value });
                   setPage(1);
                 }}
                 className="rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm"
@@ -266,7 +288,7 @@ export default function PurchaseOrdersListPage() {
                 type="checkbox"
                 checked={showDeleted}
                 onChange={(e) => {
-                  setShowDeleted(e.target.checked);
+                  filters.set({ deleted: e.target.checked ? "1" : "0" });
                   setPage(1);
                 }}
                 className="h-3.5 w-3.5"
@@ -276,11 +298,14 @@ export default function PurchaseOrdersListPage() {
           </div>
 
           {loading ? (
-            <p className="text-xs text-fg">Loading purchase orders…</p>
+            <Skeleton variant="table" rows={8} columns={8} label="Loading purchase orders" />
+          ) : filteredOrders.length === 0 && filtersActive ? (
+            <EmptyState variant="filtered" message="No purchase orders match your filters." onClearFilters={clearFilters} />
           ) : filteredOrders.length === 0 ? (
-            <p className="text-xs text-fg">
-              {showDeleted ? "No deleted purchase orders." : "No purchase orders yet. Create one to get started."}
-            </p>
+            <EmptyState
+              message={showDeleted ? "No deleted purchase orders." : "No purchase orders yet. Create one to get started."}
+              action={showDeleted ? undefined : { label: "New purchase order", href: "/inventory/purchase-orders/new", feature: "inventory.purchase_orders" }}
+            />
           ) : (
             <>
               <div className="overflow-x-auto">
@@ -299,7 +324,7 @@ export default function PurchaseOrdersListPage() {
                   </thead>
                   <tbody>
                     {pageRows.map((po) => (
-                      <tr key={po.id} className="border-b border-line-soft">
+                      <tr key={po.id} className="group border-b border-line-soft">
                         <td className="px-3 py-2">
                           <button
                             type="button"
@@ -316,9 +341,10 @@ export default function PurchaseOrdersListPage() {
                           >
                             {po.po_number}
                           </Link>
+                          <CopyButton text={po.po_number} what="PO number" reveal="hover" className="ml-1" />
                           {po.deleted_at && (
                             <div className="mt-1">
-                              <span className="inline-flex rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-danger-700">Deleted</span>
+                              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-100 text-danger-700">Deleted</span>
                             </div>
                           )}
                         </td>
@@ -335,7 +361,18 @@ export default function PurchaseOrdersListPage() {
                   </tbody>
                 </table>
               </div>
-              <PaginationControls page={safePage} totalItems={filteredOrders.length} pageSize={PAGE_SIZE} onPageChange={setPage} />
+              <div className="mt-2 flex justify-end">
+                <PageSizeSelect
+                  id="po-page-size"
+                  value={pageSize}
+                  options={SIZE_OPTIONS}
+                  onChange={(n) => {
+                    filters.set({ size: String(n) });
+                    setPage(1);
+                  }}
+                />
+              </div>
+              <PaginationControls page={safePage} totalItems={filteredOrders.length} pageSize={pageSize} onPageChange={setPage} />
             </>
           )}
         </section>

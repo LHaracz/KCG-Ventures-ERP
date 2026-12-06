@@ -325,7 +325,7 @@ export default function SopViewerPage() {
                           className={`w-full rounded px-2 py-1.5 text-left text-xs text-fg hover:bg-surface-muted ${v.id === selectedVersionId ? "bg-emerald-50 ring-1 ring-emerald-600" : ""}`}
                         >
                           <span className="font-semibold">v{v.version_number}</span>
-                          {v.is_current && <span className="ml-1 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[10px] text-white">current</span>}
+                          {v.is_current && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-1 bg-emerald-700 text-white">current</span>}
                           <span className="block">{dateTimeNY(v.uploaded_at)} · {whoPublished(v)}</span>
                           <span className="block">{SOURCE_LABEL[v.source] ?? v.source}{v.has_file ? " (PDF)" : ""}</span>
                           {v.change_note && <span className="block italic">{v.change_note}</span>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -190,17 +191,8 @@ export default function SopEditPage() {
     if (dirtyRef.current && !conflict) save();
   }, [save, conflict]);
 
-  // Warn before leaving with unsaved changes.
-  useEffect(() => {
-    const h = (e: BeforeUnloadEvent) => {
-      if (dirtyRef.current) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
-    };
-    window.addEventListener("beforeunload", h);
-    return () => window.removeEventListener("beforeunload", h);
-  }, []);
+  // Changes not yet saved (typing, saving, or a conflict): leaving asks first (tab close, links, Back).
+  const guard = useUnsavedChangesGuard(saveState === "dirty" || saveState === "saving" || saveState === "error" || saveState === "conflict");
 
   const uploadImage = useCallback(
     async (file: File): Promise<{ path: string } | null> => {
@@ -271,6 +263,7 @@ export default function SopEditPage() {
   return (
     <AuthGuard>
       <div className="mx-auto max-w-6xl space-y-3 text-fg">
+        {guard.modal}
         <Link href={`/compliance/sops/${sopId}`} className="inline-block text-[11px] font-medium text-success-800 underline">
           ← Back to SOP
         </Link>
@@ -391,6 +384,7 @@ export default function SopEditPage() {
                   }
                   if (!res.ok) return payload.error || "Publish failed.";
                   dirtyRef.current = false;
+                  guard.release();
                   router.push(`/compliance/sops/${sopId}`);
                   return null;
                 }}

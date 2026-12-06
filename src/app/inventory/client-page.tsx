@@ -23,6 +23,10 @@ import { useUrlParams } from "@/components/growth/useUrlParams";
 import { MenuButton, useToast } from "@/components/growth/LibraryCaptions";
 import { ConfirmDialog, Dialog } from "@/components/procurement/ProcurementForms";
 import { matchesWordsInAnyOrder, naturalCompare, pageNumbers, paginate } from "@/lib/listFilters";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { PageSizeSelect, RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
+import { pageSizeOptions } from "@/lib/persistedFilters";
 import { draftKey, useFormDraft } from "@/lib/useFormDraft";
 import { isBelowPar, onOrderByMaterial, onOrderFor, parState, type TrackedLine } from "@/lib/poTracking";
 import { OnOrderPopover, lastOrderedText } from "@/components/purchaseOrders/OnOrderPopover";
@@ -41,6 +45,12 @@ type ItemForm = {
 type AdjustmentType = "purchase" | "usage" | "cycle_count" | "correction";
 
 const PAGE_SIZE = 50;
+const SIZE_OPTIONS = pageSizeOptions(PAGE_SIZE);
+/** Remembered: the par switch and rows per page (never the search text or page). */
+const FILTERS = {
+  par: { default: "", allowed: ["", "below"], label: (v: string) => (v === "below" ? "Below par" : null) },
+  size: { default: String(PAGE_SIZE), allowed: SIZE_OPTIONS.map(String), label: (v: string) => `${v} rows per page` },
+} as const;
 const inputClass =
   "w-full rounded-md border border-line-strong-cool bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-fg-muted shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:text-fg";
 const labelClass = "mb-1 block text-xs font-medium text-fg";
@@ -105,7 +115,9 @@ function RawMaterialsPage() {
   }, [search, setUrl]);
   const q = urlQ;
   const pageParam = Number(url.get("page", "1")) || 1;
-  const belowParOnly = url.get("par") === "below";
+  const filters = usePersistedFilters("raw-materials", FILTERS);
+  const belowParOnly = filters.values.par === "below";
+  const pageSize = Number(filters.values.size) || PAGE_SIZE;
 
   // Loads once per signed-in user (a tab regaining focus never reloads it).
   useEffect(() => {
@@ -144,7 +156,7 @@ function RawMaterialsPage() {
         .sort((a, b) => naturalCompare(String(a.name), String(b.name))),
     [items, q, belowParOnly, onOrder],
   );
-  const pg = paginate(filtered.length, pageParam, PAGE_SIZE);
+  const pg = paginate(filtered.length, pageParam, pageSize);
   const rows = filtered.slice(pg.from, pg.to);
   const goPage = (p: number) => url.set({ page: p > 1 ? String(p) : null });
   const clearSearch = () => {
@@ -238,7 +250,7 @@ function RawMaterialsPage() {
                 key={chip.label}
                 type="button"
                 aria-pressed={active}
-                onClick={() => url.set({ par: chip.key, page: null })}
+                onClick={() => filters.set({ par: chip.key, page: null })}
                 className={`rounded-full border px-3 py-1 text-xs font-medium ${active ? "border-emerald-700 bg-emerald-700 text-white" : "border-line-strong bg-surface text-fg hover:bg-surface-muted"}`}
               >
                 {chip.label}
@@ -253,16 +265,19 @@ function RawMaterialsPage() {
         )}
       </div>
 
+      <RestoredFiltersLine summary={filters.restored} onReset={filters.reset} />
       <section className="rounded-md border border-line bg-surface text-xs">
         <h2 className="px-4 pt-4 text-sm font-semibold text-fg">Inventory items</h2>
         {isLoading ? (
-          <p className="p-4 text-xs text-fg">Loading items…</p>
+          <div className="p-4">
+            <Skeleton variant="table" rows={10} columns={7} label="Loading items" />
+          </div>
         ) : items.length === 0 ? (
-          <p className="p-4 text-xs text-fg">No inventory items yet. Add your first material to start tracking usage and cycle counts.</p>
+          <EmptyState message="No inventory items yet. Add your first material to start tracking usage and cycle counts." />
         ) : filtered.length === 0 && belowParOnly && !q ? (
           <p className="p-4 text-sm text-fg" data-testid="no-below-par">
             Nothing is below par.{" "}
-            <button type="button" onClick={() => url.set({ par: null, page: null })} className="text-success-700 underline">
+            <button type="button" onClick={() => filters.set({ par: null, page: null })} className="text-success-700 underline">
               Show all
             </button>
           </p>
@@ -331,6 +346,11 @@ function RawMaterialsPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {!isLoading && filtered.length > 0 && (
+          <div className="flex justify-end px-3 pt-2">
+            <PageSizeSelect id="raw-materials-page-size" value={pageSize} options={SIZE_OPTIONS} onChange={(n) => filters.set({ size: String(n), page: null })} />
           </div>
         )}
         {pg.pages > 1 && (

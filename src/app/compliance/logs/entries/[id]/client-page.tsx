@@ -1,5 +1,8 @@
 "use client";
 
+import { usePageTitle } from "@/components/TabTitle";
+import { logEntryTitle } from "@/lib/pageTitle";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { coaPolicyLabel } from "@/lib/receivingMode";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -40,6 +43,7 @@ export default function LogEntryDetailPage() {
   const canEditLot = hasAny(["compliance.logs", "inventory.raw_materials"]);
 
   const [loading, setLoading] = useState(true);
+  usePageTitle(entry && logType ? logEntryTitle(entry.entry_number, logType.name) : null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
@@ -238,7 +242,7 @@ export default function LogEntryDetailPage() {
         </Link>
 
         {loading ? (
-          <p className="text-xs text-fg">Loading…</p>
+          <Skeleton variant="detail" label="Loading entry" />
         ) : loadError ? (
           <p className="text-xs text-danger-600" role="alert">
             {loadError}
@@ -254,7 +258,7 @@ export default function LogEntryDetailPage() {
                   Performed {formatDate(entry.performed_at)} by {entry.performed_by_name}
                 </p>
                 {receiptMode && (
-                  <span className="mt-1 inline-block rounded-full bg-surface-strong px-2 py-0.5 text-[11px] font-medium text-fg ring-1 ring-line-strong" data-testid="receipt-mode">
+                  <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 mt-1 bg-surface-strong text-fg ring-1 ring-line-strong" data-testid="receipt-mode">
                     {receiptMode.mode === "simple" ? `Simple receipt (COA policy: ${coaPolicyLabel(receiptMode.policy)})` : "Full receipt"}
                   </span>
                 )}
@@ -285,17 +289,17 @@ export default function LogEntryDetailPage() {
 
             <div className="flex flex-wrap gap-1.5">
               {entry.is_out_of_spec && (
-                <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-danger-700">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-red-100 text-danger-700">
                   Out of spec
                 </span>
               )}
               {late && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-warning-800">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-amber-100 text-warning-800">
                   Late entry
                 </span>
               )}
               {correctingEntry && (
-                <span className="rounded-full bg-surface-strong px-2 py-0.5 text-[11px] font-medium text-fg-muted">
+                <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 bg-surface-strong text-fg-muted">
                   Corrected by{" "}
                   <Link href={`/compliance/logs/entries/${correctingEntry.id}`} className="underline">
                     #{correctingEntry.entry_number}

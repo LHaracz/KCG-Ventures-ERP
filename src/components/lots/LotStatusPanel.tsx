@@ -1,5 +1,6 @@
 "use client";
 
+import { CopyButton } from "@/components/ui/CopyButton";
 import { useCallback, useEffect, useState } from "react";
 import { formatDate } from "@/lib/date";
 import { LotEventDialog, type LotEventKind } from "@/components/lots/LotEventDialog";
@@ -95,14 +96,18 @@ export function LotStatusPanel({ supabase, internalLotId, canEdit }: { supabase:
         <h2 id="lot-status-heading" className="text-sm font-semibold text-fg-1">
           Lot {lot.internal_lot_id}
         </h2>
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${LOT_STATUS_CHIP[lot.status] ?? LOT_STATUS_CHIP.active}`} data-lot-status={lot.status}>
+        <CopyButton text={lot.internal_lot_id} what="lot number" />
+        <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ${LOT_STATUS_CHIP[lot.status] ?? LOT_STATUS_CHIP.active}`} data-lot-status={lot.status}>
           {LOT_STATUS_LABEL[lot.status] ?? lot.status}
         </span>
       </div>
       <dl className="mt-2 grid gap-1 text-xs sm:grid-cols-3">
         <div>
           <dt className="text-fg-subtle">Supplier lot number</dt>
-          <dd className="text-fg-1">{lot.supplier_lot_number ?? "No lot number"}</dd>
+          <dd className="text-fg-1">
+            {lot.supplier_lot_number ?? "No lot number"}
+            {lot.supplier_lot_number ? <CopyButton text={lot.supplier_lot_number} what="supplier lot number" className="ml-1" /> : null}
+          </dd>
         </div>
         <div>
           <dt className="text-fg-subtle">Expiration date</dt>
