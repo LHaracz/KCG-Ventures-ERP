@@ -4,6 +4,7 @@
  */
 import {
   BadgeCheck,
+  BarChart3,
   Bell,
   BellRing,
   Boxes,
@@ -43,6 +44,7 @@ import type { NavIconName } from "@/lib/access/catalog";
 
 export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   LayoutDashboard,
+  BarChart3,
   CalendarDays,
   Bell,
   BellRing,

@@ -109,7 +109,7 @@ describe("dashboard category cards", () => {
 
     await act(async () => header("admin").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })));
     expect(header("admin").getAttribute("aria-expanded")).toBe("true");
-    expect(pages("admin")).toEqual(["/schedule", "/notifications", "/settings/notifications", "/employees"]);
+    expect(pages("admin")).toEqual(["/schedule", "/notifications", "/settings/notifications", "/employees", "/ops-metrics"]);
     await act(async () => header("microgreens").dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })));
     expect(header("microgreens").getAttribute("aria-expanded")).toBe("true");
     expect(header("admin").getAttribute("aria-expanded")).toBe("true"); // several open at once

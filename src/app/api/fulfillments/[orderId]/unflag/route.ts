@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, opsKeyMinute, recordFlagSyncEvents, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { badRequest, errorResponse, loadOrders, requireAdmin } from "@/lib/fulfillmentApi";
 import { loadPackagingConfig } from "@/lib/warehouse";
@@ -26,11 +27,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ ord
     if (mine?.state === "short") {
       return NextResponse.json({ error: "Still out of stock. Count a batch or add stock first.", code: "still_short" }, { status: 409 });
     }
-    await syncOutOfStockFlags(db, plan, orders);
+    const actorId = opsActorOf(request);
+    // This order's unflag is credited to the employee; other changes in the same sync are system events.
+    await syncOutOfStockFlags(db, plan, orders, recordFlagSyncEvents({ orderId, actorId }));
     if (!mine) {
       // Not waiting to be picked any more: clear the automatic flag directly.
       const { error } = await db.rpc("sync_out_of_stock_flags", { p_short: [], p_covered: [orderId] });
       if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      await recordOpsEvent({
+        type: "order_unflagged",
+        subjectType: "order",
+        subjectId: orderId,
+        actorId,
+        meta: { reason_code: "out_of_stock" },
+        dedupeKey: `order_unflagged:${orderId}:${opsKeyMinute(new Date().toISOString())}`,
+      });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {

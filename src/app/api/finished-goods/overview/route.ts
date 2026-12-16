@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordFlagSyncEvents } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { errorResponse, loadOrders, requireAdmin } from "@/lib/fulfillmentApi";
 import { loadPackagingConfig } from "@/lib/warehouse";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     const db = requireAdmin();
     const [{ orders, meta }, config] = await Promise.all([loadOrders(), loadPackagingConfig(db)]);
     const plan = await computeBatchPlan(db, orders, config.resolver);
-    await syncOutOfStockFlags(db, plan, orders);
+    await syncOutOfStockFlags(db, plan, orders, recordFlagSyncEvents());
 
     const nextIds = new Set(Array.from(plan.allocation.batchOrderByProductId.values()).map((list) => list[0]?.id).filter(Boolean));
     const activeCount = new Map<string, number>();

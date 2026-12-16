@@ -18,7 +18,7 @@ import {
 } from "@/lib/packagingEngine";
 import type { VariantMapRow } from "@/lib/salesAttribution";
 import type { OrderPlan } from "@/lib/batchAllocation";
-import { computeBatchPlan, syncOutOfStockFlags, type BatchRow } from "@/lib/batchPlan";
+import { computeBatchPlan, syncOutOfStockFlags, type BatchRow, type FlagSyncChanges } from "@/lib/batchPlan";
 
 type Db = { from(table: string): any };
 
@@ -123,7 +123,7 @@ export type WarehouseSnapshot = {
   batchesByProduct: Record<string, Array<Pick<BatchRow, "id" | "batchCode" | "remainingQty" | "submittedAt" | "productName" | "expirationDate">>>;
 };
 
-export async function loadWarehouseSnapshot(db: Db, orders: FulfillmentListRow[]): Promise<WarehouseSnapshot> {
+export async function loadWarehouseSnapshot(db: Db, orders: FulfillmentListRow[], onFlagChanges?: (changes: FlagSyncChanges) => Promise<unknown>): Promise<WarehouseSnapshot> {
   const [config, boxesRes, openRes, overridesRes, recentRes] = await Promise.all([
     loadPackagingConfig(db),
     db.from("staging_boxes").select("id, box_number, label, archived_at").order("box_number", { ascending: true }),
@@ -138,7 +138,7 @@ export async function loadWarehouseSnapshot(db: Db, orders: FulfillmentListRow[]
 
   // Batch plan + automatic out-of-stock flags (patches `orders` in place).
   const plan = await computeBatchPlan(db as any, orders, config.resolver);
-  await syncOutOfStockFlags(db as any, plan, orders);
+  await syncOutOfStockFlags(db as any, plan, orders, onFlagChanges);
   const batchesByProduct: WarehouseSnapshot["batchesByProduct"] = {};
   for (const [pid, list] of plan.allocation.batchOrderByProductId) {
     batchesByProduct[pid] = list.map((b) => {

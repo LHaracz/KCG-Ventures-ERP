@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { shopifyAdminGraphQL, toOrderGid } from "@/lib/shopifyAdmin";
@@ -156,6 +157,16 @@ export async function POST(
         { status: 500 },
       );
     }
+
+    await recordOpsEvent({
+      type: "order_shipped",
+      subjectType: "order",
+      subjectId: orderId,
+      actorId: opsActorOf(request),
+      occurredAt: nowIso,
+      meta: { carrier: logRow.carrier, service: logRow.service },
+      dedupeKey: `order_shipped:${orderId}`,
+    });
 
     // Free the staging box. Never fails the fulfillment: if this errors, the
     // reconcile on the Pick List / Shipping Assignments load releases it.

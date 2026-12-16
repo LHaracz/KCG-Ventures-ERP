@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { requestRefundOutcome, type RefundOutcome } from "@/lib/easypost";
@@ -97,6 +98,14 @@ export async function POST(
       );
     }
     const result = finished.data as { status: string; fulfilled: boolean };
+    await recordOpsEvent({
+      type: "label_voided",
+      subjectType: "order",
+      subjectId: orderId,
+      actorId: opsActorOf(request),
+      meta: { label_id: logRow.id },
+      dedupeKey: `label_voided:${logRow.id}`,
+    });
 
     return NextResponse.json({
       voided: true,

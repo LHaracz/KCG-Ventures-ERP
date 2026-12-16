@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordFlagSyncEvents } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { errorResponse, loadOrders, requireAdmin } from "@/lib/fulfillmentApi";
 import { loadWarehouseSnapshot } from "@/lib/warehouse";
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     if (reconcile.error) console.error(`[warehouse] reconcile failed: ${reconcile.error.message}`);
 
     const { orders, meta } = await loadOrders();
-    const snapshot = await loadWarehouseSnapshot(db, orders);
+    const snapshot = await loadWarehouseSnapshot(db, orders, recordFlagSyncEvents());
     return NextResponse.json({ ok: true, ...snapshot, meta, serverTime: new Date().toISOString() });
   } catch (error) {
     return errorResponse(error);

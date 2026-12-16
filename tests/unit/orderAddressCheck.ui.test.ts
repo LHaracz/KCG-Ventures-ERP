@@ -57,6 +57,8 @@ const fakeSupabase = vi.hoisted(() => ({
     return c;
   },
   rpc: async (fn: string, args: Record<string, unknown>) => {
+    // Ops Metrics "order opened" (fire and forget on load) is checked in opsMetrics tests.
+    if (fn === "record_ops_event") return { data: true, error: null };
     state.rpcCalls.push({ fn, args });
     return { data: { verified_at: "2026-12-04T20:15:00Z", verified_by_first_name: "Tester" }, error: null };
   },

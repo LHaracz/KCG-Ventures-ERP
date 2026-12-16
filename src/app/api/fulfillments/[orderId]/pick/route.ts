@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { badRequest, errorResponse, loadOrders, requireAdmin, rpcErrorResponse } from "@/lib/fulfillmentApi";
 import { loadPackagingConfig } from "@/lib/warehouse";
@@ -84,6 +85,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ ord
       ...(overrideReason ? { p_override_reason: overrideReason } : {}),
     });
     if (error) return rpcErrorResponse(error);
+    // Ops Metrics: after the pick succeeded (never changes the response).
+    const picked = data as { assignment_id?: string; box_label?: string } | null;
+    const ref = picked?.assignment_id ?? new Date().toISOString();
+    const actorId = opsActorOf(request);
+    const lines = order.lineItems ?? [];
+    await Promise.all([
+      recordOpsEvent({
+        type: "order_picked",
+        subjectType: "order",
+        subjectId: orderId,
+        actorId,
+        meta: { lines: lines.length, units: lines.reduce((n, l) => n + (Number(l.quantity) || 0), 0) },
+        dedupeKey: `order_picked:${orderId}:${ref}`,
+      }),
+      recordOpsEvent({ type: "order_staged", subjectType: "order", subjectId: orderId, actorId, meta: { box: picked?.box_label }, dedupeKey: `order_staged:${orderId}:${ref}` }),
+    ]);
     return NextResponse.json({ ok: true, ...(data as object) });
   } catch (error) {
     return errorResponse(error);

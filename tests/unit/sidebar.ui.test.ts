@@ -124,7 +124,7 @@ describe("sidebar structure", () => {
     await render();
     for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens", "admin"]) await act(async () => groupButton(key).click());
     const links = [...aside().querySelectorAll<HTMLAnchorElement>("nav a")];
-    expect(links.length).toBe(28); // Dashboard + 27 group pages (Lot Traceability added)
+    expect(links.length).toBe(29); // Dashboard + 28 group pages (Lot Traceability and Ops Metrics added)
     for (const a of links) {
       const icon = a.querySelector("svg[data-icon]");
       expect(icon, a.href).not.toBeNull();
@@ -136,7 +136,7 @@ describe("sidebar structure", () => {
 });
 
 describe("Admin group", () => {
-  it("Dashboard is alone at the top; Schedule, Alerts, Notification Settings and Employees are in Admin, in that order", async () => {
+  it("Dashboard is alone at the top; Schedule, Alerts, Notification Settings, Employees and Ops Metrics are in Admin, in that order", async () => {
     env.pathname = "/schedule";
     await render();
     const nav = aside().querySelector("nav")!;
@@ -148,6 +148,7 @@ describe("Admin group", () => {
       ["Alerts", "/notifications"],
       ["Notification Settings", "/settings/notifications"],
       ["Employees", "/employees"],
+      ["Ops Metrics", "/ops-metrics"],
     ]);
   });
 

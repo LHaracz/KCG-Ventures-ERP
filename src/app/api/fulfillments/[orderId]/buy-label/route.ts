@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { buyEasyPostRate } from "@/lib/easypost";
@@ -27,7 +28,19 @@ type BuyLabelRequestBody = {
   easypostShipmentId: string;
   rateId: string;
   notifyCustomer?: boolean;
+  /** Ops Metrics details the label popup already shows (package names and weights only; optional). */
+  opsMeta?: { suggestedPackage?: unknown; chosenPackage?: unknown; tareOz?: unknown; parcelWeightOz?: unknown; cheapestRate?: unknown };
 };
+
+const optText = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : null);
+const optNum = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null);
+
+/** Cheapest rate EasyPost offered on this shipment, from the buy response when it includes the rates. */
+function cheapestOffered(bought: unknown, fromClient: unknown): number | null {
+  const rates = (bought as { rates?: Array<{ rate?: string | number }> } | null)?.rates;
+  const nums = Array.isArray(rates) ? rates.map((r) => Number(r?.rate)).filter((n) => Number.isFinite(n) && n >= 0) : [];
+  return nums.length ? Math.min(...nums) : optNum(fromClient);
+}
 
 function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 });
@@ -119,6 +132,27 @@ export async function POST(
     }
 
     const rec = recorded.data as { log_id: string; replacement: boolean };
+    // Ops Metrics: after the label is recorded (never changes the response).
+    const om = body.opsMeta ?? {};
+    await recordOpsEvent({
+      type: "label_generated",
+      subjectType: "order",
+      subjectId: orderId,
+      actorId: opsActorOf(request),
+      meta: {
+        label_id: rec.log_id,
+        replacement: rec.replacement,
+        carrier: bought.selected_rate.carrier,
+        service: bought.selected_rate.service,
+        label_cost: bought.selected_rate.rate ? Number(bought.selected_rate.rate) : null,
+        cheapest_rate: cheapestOffered(bought, om.cheapestRate),
+        suggested_package: optText(om.suggestedPackage),
+        chosen_package: optText(om.chosenPackage),
+        tare_oz: optNum(om.tareOz),
+        parcel_weight_oz: optNum(om.parcelWeightOz),
+      },
+      dedupeKey: `label_generated:${rec.log_id}`,
+    });
     let shopify: { ok: boolean; error?: string } | null = null;
     if (rec.replacement) {
       // Never fails the purchase: the result is recorded on the label row.

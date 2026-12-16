@@ -48,6 +48,7 @@ class Query implements PromiseLike<Result> {
   private cols = "*";
   private mode: "select" | "update" | "insert" | "delete" = "select";
   private conflict: string | null = null;
+  private ignoreDuplicates = false;
   private payload: Record<string, unknown> | Record<string, unknown>[] | null = null;
   private returning: string | null = null;
   private single: "one" | "maybe" | null = null;
@@ -69,10 +70,11 @@ class Query implements PromiseLike<Result> {
     this.payload = payload;
     return this;
   }
-  upsert(payload: Record<string, unknown> | Record<string, unknown>[], opts?: { onConflict?: string }) {
+  upsert(payload: Record<string, unknown> | Record<string, unknown>[], opts?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.mode = "insert";
     this.payload = payload;
     this.conflict = opts?.onConflict ?? "id";
+    this.ignoreDuplicates = !!opts?.ignoreDuplicates;
     return this;
   }
   delete() {
@@ -164,7 +166,9 @@ class Query implements PromiseLike<Result> {
       const rows = Array.isArray(this.payload) ? this.payload : [this.payload!];
       const keys = Object.keys(rows[0]);
       const values = rows.map((r) => `(${keys.map((k) => { params.push(toParam(r[k])); return `$${params.length}`; }).join(", ")})`);
-      const onConflict = this.conflict
+      const onConflict = this.conflict && this.ignoreDuplicates
+        ? ` on conflict (${this.conflict.split(",").map((c) => ident(c.trim())).join(", ")}) do nothing`
+        : this.conflict
         ? ` on conflict (${this.conflict.split(",").map((c) => ident(c.trim())).join(", ")}) do update set ${keys
             .filter((k) => !this.conflict!.split(",").map((c) => c.trim()).includes(k))
             .map((k) => `${ident(k)} = excluded.${ident(k)}`)

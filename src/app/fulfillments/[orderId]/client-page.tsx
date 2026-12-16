@@ -95,6 +95,15 @@ export default function FulfillmentOrderDetailPage() {
   const [order, setOrder] = useState<FulfillmentOrderDetail | null>(null);
   const [orderLoading, setOrderLoading] = useState(true);
   usePageTitle(order ? orderTitle(order.name) : null);
+
+  // Ops Metrics: "order opened" (fire and forget; never blocks or retries; the
+  // database keeps one per person and order per 30 minutes).
+  useEffect(() => {
+    if (!user || !orderId) return;
+    void Promise.resolve(
+      supabase.rpc("record_ops_event", { p_event_type: "order_opened", p_subject_type: "order", p_subject_id: orderId, p_meta: null }),
+    ).catch(() => undefined);
+  }, [user, supabase, orderId]);
   const [orderError, setOrderError] = useState<string | null>(null);
 
   const [presets, setPresets] = useState<PackagePreset[]>([]);
@@ -551,6 +560,14 @@ export default function FulfillmentOrderDetailPage() {
         easypostShipmentId: modalShipmentId,
         rateId: modalSelectedRateId,
         ...(needsNewLabel ? { notifyCustomer } : {}),
+        // Ops Metrics details already on screen (package names and weights only).
+        opsMeta: {
+          suggestedPackage: packaging?.suggestionLabel ?? null,
+          chosenPackage: selectedPreset?.nickname ?? null,
+          tareOz: selectedPreset?.tare_weight_oz ?? null,
+          parcelWeightOz: totalParcelWeightOz,
+          cheapestRate: modalRates.length ? Math.min(...modalRates.map((r) => Number(r.rate)).filter((n) => Number.isFinite(n))) : null,
+        },
       });
       setFulfillmentLog({
         id: payload.logId,

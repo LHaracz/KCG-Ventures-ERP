@@ -128,7 +128,10 @@ export function flagDetailFor(plan: OrderPlan): FlagDetailLine[] {
  * covered orders (manual flags are never touched; only orders waiting to be
  * picked). Patches the given rows in memory so the response is current.
  */
-export async function syncOutOfStockFlags(db: Db, plan: BatchPlan, orders: FulfillmentListRow[]) {
+/** Orders whose automatic flag this sync set or cleared (for Ops Metrics). */
+export type FlagSyncChanges = { flagged: string[]; cleared: string[] };
+
+export async function syncOutOfStockFlags(db: Db, plan: BatchPlan, orders: FulfillmentListRow[], onChanges?: (changes: FlagSyncChanges) => Promise<unknown>) {
   const short = plan.allocation.orders.filter((p) => p.state === "short").map((p) => ({ order_id: p.orderId, detail: flagDetailFor(p) }));
   const covered = plan.allocation.orders.filter((p) => p.state !== "short").map((p) => p.orderId);
   const { data, error } = await db.rpc("sync_out_of_stock_flags", { p_short: short, p_covered: covered });
@@ -137,10 +140,12 @@ export async function syncOutOfStockFlags(db: Db, plan: BatchPlan, orders: Fulfi
     return null;
   }
   const byId = new Map(orders.map((o) => [o.orderId, o]));
+  const changes: FlagSyncChanges = { flagged: [], cleared: [] };
   for (const s of short) {
     const o = byId.get(s.order_id);
     if (!o || o.status !== "preparing_shipment") continue;
     if (!o.isFlagged) {
+      changes.flagged.push(s.order_id);
       Object.assign(o, { isFlagged: true, flaggedReason: "Item(s) out of stock", flagSource: "auto_out_of_stock", flagDetail: s.detail, flaggedAt: new Date().toISOString() });
     } else if (o.flagSource === "auto_out_of_stock") {
       o.flagDetail = s.detail;
@@ -149,7 +154,15 @@ export async function syncOutOfStockFlags(db: Db, plan: BatchPlan, orders: Fulfi
   for (const id of covered) {
     const o = byId.get(id);
     if (o && o.isFlagged && o.flagSource === "auto_out_of_stock") {
+      changes.cleared.push(id);
       Object.assign(o, { isFlagged: false, flaggedReason: null, flagSource: null, flagDetail: null, flaggedAt: null });
+    }
+  }
+  if (onChanges && (changes.flagged.length || changes.cleared.length)) {
+    try {
+      await onChanges(changes);
+    } catch {
+      // Recording never affects the sync.
     }
   }
   return data as { flagged: number; updated: number; cleared: number };

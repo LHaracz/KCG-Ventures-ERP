@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, opsKeyMinute, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { shopifyAdminGraphQL, toOrderGid } from "@/lib/shopifyAdmin";
 import { normalizeShippingAddress, type CanonicalAddress } from "@/lib/fulfillmentOrder";
@@ -119,6 +120,16 @@ export async function POST(
       result.orderUpdate.order?.shippingAddress ?? null,
     );
 
+    // Ops Metrics: who edited (no address details are recorded).
+    const editedAt = new Date().toISOString();
+    await recordOpsEvent({
+      type: "address_edited",
+      subjectType: "order",
+      subjectId: orderId.trim(),
+      actorId: opsActorOf(request),
+      occurredAt: editedAt,
+      dedupeKey: `address_edited:${orderId.trim()}:${opsKeyMinute(editedAt)}`,
+    });
     return NextResponse.json({ ok: true, shippingAddress });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unexpected server error.";

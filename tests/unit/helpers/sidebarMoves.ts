@@ -46,8 +46,9 @@ export const plainLeaf = (item: NewLeaf | null): Leaf | null => (item ? { href: 
  * Pages added after these recordings, left out so the older tests keep
  * checking that nothing else moved. Each has its own test:
  * Lot Traceability (Compliance, after COAs): tests/unit/expiryTrace.test.ts.
+ * Ops Metrics (Admin, last, admin only): tests/unit/opsMetrics.ui.test.ts.
  */
-export const ADDED_LATER = new Set(["/compliance/lot-traceability"]);
+export const ADDED_LATER = new Set(["/compliance/lot-traceability", "/ops-metrics"]);
 
 export function legacySections(sb: { groups: readonly NewGroup[] }): Section[] {
   const out: Section[] = [];
@@ -67,11 +68,11 @@ export function legacySections(sb: { groups: readonly NewGroup[] }): Section[] {
  */
 const adminItems = (sb: { groups: readonly NewGroup[] }) => sb.groups.find((g) => g.key === "admin")?.items ?? [];
 export const legacyTop = (sb: { top: readonly NewLeaf[]; groups: readonly NewGroup[] }): Leaf[] =>
-  plain([...sb.top, ...adminItems(sb).filter((i) => i.href !== "/employees")]);
+  plain([...sb.top, ...adminItems(sb).filter((i) => i.href !== "/employees" && !ADDED_LATER.has(i.href))]);
 export const legacyEmployees = (sb: { groups: readonly NewGroup[] }): Leaf | null =>
   plainLeaf(adminItems(sb).find((i) => i.href === "/employees") ?? null);
 /** The config items in the older shape (top items, and the Employees item). */
-export const legacyTopDefs = () => [...TOP_ITEMS, ...ADMIN_GROUP_ITEMS.filter((i) => i.href !== "/employees")].map(withoutIcon);
+export const legacyTopDefs = () => [...TOP_ITEMS, ...ADMIN_GROUP_ITEMS.filter((i) => i.href !== "/employees" && !ADDED_LATER.has(i.href))].map(withoutIcon);
 export const legacyEmployeesDef = () => withoutIcon(ADMIN_GROUP_ITEMS.find((i) => i.href === "/employees")!);
 
 /** A whole sidebar in the older recorded shape. */

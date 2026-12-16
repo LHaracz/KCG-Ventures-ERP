@@ -89,7 +89,7 @@ describe("group order and sidebar visibility (shared by the sidebar and the Dash
     const s = sb([], true);
     expect(s.top.map((i) => i.label)).toEqual(["Dashboard"]);
     expect(s.groups.map((g) => g.title)).toEqual(["Admin", "Production", "Inventory", "Fulfillment", "Compliance", "Marketing & Sales", "Microgreens"]);
-    expect(s.groups[0].items.map((i) => i.label)).toEqual(["Schedule", "Alerts", "Notification Settings", "Employees"]);
+    expect(s.groups[0].items.map((i) => i.label)).toEqual(["Schedule", "Alerts", "Notification Settings", "Employees", "Ops Metrics"]);
     expect(s.groups).toEqual(ALL_GROUPS);
     expect(s.groups.some((g) => g.title === "BotanIQals" || g.title === "MiniLeaf")).toBe(false);
   });

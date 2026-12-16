@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { normalizeBusinessType } from "@/lib/businessType";
@@ -265,6 +266,47 @@ export async function POST(request: Request) {
     }
 
     const result = completion as { already_completed: boolean; batches: CompletionApiResponse["batches"] };
+    if (!result.already_completed) {
+      // Ops Metrics: this completion runs on the server, so it is recorded here (never changes the response).
+      const actorId = opsActorOf(request);
+      const plannedQty = ((targets ?? []) as CompletionTargetRow[]).reduce(
+        (n, t) => n + (Number((t as { quantity_to_produce?: unknown }).quantity_to_produce ?? (t as { target_units?: unknown }).target_units ?? 0) || 0),
+        0,
+      );
+      const actualQty = Object.values(actuals).reduce((n, q) => n + (Number(q) || 0), 0);
+      const single = productIds.length === 1 ? productIds[0] : null;
+      await Promise.all([
+        recordOpsEvent({
+          type: "production_status_changed",
+          subjectType: "production",
+          subjectId: cycleId,
+          actorId,
+          occurredAt: completedAt,
+          meta: { to_status: "completed", business: "BotanIQals" },
+          dedupeKey: `production_status_changed:${cycleId}:completed`,
+        }),
+        recordOpsEvent({
+          type: "production_produced",
+          subjectType: "production",
+          subjectId: cycleId,
+          actorId,
+          occurredAt: completedAt,
+          meta: { business: "BotanIQals", planned_date: cycle.end_date ?? null, planned_qty: plannedQty, actual_qty: actualQty, product_id: single },
+          dedupeKey: `production_produced:${cycleId}`,
+        }),
+        ...(result.batches ?? []).map((b) =>
+          recordOpsEvent({
+            type: "batch_created",
+            subjectType: "batch",
+            subjectId: b.batch_code,
+            actorId,
+            occurredAt: completedAt,
+            meta: { product_id: b.product_id, actual_qty: Number(b.qty) || 0 },
+            dedupeKey: `batch_created:${b.batch_code}`,
+          }),
+        ),
+      ]);
+    }
     const response: CompletionApiResponse = {
       ok: true,
       sent: records.length,
