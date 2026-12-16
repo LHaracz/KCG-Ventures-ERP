@@ -319,7 +319,7 @@ begin
     raise exception 'The range is limited to 250 days.' using errcode = '22023';
   end if;
   return query
-    select e.id, e.event_type, e.subject_type, e.subject_id, e.actor_id, e.occurred_at, e.source, e.meta
+    select e.id::uuid, e.event_type::text, e.subject_type::text, e.subject_id::text, e.actor_id::uuid, e.occurred_at::timestamptz, e.source::text, e.meta::jsonb
     from public.ops_events e
     where e.occurred_at >= p_from and e.occurred_at < p_to
       and (p_actor_ids is null or e.actor_id = any (p_actor_ids))
@@ -341,13 +341,13 @@ begin
     raise exception 'Too many orders.' using errcode = '22023';
   end if;
   return query
-    select ids.id,
-           c.payload->>'name',
+    select ids.id::text,
+           (c.payload->>'name')::text,
            (c.payload->>'createdAt')::timestamptz,
            coalesce(jsonb_array_length(case when jsonb_typeof(c.payload->'lineItems') = 'array' then c.payload->'lineItems' end), 0),
            coalesce((select sum(coalesce((li->>'quantity')::int, 0))::int
                      from jsonb_array_elements(case when jsonb_typeof(c.payload->'lineItems') = 'array' then c.payload->'lineItems' else '[]'::jsonb end) li), 0),
-           l.carrier, l.service, null::numeric
+           l.carrier::text, l.service::text, null::numeric
     from unnest(p_order_ids) as ids(id)
     left join public.fulfillment_orders_cache c on c.shopify_order_id = ids.id
     left join lateral (
@@ -366,7 +366,7 @@ begin
     raise exception 'Admins only.' using errcode = '42501';
   end if;
   return query
-    select c.shopify_order_id, c.payload->>'name', coalesce(s.status, 'preparing_shipment'), coalesce(s.is_flagged, false),
+    select c.shopify_order_id::text, (c.payload->>'name')::text, coalesce(s.status::text, 'preparing_shipment'), coalesce(s.is_flagged, false)::boolean,
            (c.payload->>'createdAt')::timestamptz
     from public.fulfillment_orders_cache c
     left join public.order_status s on s.shopify_order_id = c.shopify_order_id
@@ -383,7 +383,7 @@ begin
     raise exception 'Admins only.' using errcode = '42501';
   end if;
   return query
-    select a.id, coalesce(nullif(btrim(concat_ws(' ', a.first_name, a.last_name)), ''), 'Unnamed account'), a.status,
+    select a.id::uuid, coalesce(nullif(btrim(concat_ws(' ', a.first_name, a.last_name)), ''), 'Unnamed account')::text, a.status::text,
            exists (select 1 from public.employee_roles er join public.roles r on r.id = er.role_id where er.employee_id = a.id and r.is_admin)
     from public.employee_accounts a
     order by 2;
@@ -401,11 +401,13 @@ begin
     raise exception 'The range is limited to 250 days.' using errcode = '22023';
   end if;
   return query execute
-    'select p.id, p.business_type, p.status, p.created_at, p.completed_at, p.end_date, '
+    -- Every column is cast to the declared type: sums of whole-number columns
+    -- are bigint, and status or business columns may not be plain text.
+    'select p.id::uuid, p.business_type::text, p.status::text, p.created_at::timestamptz, p.completed_at::timestamptz, p.end_date::date, '
     || case when to_regclass('public.production_targets') is not null
-         then '(select sum(coalesce(t.quantity_to_produce, t.target_units, 0)) from public.production_targets t where t.production_cycle = p.id)'
+         then '(select sum(coalesce(t.quantity_to_produce, t.target_units, 0))::numeric from public.production_targets t where t.production_cycle = p.id)'
          else 'null::numeric' end
-    || ', (select sum(b.quantity_produced) from public.botaniqals_production_batches b where b.production_cycle_id = p.id) '
+    || ', (select sum(b.quantity_produced)::numeric from public.botaniqals_production_batches b where b.production_cycle_id = p.id) '
     || 'from public.production_cycles p where (p.created_at >= $1 and p.created_at < $2) or (p.completed_at >= $1 and p.completed_at < $2) limit 5000'
     using p_from, p_to;
 end $$;

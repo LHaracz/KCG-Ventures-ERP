@@ -72,6 +72,8 @@ beforeAll(async () => {
   shipper = await person(["fulfillment.orders"]);
   producer = await person(["production.cycles"]);
   receivingTypeId = (await one<{ id: string }>(`select id from log_types where special_type = 'receiving'`)).id;
+  // As in production: planned quantities are whole-number columns (their sum is bigint).
+  await pg.exec(`create table if not exists production_targets (id uuid primary key default gen_random_uuid(), production_cycle uuid, product uuid, quantity_to_produce integer, target_units integer)`);
   // History that exists before the migration (backfill sources).
   await q(`insert into order_status (shopify_order_id, status, address_verified_at, address_verified_by) values ('TEST-HIST-1', 'picked', '2026-11-02T14:00:00Z', $1)`, [shipper.userId]);
   await q(`insert into order_status (shopify_order_id, status, is_flagged, flagged_reason, flagged_at, flagged_by, flagged_by_account_id) values ('TEST-HIST-2', 'preparing_shipment', true, 'Check stock', '2026-11-03T15:00:00Z', 'Test Person', $1)`, [shipper.accountId]);
@@ -206,6 +208,11 @@ describe("read functions", () => {
   });
   it("work for admins, filter by person and enforce the range cap", async () => {
     for (const sql of reads) expect(await as(admin, () => errorOf(sql))).toBe("no error");
+    // Planned quantities summed from integer columns come back as numbers (no result-type mismatch).
+    const cyc = await one<{ id: string }>(`insert into production_cycles (user_id, status, business_type, end_date) values ($1, 'planned', 'MiniLeaf', '2026-12-20') returning id`, [producer.userId]);
+    await q(`insert into production_targets (production_cycle, quantity_to_produce) values ($1, 40), ($1, 2)`, [cyc.id]);
+    const ctx = await as(admin, () => q<{ planned_qty: string; planned_date: string; status: string }>(`select planned_qty::text, planned_date::text, status from ops_production_context(now() - interval '7 days', now() + interval '1 day') where production_id = $1`, [cyc.id]));
+    expect(ctx[0]).toEqual({ planned_qty: "42", planned_date: "2026-12-20", status: "planned" });
     const mine = await as(admin, () =>
       q<{ actor_id: string }>(`select actor_id from ops_events_in_range('2026-06-01', '2026-12-31', array[$1]::uuid[])`, [producer.accountId]),
     );

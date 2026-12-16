@@ -69,6 +69,8 @@ export default function OpsMetricsPage() {
   const business = filters.values.biz as Business;
 
   const [data, setData] = useState<Loaded | null>(null);
+  // Loaded on its own, so the employee list works even if another part fails.
+  const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [drill, setDrill] = useState<{ title: string; rows: DrillRow[] } | null>(null);
@@ -81,15 +83,29 @@ export default function OpsMetricsPage() {
     try {
       const fromIso = new Date(range.prevFrom).toISOString();
       const toIso = new Date(range.to).toISOString();
-      const [ev, people, open, prod, notes] = await Promise.all([
+      const [ev, peopleRes, open, prod, notes] = await Promise.all([
         supabase.rpc("ops_events_in_range", { p_from: fromIso, p_to: toIso, p_actor_ids: null }),
         supabase.rpc("ops_people"),
         supabase.rpc("ops_open_orders"),
         supabase.rpc("ops_production_context", { p_from: fromIso, p_to: toIso }),
         supabase.from("ops_annotations").select("id, note_date, text").order("note_date", { ascending: true }),
       ]);
-      const failed = [ev, people, open, prod, notes].find((r) => r.error);
-      if (failed?.error) throw new Error(failed.error.message);
+      const loadedPeople: Person[] = ((peopleRes.data ?? []) as Array<Record<string, unknown>>).map((p) => ({
+        accountId: String(p.account_id),
+        name: String(p.name),
+        status: String(p.status),
+        isAdmin: !!p.is_admin,
+      }));
+      if (!peopleRes.error) setPeople(loadedPeople);
+      const parts: Array<[string, { error: { message: string } | null }]> = [
+        ["events", ev],
+        ["employees", peopleRes],
+        ["open orders", open],
+        ["production", prod],
+        ["notes", notes],
+      ];
+      const failed = parts.find(([, r]) => r.error);
+      if (failed) throw new Error(`${failed[0]}: ${failed[1].error!.message}`);
       const events = ((ev.data ?? []) as Array<Parameters<typeof eventFromRow>[0]>).map(eventFromRow);
       const orderIds = [...new Set([...events.filter((e) => e.subjectType === "order").map((e) => e.subjectId), ...((open.data ?? []) as Array<{ order_id: string }>).map((o) => o.order_id)])];
       const facts = new Map<string, OrderFacts>();
@@ -137,7 +153,7 @@ export default function OpsMetricsPage() {
           placedAt: Number.isFinite(ms(o.placed_at)) ? ms(o.placed_at) : null,
         })),
         production,
-        people: ((people.data ?? []) as Array<Record<string, unknown>>).map((p) => ({ accountId: String(p.account_id), name: String(p.name), status: String(p.status), isAdmin: !!p.is_admin })),
+        people: loadedPeople,
         productNames,
         annotations: ((notes.data ?? []) as Array<{ id: string; note_date: string; text: string }>).map((n) => ({ id: n.id, noteDate: n.note_date, text: n.text })),
       });
@@ -158,14 +174,15 @@ export default function OpsMetricsPage() {
   );
 
   const peopleOptions = useMemo(() => {
-    if (!data || !range) return [];
-    const active = new Set(data.events.filter((e) => e.at >= range.from && e.at < range.to && e.actorId).map((e) => e.actorId!));
-    return data.people
+    const active = new Set(data && range ? data.events.filter((e) => e.at >= range.from && e.at < range.to && e.actorId).map((e) => e.actorId!) : []);
+    // Everyone who can use the ERP (active employee and admin accounts), plus
+    // former accounts only when they have activity in the range.
+    return people
       .filter((p) => p.status === "active" || p.status === "invited" || active.has(p.accountId))
       .map((p) => ({ accountId: p.accountId, name: p.name, inactive: p.status === "deactivated" || p.status === "deleted", hasActivity: active.has(p.accountId) }));
-  }, [data, range]);
+  }, [data, range, people]);
 
-  const names = useMemo(() => new Map((data?.people ?? []).map((p) => [p.accountId, p.status === "deactivated" || p.status === "deleted" ? `${p.name} (inactive)` : p.name])), [data]);
+  const names = useMemo(() => new Map(people.map((p) => [p.accountId, p.status === "deactivated" || p.status === "deleted" ? `${p.name} (inactive)` : p.name])), [people]);
   const notesInRange = useMemo(() => (data && range ? data.annotations.filter((n) => n.noteDate >= range.fromDay && n.noteDate <= range.toDay) : []), [data, range]);
 
   const addNote = async (day: string, text: string) => {

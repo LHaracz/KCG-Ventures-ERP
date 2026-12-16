@@ -17,6 +17,7 @@ const env = vi.hoisted(() => ({
   events: [] as Array<Record<string, unknown>>,
   notes: [] as Array<{ id: string; note_date: string; text: string }>,
   rpcCalls: [] as string[],
+  failProduction: false,
 }));
 
 vi.mock("next/navigation", async () => {
@@ -84,7 +85,7 @@ const supabase = {
     if (name === "ops_events_in_range") return { data: env.events, error: null };
     if (name === "ops_people") return { data: PEOPLE, error: null };
     if (name === "ops_open_orders") return { data: [{ order_id: "9", order_name: "#1009", status: "picked", is_flagged: false, placed_at: "2026-12-05T15:00:00Z" }], error: null };
-    if (name === "ops_production_context") return { data: [], error: null };
+    if (name === "ops_production_context") return env.failProduction ? { data: null, error: { message: "structure of query does not match function result type" } } : { data: [], error: null };
     if (name === "ops_order_context")
       return {
         data: (args.p_order_ids as string[]).map((id) => ({ order_id: id, order_name: `#100${id}`, placed_at: "2026-12-04T13:00:00Z", line_count: 1, unit_count: 2, carrier: "USPS", service: "GroundAdvantage", shipping_charged: null })),
@@ -138,6 +139,7 @@ beforeEach(() => {
   env.events = fixtureEvents();
   env.notes = [{ id: "n0", note_date: "2026-12-05", text: "New packing table" }];
   env.rpcCalls = [];
+  env.failProduction = false;
   localStorage.clear();
 });
 afterEach(() => {
@@ -233,6 +235,14 @@ describe("filter bar", () => {
     expect(host.querySelector('[role="listbox"]')!.getAttribute("aria-multiselectable")).toBe("true");
     await key(input, "Escape");
     expect(host.querySelector('[role="listbox"]')).toBeNull();
+  });
+  it("lists every active account even when another part fails to load, and says which part failed", async () => {
+    env.failProduction = true;
+    await renderPage();
+    expect(host.querySelector('[data-testid="empty-state"]')!.textContent).toContain("Couldn't load Ops Metrics: production: structure of query");
+    await act(async () => host.querySelector<HTMLInputElement>('[role="combobox"]')!.focus());
+    await flush();
+    expect([...host.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual(["Avery Test", "Blake Test"]);
   });
   it("deactivated people with events in the range are listed as (inactive)", async () => {
     env.events = [...fixtureEvents(), ev("order_opened", "3", "2026-12-08T15:00:00Z", OLD)];
