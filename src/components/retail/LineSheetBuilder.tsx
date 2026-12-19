@@ -2,8 +2,10 @@
 
 /**
  * Line sheet builder (Admin only): business, who it's for, price basis,
- * up to 60 products (descriptions and photos from the Marketing Hub
- * profiles), terms and contact. Preview PDF, Save, and Save & Download.
+ * up to 60 products, terms and contact. Preview PDF, Save, and Save &
+ * Download. Photos and descriptions come live from Marketing Hub >
+ * Products; a line can override either for this sheet only, with "Reset to
+ * product default" to go back.
  */
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -31,6 +33,8 @@ type Line = {
   wholesale_price: string;
   msrp: string;
   photo_asset_id: string | null;
+  description_override: boolean;
+  photo_override: boolean;
 };
 const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 let seq = 0;
@@ -70,6 +74,9 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
       wholesale_price: str(l.wholesale_price),
       msrp: str(l.msrp),
       photo_asset_id: l.photo_asset_id,
+      // Lines saved before overrides existed are not overrides: they show the product's current content.
+      description_override: !!l.description_override,
+      photo_override: !!l.photo_override,
     })),
   );
   const [termsTouched, setTermsTouched] = useState(!!sheet);
@@ -132,15 +139,16 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
       .map((id) => data.products.find((p) => p.id === id))
       .filter((p): p is RetailProduct => !!p)
       .map((p) => {
-        const m = marketing.get(p.id);
         return {
           key: key(),
           product_id: p.id,
           name: p.name,
-          description: m?.description ?? "",
+          description: "",
           size_text: "",
           case_pack_text: "",
-          photo_asset_id: m?.photo_asset_id ?? null,
+          photo_asset_id: null,
+          description_override: false,
+          photo_override: false,
           ...pricesFor(p, v.price_basis, v.retailer_id, v.standard_wholesale_percent),
         };
       });
@@ -162,7 +170,15 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
     refresh_prices: refresh,
     lines: lines.map(({ key: _k, ...l }) => {
       void _k;
-      return l;
+      // Only overrides are stored; everything else is read from the product when the PDF is made.
+      if (!l.product_id) return l;
+      return {
+        ...l,
+        description: l.description_override ? l.description : "",
+        photo_asset_id: l.photo_override ? l.photo_asset_id : null,
+        description_override: l.description_override && !!l.description.trim(),
+        photo_override: l.photo_override && !!l.photo_asset_id,
+      };
     }),
   });
   const fail = (e: unknown) => {
@@ -195,7 +211,20 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
     }
   };
 
-  const risky = [...new Set(lines.flatMap((l) => scanText(l.description, data.riskyWords).map((m) => m.phrase)))];
+  /** What the line prints: its override, or the product's current description and photo. */
+  const shown = (l: Line) => {
+    const m = l.product_id ? marketing.get(l.product_id) : undefined;
+    const ownDesc = !l.product_id || (l.description_override && !!l.description.trim());
+    const ownPhoto = !l.product_id || (l.photo_override && !!l.photo_asset_id);
+    return {
+      description: ownDesc ? l.description : m?.description ?? "",
+      descriptionFromProduct: !ownDesc,
+      photoId: ownPhoto ? l.photo_asset_id : m?.photo_asset_id ?? null,
+      photoFromProduct: !ownPhoto,
+    };
+  };
+  const photoChoices = data.marketing.filter((m) => m.photo_asset_id);
+  const risky = [...new Set(lines.flatMap((l) => scanText(shown(l).description, data.riskyWords).map((m) => m.phrase)))];
   const retailer = data.retailers.find((r) => r.id === v.retailer_id);
   return (
     <div className="space-y-4 text-fg">
@@ -253,7 +282,8 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
           <ol className="space-y-2" data-testid="ls-lines">
             {lines.map((l, i) => {
               const margin = marginPercent(l.wholesale_price, l.msrp);
-              const photo = data.marketing.find((m) => m.photo_asset_id === l.photo_asset_id);
+              const sh = shown(l);
+              const photo = data.marketing.find((m) => m.photo_asset_id === sh.photoId);
               return (
                 <li key={l.key} className="rounded-md border border-line p-3">
                   <div className="flex flex-wrap items-start gap-3">
@@ -262,12 +292,51 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
                       <div className="sm:col-span-2"><TextField name={`ln-${l.key}-name`} label="Name" value={l.name} onChange={(x) => setLine(l.key, { name: x })} error={errors[`lines.${i}.name`]} /></div>
                       <TextField name={`ln-${l.key}-size`} label="Size" value={l.size_text} onChange={(x) => setLine(l.key, { size_text: x })} placeholder="e.g. 4 oz" error={errors[`lines.${i}.size_text`]} />
                       <TextField name={`ln-${l.key}-case`} label="Case pack" value={l.case_pack_text} onChange={(x) => setLine(l.key, { case_pack_text: x })} placeholder="e.g. 12 per case" error={errors[`lines.${i}.case_pack_text`]} />
-                      <div className="sm:col-span-4"><TextArea name={`ln-${l.key}-desc`} label={`Description (${l.description.length}/500)`} value={l.description} onChange={(x) => setLine(l.key, { description: x })} rows={2} error={errors[`lines.${i}.description`]} /></div>
+                      <div className="sm:col-span-4">
+                        <TextArea
+                          name={`ln-${l.key}-desc`}
+                          label={`Description (${sh.description.length}/500)${l.product_id ? (sh.descriptionFromProduct ? " · from Marketing Hub" : " · this sheet only") : ""}`}
+                          value={sh.description}
+                          onChange={(x) => setLine(l.key, { description: x, description_override: true })}
+                          rows={2}
+                          hint={l.product_id && !sh.description ? "No description in Marketing Hub > Products yet." : undefined}
+                          error={errors[`lines.${i}.description`]}
+                        />
+                        {l.product_id && l.description_override && (
+                          <button type="button" className="mt-1 text-xs underline" onClick={() => setLine(l.key, { description: "", description_override: false })} data-testid={`ln-${i}-desc-reset`}>
+                            Reset to product default
+                          </button>
+                        )}
+                      </div>
                       <TextField name={`ln-${l.key}-w`} label="Wholesale" value={l.wholesale_price} onChange={(x) => setLine(l.key, { wholesale_price: x })} inputMode="decimal" placeholder={v.price_basis === "retailer" ? NO_PRICE_TEXT : ""} hint={l.wholesale_price ? formatUnitPrice(l.wholesale_price) : undefined} error={errors[`lines.${i}.wholesale_price`]} />
                       <TextField name={`ln-${l.key}-m`} label="MSRP" value={l.msrp} onChange={(x) => setLine(l.key, { msrp: x })} inputMode="decimal" placeholder={v.price_basis === "retailer" ? NO_PRICE_TEXT : ""} error={errors[`lines.${i}.msrp`]} />
                       <div className="text-xs sm:col-span-2">
                         <p>Margin: {margin ?? "—"}</p>
-                        <p>Photo: {l.photo_asset_id ? photo?.photo_title ?? "Saved photo" : "None (a placeholder prints)"}{l.photo_asset_id && <button type="button" className="ml-2 underline" onClick={() => setLine(l.key, { photo_asset_id: null })}>Remove</button>}</p>
+                        <p data-testid={`ln-${i}-photo`}>
+                          Photo: {sh.photoId ? `${photo?.photo_title ?? "Saved photo"}${l.product_id ? (sh.photoFromProduct ? " (from Marketing Hub)" : " (this sheet only)") : ""}` : "None yet: add one in Marketing Hub > Products"}
+                        </p>
+                        {l.product_id && photoChoices.length > 0 && (
+                          <label className="mt-1 block">
+                            <span className="sr-only">Photo for {l.name}</span>
+                            <select
+                              className={input}
+                              value={l.photo_override && l.photo_asset_id ? l.photo_asset_id : ""}
+                              onChange={(e) => setLine(l.key, e.target.value ? { photo_asset_id: e.target.value, photo_override: true } : { photo_asset_id: null, photo_override: false })}
+                            >
+                              <option value="">Product photo (default)</option>
+                              {photoChoices.map((m) => (
+                                <option key={m.photo_asset_id!} value={m.photo_asset_id!}>
+                                  {m.photo_title ?? "Photo"}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        {l.product_id && l.photo_override && (
+                          <button type="button" className="mt-1 underline" onClick={() => setLine(l.key, { photo_asset_id: null, photo_override: false })} data-testid={`ln-${i}-photo-reset`}>
+                            Reset to product default
+                          </button>
+                        )}
                       </div>
                     </div>
                     <div className="flex flex-col gap-1">

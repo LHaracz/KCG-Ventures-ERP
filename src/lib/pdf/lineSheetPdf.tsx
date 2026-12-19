@@ -13,7 +13,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import { mixWithWhite, pickReadableTextColor } from "@/lib/colorContrast";
 import { formatLongDate, formatUnitPrice } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
-import { LS, NO_PRICE_TEXT, marginPercent, paginateLineSheet, preparedForText, productColumnWidth, type LineSheetLine, type LineSheetWithLines } from "@/lib/retail/lineSheets";
+import { LS, NO_PRICE_TEXT, marginPercent, paginateLineSheet, pdfDescription, preparedForText, productColumnWidth, type LineSheetLine, type LineSheetWithLines } from "@/lib/retail/lineSheets";
 import { breakable, registerInvoiceFonts } from "./invoicePdf";
 
 const W = LS.contentW;
@@ -109,6 +109,8 @@ function Row({ s, line, photo, zebra, p }: { s: LineSheetWithLines; line: LineSh
   const noPrice = s.price_basis === "retailer";
   const price = (v: LineSheetLine["wholesale_price"]) => (v === null || v === undefined || v === "" ? (noPrice ? NO_PRICE_TEXT : "—") : formatUnitPrice(v));
   const margin = marginPercent(line.wholesale_price, line.msrp);
+  // At most 4 wrapped lines, ending with "…"; the row height uses the same text.
+  const desc = pdfDescription(line.description, s.show_margin);
   return (
     <View style={{ flexDirection: "row", backgroundColor: zebra ? p.tint : "#ffffff", borderBottomWidth: 0.5, borderBottomColor: "#ececee", paddingVertical: LS.rowPad / 2 }} wrap={false}>
       <View style={{ width: PHOTO_COL, paddingHorizontal: 5 }}>
@@ -123,7 +125,7 @@ function Row({ s, line, photo, zebra, p }: { s: LineSheetWithLines; line: LineSh
       </View>
       <View style={{ width: w, paddingHorizontal: 5 }}>
         <Text style={{ fontSize: 9.5, fontWeight: 700 }}>{breakable(line.name, w - 10, 9.5)}</Text>
-        {line.description ? <Text style={{ fontSize: 8, marginTop: 2 }}>{breakable(line.description, w - 10, 8)}</Text> : null}
+        {desc ? <Text style={{ fontSize: 8, marginTop: 2 }}>{breakable(desc, w - 10, 8)}</Text> : null}
         {meta ? <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 2 }}>{breakable(meta, w - 10, 7.5)}</Text> : null}
       </View>
       <Text style={{ ...cell, paddingVertical: 0, width: PRICE_COL, textAlign: "right", fontSize: line.wholesale_price === null && noPrice ? 7.5 : 9.5, fontWeight: 700 }}>{price(line.wholesale_price)}</Text>

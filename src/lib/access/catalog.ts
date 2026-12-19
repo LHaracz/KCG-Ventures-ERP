@@ -363,6 +363,7 @@ export const API_RULES: Record<string, Rule> = {
   "/api/retail/line-sheets/[sheetId]/duplicate": ADMIN,
   "/api/retail/line-sheets/[sheetId]/delete": ADMIN,
   "/api/retail/line-sheets/[sheetId]/pdf": ADMIN,
+  "/api/retail/line-sheets/[sheetId]/check": ADMIN, // pre-flight (photos and descriptions), same access as the PDF
 
   "/api/fulfillments": F("fulfillment.orders"),
   "/api/fulfillments/flagged": F("fulfillment.orders"),

@@ -200,12 +200,13 @@ describe("Retail access rules", () => {
       ].sort(),
     );
     for (const p of pages) expect(PAGE_RULES[p], p).toEqual({ kind: "admin" });
-    expect(apis.length).toBe(21); // 15 Retail + 6 line sheet routes
+    expect(apis.length).toBe(22); // 15 Retail + 7 line sheet routes (pre-flight check added)
     for (const a of apis) expect(API_RULES[a], a).toEqual({ kind: "admin" });
     expect(Object.keys(API_RULES).filter((k) => k.startsWith("/api/retail")).sort()).toEqual([...apis].sort());
     expect(apiRule("/api/retail/invoices/123e4567-e89b-42d3-a456-426614174000/pdf")).toEqual({ kind: "admin" });
     expect(pageRule("/fulfillment/retail/invoices/123e4567-e89b-42d3-a456-426614174000/edit")).toEqual({ kind: "admin" });
     expect(apiRule("/api/retail/line-sheets/123e4567-e89b-42d3-a456-426614174000/pdf")).toEqual({ kind: "admin" });
+    expect(apiRule("/api/retail/line-sheets/123e4567-e89b-42d3-a456-426614174000/check")).toEqual({ kind: "admin" });
     expect(pageRule("/fulfillment/retail/line-sheets/123e4567-e89b-42d3-a456-426614174000/edit")).toEqual({ kind: "admin" });
   });
 

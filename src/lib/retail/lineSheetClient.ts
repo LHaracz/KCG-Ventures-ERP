@@ -4,7 +4,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import { RetailApiError, type FieldErrors } from "./client";
 import type { LineSheetBuilderData, LineSheetListRow } from "./lineSheetService";
-import type { LineSheetWithLines } from "./lineSheets";
+import type { LineSheetPreflight, LineSheetWithLines } from "./lineSheets";
 
 async function req(path: string, body?: unknown): Promise<Response> {
   const { data } = await supabase.auth.getSession();
@@ -30,5 +30,6 @@ export const createLineSheetApi = (sheet: unknown) => json<{ id: string }>(B, sh
 export const updateLineSheetApi = (id: string, sheet: unknown) => json<{ id: string }>(`${B}/${enc(id)}`, sheet);
 export const duplicateLineSheetApi = (id: string) => json<{ id: string }>(`${B}/${enc(id)}/duplicate`, {});
 export const deleteLineSheetApi = (id: string, restore = false) => json<{ ok: true }>(`${B}/${enc(id)}/delete`, restore ? { restore: true } : {});
+export const fetchLineSheetCheck = (id: string) => json<LineSheetPreflight>(`${B}/${enc(id)}/check`);
 export const lineSheetPdfBlob = async (id: string, inline: boolean) => (await req(`${B}/${enc(id)}/pdf${inline ? "?disposition=inline" : ""}`)).blob();
 export const lineSheetPreviewBlob = async (sheet: unknown, existingId: string | null) => (await req(`${B}/preview`, { sheet, existing_id: existingId })).blob();

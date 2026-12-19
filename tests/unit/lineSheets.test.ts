@@ -144,7 +144,8 @@ describe("page layout", () => {
 describe("PDF", () => {
   it("renders photos, placeholders and several pages", async () => {
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
-    const photo = await photoDataUri(new Uint8Array(png), "image/png");
+    const r = await photoDataUri(new Uint8Array(png));
+    const photo = "uri" in r ? r.uri : null;
     expect(photo).toMatch(/^data:image\/(png|jpeg);base64,/);
     const s = sampleSheet({ show_margin: true }, 40, true);
     s.lines[0].photo_asset_id = "33333333-3333-4333-8333-333333333333";
@@ -153,7 +154,7 @@ describe("PDF", () => {
     const pages = (buf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
     expect(pages).toBe(paginateLineSheet(s, s.lines, "Store A").length);
   }, 60_000);
-  it("an unreadable photo gives the placeholder (null), never an error", async () => {
-    expect(await photoDataUri(new TextEncoder().encode("not an image"), "image/webp")).toBeNull();
+  it("an unreadable photo is reported as unsupported, never an error", async () => {
+    expect(await photoDataUri(new TextEncoder().encode("not an image"))).toEqual({ problem: "unsupported", format: "unknown" });
   });
 });

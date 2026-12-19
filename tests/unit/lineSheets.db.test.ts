@@ -64,7 +64,7 @@ beforeEach(async () => {
     alter table products add column if not exists deleted_at timestamptz;
     alter table products add column if not exists is_microgreen boolean default false;
   `);
-  for (const f of ["formulation.sql", "procurement_suppliers.sql", "retail_invoices.sql", "marketing_sales.sql"]) await pg.exec(migration(f));
+  for (const f of ["formulation.sql", "procurement_suppliers.sql", "retail_invoices.sql", "marketing_sales.sql", "line_sheet_live_product_content.sql"]) await pg.exec(migration(f));
   db = pgliteSupabase(pg) as unknown as LsDb;
   biz = (await q<{ id: string }>(`select id from company_profiles where display_name = 'BotanIQals'`))[0].id;
   mini = (await q<{ id: string }>(`select id from company_profiles where display_name = 'MiniLeaf'`))[0].id;
@@ -138,7 +138,7 @@ describe("line sheets", () => {
     await q(`insert into marketing_product_profiles (formulation_product_id, short_description) values ($1, 'Fresh mint')`, [fp]);
     const b = await loadLineSheetBuilder(db);
     expect(b.prices).toHaveLength(1);
-    expect(b.marketing).toEqual([{ product_id: prodA, description: "Fresh mint", photo_asset_id: null, photo_title: null }]);
+    expect(b.marketing).toEqual([{ product_id: prodA, formulation_product_id: fp, description: "Fresh mint", photo_asset_id: null, photo_title: null }]);
     expect(b.riskyWords.length).toBeGreaterThan(10);
   });
 });

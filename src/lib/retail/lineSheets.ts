@@ -3,6 +3,8 @@
  * name and the PDF page layout. A line sheet keeps its own copy of the
  * business letterhead and every line's prices from when it was saved;
  * "Refresh prices" in the builder replaces them with the current ones.
+ * Photos and descriptions are NOT kept: they come live from the product's
+ * Marketing Hub profile each time, unless a line has its own override.
  */
 import Decimal from "decimal.js";
 import { safeFilenamePart } from "./snapshots";
@@ -22,6 +24,10 @@ export type LineSheetLineInput = {
   wholesale_price: string;
   msrp: string;
   photo_asset_id: string | null;
+  /** True when this line's description replaces the product's own. */
+  description_override?: boolean;
+  /** True when this line's photo replaces the product's own. */
+  photo_override?: boolean;
 };
 
 export type LineSheetLine = {
@@ -34,6 +40,8 @@ export type LineSheetLine = {
   wholesale_price: string | number | null;
   msrp: string | number | null;
   photo_asset_id: string | null;
+  description_override?: boolean;
+  photo_override?: boolean;
 };
 
 export type LineSheetCompany = {
@@ -188,6 +196,9 @@ export function validateLineSheet(raw: Record<string, unknown>): { ok: true; val
     };
     const product_id = str(l.product_id) || null;
     const photo_asset_id = str(l.photo_asset_id) || null;
+    // An override needs a value: a blank one falls back to the product. Older
+    // callers that send no flag mean their value as an override.
+    const flag = (f: unknown, value: unknown) => (f === undefined ? !!value : f === true && !!value);
     if ((product_id && !UUID.test(product_id)) || (photo_asset_id && !UUID.test(photo_asset_id))) errors[k("name")] = "Unknown product or photo.";
     return {
       line_number: i + 1,
@@ -199,6 +210,8 @@ export function validateLineSheet(raw: Record<string, unknown>): { ok: true; val
       wholesale_price: price("wholesale_price"),
       msrp: price("msrp"),
       photo_asset_id,
+      description_override: product_id ? flag(l.description_override, description) : false,
+      photo_override: product_id ? flag(l.photo_override, photo_asset_id) : false,
     };
   });
   if (Object.keys(errors).length) return { ok: false, errors };
@@ -228,10 +241,41 @@ export function productColumnWidth(showMargin: boolean): number {
   return LS.contentW - (LS.photo + 12) - 80 - 72 - (showMargin ? 56 : 0);
 }
 
+/** Description lines printed under the product name before "…". */
+export const DESCRIPTION_MAX_LINES = 4;
+
+/** Cuts text to at most maxLines wrapped lines (same estimate as wrapCount), ending with "…" when cut. */
+export function truncateToLines(text: string | null | undefined, width: number, fontSize: number, maxLines = DESCRIPTION_MAX_LINES): string {
+  const t = (text ?? "").trim();
+  if (!t) return "";
+  const perLine = Math.max(4, Math.floor(width / (fontSize * LS.avgChar)));
+  const parts = t.split("\n");
+  const out: string[] = [];
+  let used = 0;
+  for (const part of parts) {
+    const need = Math.max(1, Math.ceil(part.length / perLine));
+    if (used + need <= maxLines) {
+      out.push(part);
+      used += need;
+      continue;
+    }
+    const left = maxLines - used;
+    if (left > 0) out.push(`${part.slice(0, left * perLine - 1).trimEnd()}…`);
+    else out[out.length - 1] = `${out[out.length - 1].replace(/…$/, "").slice(0, perLine - 1).trimEnd()}…`;
+    return out.join("\n");
+  }
+  return out.join("\n");
+}
+
+/** The description as the PDF prints it (wrapped estimate, at most 4 lines). */
+export const pdfDescription = (description: string | null | undefined, showMargin: boolean) =>
+  truncateToLines(description, productColumnWidth(showMargin) - 10, 8);
+
 export function lineRowHeight(l: Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">, showMargin: boolean): number {
   const w = productColumnWidth(showMargin) - 10;
   const meta = [l.size_text, l.case_pack_text ? `Case pack: ${l.case_pack_text}` : null].filter(Boolean).join(" · ");
-  const textH = wrapCount(l.name, w, 9.5) * 12.5 + (l.description ? wrapCount(l.description, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
+  const desc = pdfDescription(l.description, showMargin);
+  const textH = wrapCount(l.name, w, 9.5) * 12.5 + (desc ? wrapCount(desc, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
   return Math.max(LS.photo, textH) + LS.rowPad;
 }
 
@@ -291,3 +335,114 @@ export function paginateLineSheet<T extends Pick<LineSheetLine, "name" | "descri
   }
   return pages.map((p, i) => ({ first: i === 0, rows: p.rows, tail: i === pages.length - 1 }));
 }
+
+// ---- Live product content ------------------------------------------------------------------------
+/** A product's own photo and description, from its Marketing Hub profile. */
+export type ProductContent = {
+  product_id: string;
+  formulation_product_id: string | null;
+  description: string | null;
+  photo_asset_id: string | null;
+  photo_title: string | null;
+};
+
+export type ResolvedLineContent = {
+  description: string | null;
+  photo_asset_id: string | null;
+  descriptionSource: "override" | "product" | "line" | "none";
+  photoSource: "override" | "product" | "line" | "none";
+};
+
+const blank = (v: string | null | undefined) => !v || !v.trim();
+
+/**
+ * What a line prints: the line's own value when it is an override (or the
+ * line has no product), otherwise the product's current value. A blank
+ * override falls back to the product.
+ */
+export function resolveLineContent(line: Pick<LineSheetLine, "product_id" | "description" | "photo_asset_id" | "description_override" | "photo_override">, product: ProductContent | null | undefined): ResolvedLineContent {
+  if (!line.product_id) {
+    return {
+      description: blank(line.description) ? null : line.description!.trim(),
+      photo_asset_id: line.photo_asset_id ?? null,
+      descriptionSource: blank(line.description) ? "none" : "line",
+      photoSource: line.photo_asset_id ? "line" : "none",
+    };
+  }
+  const ownDesc = line.description_override === true && !blank(line.description);
+  const ownPhoto = line.photo_override === true && !!line.photo_asset_id;
+  const pDesc = blank(product?.description) ? null : product!.description!.trim();
+  const pPhoto = product?.photo_asset_id ?? null;
+  return {
+    description: ownDesc ? line.description!.trim() : pDesc,
+    photo_asset_id: ownPhoto ? line.photo_asset_id : pPhoto,
+    descriptionSource: ownDesc ? "override" : pDesc ? "product" : "none",
+    photoSource: ownPhoto ? "override" : pPhoto ? "product" : "none",
+  };
+}
+
+/** Lines with the photo and description they print now. */
+export function withLiveContent<T extends LineSheetLine>(lines: readonly T[], products: ReadonlyMap<string, ProductContent>): T[] {
+  return lines.map((l) => {
+    const r = resolveLineContent(l, l.product_id ? products.get(l.product_id) : null);
+    return { ...l, description: r.description, photo_asset_id: r.photo_asset_id };
+  });
+}
+
+/** The line as copied by Duplicate: same overrides, nothing frozen from the product. */
+export function copyLine<T extends LineSheetLine>(l: T): T {
+  if (!l.product_id) return { ...l };
+  return {
+    ...l,
+    description: l.description_override ? l.description : null,
+    photo_asset_id: l.photo_override ? l.photo_asset_id : null,
+    description_override: !!l.description_override,
+    photo_override: !!l.photo_override,
+  };
+}
+
+export type PreflightItem = { line_number: number; name: string; product_id: string | null; formulation_product_id: string | null };
+export type PhotoProblem = PreflightItem & { reason: "unsupported" | "failed"; format: ImageFormat | null };
+export type LineSheetPreflight = { missingPhoto: PreflightItem[]; missingDescription: PreflightItem[]; photoProblems: PhotoProblem[] };
+
+/** Lines that will print without a photo or a description. */
+export function preflight(lines: readonly LineSheetLine[], products: ReadonlyMap<string, ProductContent>, photoProblems: PhotoProblem[] = []): LineSheetPreflight {
+  const out: LineSheetPreflight = { missingPhoto: [], missingDescription: [], photoProblems };
+  for (const l of lines) {
+    const p = l.product_id ? products.get(l.product_id) : undefined;
+    const r = resolveLineContent(l, p);
+    const item = { line_number: l.line_number, name: l.name, product_id: l.product_id, formulation_product_id: p?.formulation_product_id ?? null };
+    if (!r.photo_asset_id) out.missingPhoto.push(item);
+    if (!r.description) out.missingDescription.push(item);
+  }
+  return out;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "2 products have no photo, 1 has no description" (empty when nothing is missing). */
+export function preflightSummary(p: LineSheetPreflight): string {
+  const parts: string[] = [];
+  if (p.missingPhoto.length) parts.push(`${plural(p.missingPhoto.length, "product has", "products have")} no photo`);
+  if (p.missingDescription.length) parts.push(`${p.missingPhoto.length ? `${p.missingDescription.length} ${p.missingDescription.length === 1 ? "has" : "have"}` : plural(p.missingDescription.length, "product has", "products have")} no description`);
+  if (p.photoProblems.length) parts.push(`${plural(p.photoProblems.length, "photo", "photos")} couldn't be used`);
+  return parts.join(", ");
+}
+
+// ---- Photo formats -------------------------------------------------------------------------------
+export type ImageFormat = "jpeg" | "png" | "webp" | "gif" | "heic" | "unknown";
+
+/** The image format from the file's first bytes (not the stored mime type). */
+export function imageFormatOf(bytes: Uint8Array): ImageFormat {
+  const b = bytes;
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
+  if (b.length >= 8 && b[0] === 0x89 && ascii(1, 4) === "PNG") return "png";
+  if (b.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "webp";
+  if (b.length >= 6 && (ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a")) return "gif";
+  if (b.length >= 12 && ascii(4, 8) === "ftyp" && /^(heic|heix|hevc|heim|heis|mif1|msf1|avif)$/.test(ascii(8, 12))) return "heic";
+  return "unknown";
+}
+
+/** The PDF library embeds JPEG and PNG; other formats need converting first. */
+export const PDF_NATIVE_FORMATS: ReadonlySet<ImageFormat> = new Set(["jpeg", "png"]);
+export const PHOTO_FORMAT_LABEL: Record<ImageFormat, string> = { jpeg: "JPG", png: "PNG", webp: "WebP", gif: "GIF", heic: "HEIC", unknown: "an unknown format" };

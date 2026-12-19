@@ -7,9 +7,10 @@ import { useParams, useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
 import { BackToRetail, Badge, btn, btnPrimary, errorBox, infoBox } from "@/components/retail/RetailUi";
+import { LineSheetPreflightPanel } from "@/components/retail/LineSheetPreflight";
 import { saveBlob } from "@/lib/retail/client";
-import { duplicateLineSheetApi, fetchLineSheet, lineSheetPdfBlob } from "@/lib/retail/lineSheetClient";
-import { lineSheetFilename, type LineSheetWithLines } from "@/lib/retail/lineSheets";
+import { duplicateLineSheetApi, fetchLineSheet, fetchLineSheetCheck, lineSheetPdfBlob } from "@/lib/retail/lineSheetClient";
+import { lineSheetFilename, type LineSheetPreflight, type LineSheetWithLines } from "@/lib/retail/lineSheets";
 import { formatLongDate } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
 
@@ -33,6 +34,18 @@ function Inner() {
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [check, setCheck] = useState<LineSheetPreflight | null>(null);
+  // Pre-flight: a warning only, never blocks the download.
+  useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    void fetchLineSheetCheck(id)
+      .then((c) => !cancelled && setCheck(c))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [user, id]);
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
@@ -84,7 +97,8 @@ function Inner() {
               </div>
             )}
           </div>
-          <p className={infoBox}>The PDF uses the prices and letterhead saved with this line sheet. Edit it and choose Refresh prices to update them.</p>
+          <p className={infoBox}>The PDF uses the prices and letterhead saved with this line sheet (edit it and choose Refresh prices to update them). Photos and descriptions come from Marketing Hub &gt; Products each time.</p>
+          {check && <LineSheetPreflightPanel check={check} />}
           <div className="h-[80vh] overflow-hidden rounded-md border border-line bg-surface-strong">{pdfUrl ? <PdfViewer fileUrl={pdfUrl} /> : <p className="p-4 text-xs text-fg">Loading PDF…</p>}</div>
         </>
       )}

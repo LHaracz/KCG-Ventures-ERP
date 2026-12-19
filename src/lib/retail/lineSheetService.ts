@@ -2,8 +2,10 @@
  * Line sheets (Admin only; the routes check). Server code with the service
  * role. A saved line sheet keeps a copy of the business letterhead and each
  * line's prices; they change only when the builder asks to refresh them.
- * Photos come from the private marketing-assets bucket and are read on the
- * server only.
+ * Photos and descriptions are read live from each product's Marketing Hub
+ * profile when the PDF is made (a line may override them). Photos come from
+ * the private marketing-assets bucket through short-lived signed URLs, on
+ * the server only.
  */
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
@@ -11,7 +13,22 @@ import { downloadCompanyLogoBytes } from "@/lib/companyLogoStorage";
 import { LineSheetPdfDocument } from "@/lib/pdf/lineSheetPdf";
 import { loadRetailBootstrap, RetailError, type RetailBootstrap } from "./service";
 import { BUSINESS_COLUMNS, type Business } from "./types";
-import { validateLineSheet, type LineSheet, type LineSheetCompany, type LineSheetLine, type LineSheetWithLines } from "./lineSheets";
+import {
+  copyLine,
+  imageFormatOf,
+  PDF_NATIVE_FORMATS,
+  preflight,
+  validateLineSheet,
+  withLiveContent,
+  type ImageFormat,
+  type LineSheet,
+  type LineSheetCompany,
+  type LineSheetLine,
+  type LineSheetPreflight,
+  type LineSheetWithLines,
+  type PhotoProblem,
+  type ProductContent,
+} from "./lineSheets";
 
 // The retail Db type has no storage; line sheets also read photos.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,7 +36,7 @@ export type LsDb = any;
 
 const SHEET_COLUMNS =
   "id, name, company_profile_id, retailer_id, prepared_for, price_basis, standard_wholesale_percent, show_margin, minimum_order_text, lead_time_text, payment_terms_text, contact_name, contact_email, contact_phone, notes, company_snapshot, prices_saved_at, created_by_name, deleted_at, last_downloaded_at, created_at, updated_at";
-const LINE_COLUMNS = "line_number, product_id, name, description, size_text, case_pack_text, wholesale_price, msrp, photo_asset_id";
+const LINE_COLUMNS = "line_number, product_id, name, description, size_text, case_pack_text, wholesale_price, msrp, photo_asset_id, description_override, photo_override";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function fail(error: { message?: string } | null, message: string): never {
@@ -51,38 +68,53 @@ export function companySnapshot(b: Business): LineSheetCompany {
   };
 }
 
-export type ProductMarketing = { product_id: string; description: string | null; photo_asset_id: string | null; photo_title: string | null };
+export type ProductMarketing = ProductContent;
 export type LineSheetBuilderData = RetailBootstrap & {
   prices: Array<{ retailer_id: string; product_id: string; wholesale_price: string | number | null; msrp: string | number | null }>;
   marketing: ProductMarketing[];
   riskyWords: string[];
 };
 
-/** Everything the builder needs: retail data, every price list, marketing copy and primary photos by product. */
-export async function loadLineSheetBuilder(db: LsDb): Promise<LineSheetBuilderData> {
-  const [boot, prices, fps, profiles, assets, words] = await Promise.all([
-    loadRetailBootstrap(db),
-    db.from("retailer_prices").select("retailer_id, product_id, wholesale_price, msrp"),
+/**
+ * Each product's current photo and description from Marketing Hub > Products
+ * (the profile's primary photo and short description, or tagline). Products
+ * link to Marketing Hub through their Formulation product.
+ */
+export async function loadProductContent(db: LsDb): Promise<Map<string, ProductContent>> {
+  const [fps, profiles, assets] = await Promise.all([
     db.from("formulation_products").select("id, product_id, deleted_at"),
     db.from("marketing_product_profiles").select("formulation_product_id, short_description, tagline, primary_asset_id"),
     db.from("marketing_assets").select("id, title, status, source, mime_type"),
+  ]);
+  for (const r of [fps, profiles, assets]) if (r.error) fail(r.error, "Could not load product photos and descriptions.");
+  const assetById = new Map((assets.data ?? []).map((a: { id: string }) => [a.id, a]));
+  const out = new Map<string, ProductContent>();
+  for (const fp of (fps.data ?? []) as Array<{ id: string; product_id: string | null; deleted_at: string | null }>) {
+    if (!fp.product_id || fp.deleted_at || out.has(fp.product_id)) continue;
+    const prof = (profiles.data ?? []).find((p: { formulation_product_id: string }) => p.formulation_product_id === fp.id) as
+      | { short_description: string | null; tagline: string | null; primary_asset_id: string | null }
+      | undefined;
+    const a = prof?.primary_asset_id ? (assetById.get(prof.primary_asset_id) as { id: string; title: string; status: string; source: string; mime_type: string | null } | undefined) : undefined;
+    const usable = a && a.status !== "archived" && a.source === "upload" && (a.mime_type ?? "").startsWith("image/");
+    const desc = prof?.short_description?.trim() || prof?.tagline?.trim() || null;
+    out.set(fp.product_id, { product_id: fp.product_id, formulation_product_id: fp.id, description: desc, photo_asset_id: usable ? a!.id : null, photo_title: usable ? a!.title : null });
+  }
+  return out;
+}
+
+/** Everything the builder needs: retail data, every price list, marketing copy and primary photos by product. */
+export async function loadLineSheetBuilder(db: LsDb): Promise<LineSheetBuilderData> {
+  const [boot, prices, content, words] = await Promise.all([
+    loadRetailBootstrap(db),
+    db.from("retailer_prices").select("retailer_id, product_id, wholesale_price, msrp"),
+    loadProductContent(db),
     db.from("risky_words").select("phrase, archived_at"),
   ]);
-  for (const r of [prices, fps, profiles, assets, words]) if (r.error) fail(r.error, "Could not load line sheet data.");
-  const assetById = new Map((assets.data ?? []).map((a: { id: string }) => [a.id, a]));
-  const marketing: ProductMarketing[] = [];
-  for (const fp of (fps.data ?? []) as Array<{ id: string; product_id: string | null; deleted_at: string | null }>) {
-    if (!fp.product_id || fp.deleted_at) continue;
-    const prof = (profiles.data ?? []).find((p: { formulation_product_id: string }) => p.formulation_product_id === fp.id);
-    if (!prof) continue;
-    const a = prof.primary_asset_id ? (assetById.get(prof.primary_asset_id) as { id: string; title: string; status: string; source: string; mime_type: string | null } | undefined) : undefined;
-    const usable = a && a.status !== "archived" && a.source === "upload" && (a.mime_type ?? "").startsWith("image/");
-    marketing.push({ product_id: fp.product_id, description: prof.short_description ?? prof.tagline ?? null, photo_asset_id: usable ? a!.id : null, photo_title: usable ? a!.title : null });
-  }
+  for (const r of [prices, words]) if (r.error) fail(r.error, "Could not load line sheet data.");
   return {
     ...boot,
     prices: prices.data ?? [],
-    marketing,
+    marketing: [...content.values()].filter((m) => m.description || m.photo_asset_id),
     riskyWords: ((words.data ?? []) as Array<{ phrase: string; archived_at: string | null }>).filter((w) => !w.archived_at).map((w) => w.phrase),
   };
 }
@@ -197,7 +229,11 @@ export async function updateLineSheet(db: LsDb, id: unknown, input: Record<strin
   return { id: current.id };
 }
 
-/** A copy with the same products and saved prices (and their date). */
+/**
+ * A copy with the same products, saved prices (and their date) and any
+ * per-line overrides. Photos and descriptions are not frozen: the copy reads
+ * them live from the products like any other line sheet.
+ */
 export async function duplicateLineSheet(db: LsDb, id: unknown, actor: string | null): Promise<{ id: string }> {
   const s = await getLineSheet(db, id);
   const { id: _id, lines, created_at: _c, updated_at: _u, deleted_at: _d, last_downloaded_at: _l, created_by_name: _b, ...rest } = s;
@@ -205,7 +241,7 @@ export async function duplicateLineSheet(db: LsDb, id: unknown, actor: string | 
   const name = `${s.name} (copy)`.slice(0, 200);
   const { data, error } = await db.from("line_sheets").insert({ ...rest, name, created_by_name: actor }).select("id").single();
   if (error) fail(error, "Could not copy the line sheet.");
-  await writeLines(db, data.id, lines.map((l) => ({ ...l })));
+  await writeLines(db, data.id, lines.map((l) => copyLine(l)));
   return { id: data.id };
 }
 
@@ -243,61 +279,119 @@ export async function buildPreviewLineSheet(db: LsDb, input: Record<string, unkn
 
 // ---- PDF ----------------------------------------------------------------------------------------
 const PHOTO_MAX_PX = 800;
+const PHOTO_BUCKET = "marketing-assets";
+const SIGNED_URL_SECONDS = 120;
+const PHOTO_FETCH_MS = 15_000;
 
-/**
- * A photo as a data URI the PDF can embed. With sharp (when installed) the
- * image is turned upright and scaled to at most 800 px and saved as JPEG,
- * which also handles WebP. Without sharp, PNG and JPEG are used as they
- * are and WebP gets the placeholder. Any failure gives the placeholder.
- */
-export async function photoDataUri(bytes: Uint8Array, mime: string): Promise<string | null> {
+type SharpLike = (b: Buffer) => { rotate: () => { resize: (o: object) => { jpeg: (o: object) => { toBuffer: () => Promise<Buffer> } } } };
+let sharpLoader: () => Promise<SharpLike | null> = async () => {
   try {
-    const mod = (await import("sharp")) as unknown as { default: (b: Buffer) => { rotate: () => { resize: (o: object) => { jpeg: (o: object) => { toBuffer: () => Promise<Buffer> } } } } };
-    const out = await mod
-      .default(Buffer.from(bytes))
-      .rotate()
-      .resize({ width: PHOTO_MAX_PX, height: PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 82 })
-      .toBuffer();
-    return `data:image/jpeg;base64,${out.toString("base64")}`;
+    return ((await import("sharp")) as unknown as { default: SharpLike }).default;
   } catch {
-    if (mime === "image/png" || mime === "image/jpeg") return `data:${mime};base64,${Buffer.from(bytes).toString("base64")}`;
     return null;
   }
+};
+/** Tests swap the image library (or remove it) here. */
+export function setSharpLoaderForTests(fn: () => Promise<SharpLike | null>) {
+  sharpLoader = fn;
 }
 
-async function loadPhotos(db: LsDb, lines: LineSheetLine[]): Promise<Record<string, string>> {
+export type PhotoResult = { uri: string } | { problem: "unsupported" | "failed"; format: ImageFormat | null };
+
+/**
+ * A photo as a data URI the PDF can embed: turned upright, at most 800 px,
+ * JPEG. JPG and PNG are used as they are if the image library is missing;
+ * WebP, GIF and HEIC need it, and anything it can't read is "unsupported".
+ */
+export async function photoDataUri(bytes: Uint8Array): Promise<PhotoResult> {
+  const format = imageFormatOf(bytes);
+  const sharp = await sharpLoader();
+  if (sharp) {
+    try {
+      const out = await sharp(Buffer.from(bytes)).rotate().resize({ width: PHOTO_MAX_PX, height: PHOTO_MAX_PX, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
+      return { uri: `data:image/jpeg;base64,${out.toString("base64")}` };
+    } catch {
+      // Falls through: JPG and PNG can still be used as they are.
+    }
+  }
+  if (PDF_NATIVE_FORMATS.has(format)) return { uri: `data:image/${format};base64,${Buffer.from(bytes).toString("base64")}` };
+  return { problem: "unsupported", format };
+}
+
+/**
+ * Loads each photo through a short-lived signed URL (the bucket is private).
+ * A photo that exists but can't be used is reported, with one server
+ * warning naming the product (never "No photo" in silence).
+ */
+export async function loadPhotos(db: LsDb, lines: LineSheetLine[]): Promise<{ photos: Record<string, string>; problems: PhotoProblem[] }> {
   const ids = [...new Set(lines.map((l) => l.photo_asset_id).filter((x): x is string => !!x))];
-  if (!ids.length) return {};
-  const { data } = await db.from("marketing_assets").select("id, file_path, mime_type, source").in("id", ids);
-  const out: Record<string, string> = {};
+  const photos: Record<string, string> = {};
+  const failedAssets = new Map<string, { reason: "unsupported" | "failed"; format: ImageFormat | null }>();
+  if (!ids.length) return { photos, problems: [] };
+  const { data, error } = await db.from("marketing_assets").select("id, file_path, mime_type, source").in("id", ids);
+  const rows = ((error ? [] : data) ?? []) as Array<{ id: string; file_path: string | null; mime_type: string | null; source: string }>;
+  for (const id of ids) if (!rows.some((r) => r.id === id)) failedAssets.set(id, { reason: "failed", format: null });
   await Promise.all(
-    ((data ?? []) as Array<{ id: string; file_path: string | null; mime_type: string | null; source: string }>).map(async (a) => {
-      if (a.source !== "upload" || !a.file_path) return;
+    rows.map(async (a) => {
+      if (a.source !== "upload" || !a.file_path) {
+        failedAssets.set(a.id, { reason: "failed", format: null });
+        return;
+      }
       try {
-        const { data: blob } = await db.storage.from("marketing-assets").download(a.file_path);
-        if (!blob) return;
-        const uri = await photoDataUri(new Uint8Array(await blob.arrayBuffer()), a.mime_type ?? "");
-        if (uri) out[a.id] = uri;
+        const signed = await db.storage.from(PHOTO_BUCKET).createSignedUrl(a.file_path, SIGNED_URL_SECONDS);
+        const url = signed?.data?.signedUrl;
+        if (signed?.error || !url) throw new Error("no signed URL");
+        const res = await fetch(url, { signal: AbortSignal.timeout(PHOTO_FETCH_MS) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const r = await photoDataUri(new Uint8Array(await res.arrayBuffer()));
+        if ("uri" in r) photos[a.id] = r.uri;
+        else failedAssets.set(a.id, { reason: r.problem, format: r.format });
       } catch {
-        // Missing photo: the placeholder prints instead.
+        failedAssets.set(a.id, { reason: "failed", format: null });
       }
     }),
   );
-  return out;
+  const problems: PhotoProblem[] = [];
+  const warned = new Set<string>();
+  for (const l of lines) {
+    const f = l.photo_asset_id ? failedAssets.get(l.photo_asset_id) : undefined;
+    if (!f) continue;
+    problems.push({ line_number: l.line_number, name: l.name, product_id: l.product_id, formulation_product_id: null, reason: f.reason, format: f.format });
+    const key = l.product_id ?? `line-${l.line_number}`;
+    if (!warned.has(key)) {
+      warned.add(key);
+      console.warn(`[line-sheet] photo not used for product ${l.product_id ?? "(no product)"}: ${f.reason}${f.format ? ` (${f.format})` : ""}`);
+    }
+  }
+  return { photos, problems };
 }
 
-export async function renderLineSheetPdf(db: LsDb, sheet: LineSheetWithLines, opts: { retailerName?: string | null; loadLogo?: boolean } = {}): Promise<Buffer> {
+/** The sheet with every line's photo and description as they print now. */
+export async function withLiveProductContent(db: LsDb, sheet: LineSheetWithLines): Promise<{ sheet: LineSheetWithLines; content: Map<string, ProductContent> }> {
+  const content = await loadProductContent(db);
+  return { sheet: { ...sheet, lines: withLiveContent(sheet.lines, content) }, content };
+}
+
+/** Pre-flight for the line sheet screen: missing photos and descriptions, and photos that can't be used. */
+export async function checkLineSheet(db: LsDb, raw: LineSheetWithLines): Promise<LineSheetPreflight> {
+  const { sheet, content } = await withLiveProductContent(db, raw);
+  const { problems } = await loadPhotos(db, sheet.lines);
+  const fpOf = (pid: string | null) => (pid ? content.get(pid)?.formulation_product_id ?? null : null);
+  return preflight(raw.lines, content, problems.map((p) => ({ ...p, formulation_product_id: fpOf(p.product_id) })));
+}
+
+export async function renderLineSheetPdf(db: LsDb, raw: LineSheetWithLines, opts: { retailerName?: string | null; loadLogo?: boolean } = {}): Promise<Buffer> {
   let logo: string | null = null;
-  if (sheet.company_snapshot.logo_path && opts.loadLogo !== false) {
+  if (raw.company_snapshot.logo_path && opts.loadLogo !== false) {
     try {
-      const l = await downloadCompanyLogoBytes(sheet.company_snapshot.logo_path);
+      const l = await downloadCompanyLogoBytes(raw.company_snapshot.logo_path);
       if (l) logo = `data:${l.mimeType};base64,${Buffer.from(l.bytes).toString("base64")}`;
     } catch {
       logo = null;
     }
   }
-  const photos = await loadPhotos(db, sheet.lines);
+  const { sheet } = await withLiveProductContent(db, raw);
+  const { photos } = await loadPhotos(db, sheet.lines);
   const doc = createElement(LineSheetPdfDocument, { sheet, logoDataUri: logo, photos, retailerName: opts.retailerName ?? null });
   return renderToBuffer(doc as unknown as Parameters<typeof renderToBuffer>[0]);
 }
