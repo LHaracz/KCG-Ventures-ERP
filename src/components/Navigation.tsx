@@ -160,18 +160,14 @@ function GroupSection({
         />
       </button>
       {open && (
-        <div id={listId} className="mt-0.5 space-y-0.5">
+        // Pages sit indented under their group (about 20 px from the header's left edge) along a thin guide line.
+        <ul id={listId} className="ml-[15px] mt-0.5 space-y-0.5 border-l border-input-border pl-1" data-nav-indent="true">
           {group.items.map((item) => (
-            <NavLink
-              key={item.href}
-              item={item}
-              active={navItemActive(item.href, pathname)}
-              onClick={onNavigate}
-              counts={counts}
-              narrow={narrow}
-            />
+            <li key={item.href}>
+              <NavLink item={item} active={navItemActive(item.href, pathname)} onClick={onNavigate} counts={counts} narrow={narrow} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

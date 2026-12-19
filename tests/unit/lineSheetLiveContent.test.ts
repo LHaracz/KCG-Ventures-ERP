@@ -28,7 +28,7 @@ vi.mock("@/lib/pdf/lineSheetPdf", async (orig) => {
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => createElement("a", { href, ...rest }, children) }));
 
 import {
-  copyLine, DESCRIPTION_MAX_LINES, imageFormatOf, pdfDescription, preflight, preflightSummary, resolveLineContent, truncateToLines, validateLineSheet, wrapCount,
+  copyLine, imageFormatOf, pdfDescription, preflight, preflightSummary, resolveLineContent, validateLineSheet,
   type LineSheetLine, type ProductContent,
 } from "@/lib/retail/lineSheets";
 import { createLineSheet, duplicateLineSheet, getLineSheet, photoDataUri, setSharpLoaderForTests, type LsDb } from "@/lib/retail/lineSheetService";
@@ -82,18 +82,10 @@ describe("copy", () => {
   });
 });
 
-describe("description truncation", () => {
-  it("at most 4 wrapped lines with a trailing ellipsis; short text is unchanged", () => {
-    expect(truncateToLines("Short and sweet.", 200, 8)).toBe("Short and sweet.");
-    const long = "Fresh mint gum made in small batches with xylitol and natural flavors. ".repeat(12);
-    const t = pdfDescription(long, false);
-    expect(t.endsWith("…")).toBe(true);
-    expect(wrapCount(t, 200, 8)).toBeLessThanOrEqual(DESCRIPTION_MAX_LINES * 2); // width differs; bound is generous here
-    const w = 300;
-    const cut = truncateToLines(long, w, 8);
-    expect(wrapCount(cut, w, 8)).toBeLessThanOrEqual(DESCRIPTION_MAX_LINES);
-    expect(truncateToLines("one\ntwo\nthree\nfour\nfive", 300, 8)).toBe("one\ntwo\nthree\nfour…");
-    expect(truncateToLines(null, 300, 8)).toBe("");
+describe("description in the PDF", () => {
+  it("prints in full up to 300 characters; longer older text is shortened with an ellipsis (details: descriptionLimit tests)", () => {
+    expect(pdfDescription("  Short and sweet.  ")).toBe("Short and sweet.");
+    expect(pdfDescription("x".repeat(301))).toBe(`${"x".repeat(300)}…`);
   });
 });
 

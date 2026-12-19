@@ -7,6 +7,8 @@
  * only).
  */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { CharCounter } from "@/components/ui/CharCounter";
+import { limitCounter } from "@/lib/descriptionLimit";
 import {
   createClaimApi,
   reviewClaimApi,
@@ -169,7 +171,7 @@ export function ProductsTab({ data, reload }: TabProps) {
   );
 }
 
-function ProfileDialog({
+export function ProfileDialog({
   productName,
   productId,
   profile,
@@ -200,6 +202,13 @@ function ProfileDialog({
   const [message, setMessage] = useState<string | null>(null);
   const set = (k: keyof typeof v) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const save = async () => {
+    // Typed text is never cut: over the limit, saving waits until it's shortened.
+    const counter = limitCounter(v.short_description);
+    if (counter.state === "over") {
+      setMessage("Some fields are missing or not valid.");
+      setErrors({ short_description: `Short description: ${counter.message}` });
+      return;
+    }
     try {
       await saveProfileApi(productId, { ...v, primary_asset_id: v.primary_asset_id || null });
       onSaved();
@@ -213,7 +222,15 @@ function ProfileDialog({
       <div className="space-y-3 text-fg">
         <ErrorSummary message={message} errors={errors} />
         <TextField name="p-tagline" label={`Tagline (${v.tagline.length}/150)`} value={v.tagline} onChange={set("tagline")} error={errors.tagline} />
-        <TextArea name="p-short" label={`Short description (${v.short_description.length}/300)`} value={v.short_description} onChange={set("short_description")} rows={2} error={errors.short_description} />
+        <TextArea
+          name="p-short"
+          label="Short description (printed on line sheets)"
+          value={v.short_description}
+          onChange={set("short_description")}
+          rows={3}
+          error={errors.short_description}
+          hint={<CharCounter text={v.short_description} id="p-short-counter" />}
+        />
         <TextArea name="p-long" label="Long description" value={v.long_description} onChange={set("long_description")} rows={4} error={errors.long_description} />
         <TextArea name="p-ingredients" label="Ingredients as they appear on the label" value={v.label_ingredients} onChange={set("label_ingredients")} rows={3} error={errors.label_ingredients} hint="Typed by hand from the label. Never read from the formula." />
         <TextArea name="p-points" label="Key points" value={v.key_points} onChange={set("key_points")} rows={3} error={errors.key_points} />

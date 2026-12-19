@@ -9,6 +9,7 @@
 import Decimal from "decimal.js";
 import { safeFilenamePart } from "./snapshots";
 import { retailerMargin } from "./totals";
+import { DESCRIPTION_MAX, isOverLimit, shortenTo } from "@/lib/descriptionLimit";
 
 export const MAX_LINE_SHEET_LINES = 60;
 export const DEFAULT_WHOLESALE_PERCENT = 50;
@@ -241,41 +242,46 @@ export function productColumnWidth(showMargin: boolean): number {
   return LS.contentW - (LS.photo + 12) - 80 - 72 - (showMargin ? 56 : 0);
 }
 
-/** Description lines printed under the product name before "…". */
-export const DESCRIPTION_MAX_LINES = 4;
-
-/** Cuts text to at most maxLines wrapped lines (same estimate as wrapCount), ending with "…" when cut. */
-export function truncateToLines(text: string | null | undefined, width: number, fontSize: number, maxLines = DESCRIPTION_MAX_LINES): string {
-  const t = (text ?? "").trim();
-  if (!t) return "";
+/**
+ * Wrapped lines for text at a width, word by word (a word moves to the next
+ * line rather than splitting, so this is a little higher than a character
+ * count). Used for descriptions, which can run to 300 characters.
+ */
+export function wrapWordsCount(text: string | null | undefined, width: number, fontSize: number): number {
   const perLine = Math.max(4, Math.floor(width / (fontSize * LS.avgChar)));
-  const parts = t.split("\n");
-  const out: string[] = [];
-  let used = 0;
-  for (const part of parts) {
-    const need = Math.max(1, Math.ceil(part.length / perLine));
-    if (used + need <= maxLines) {
-      out.push(part);
-      used += need;
-      continue;
+  let lines = 0;
+  for (const part of (text || "").split("\n")) {
+    let n = 1;
+    let used = 0;
+    for (const word of part.split(/\s+/).filter(Boolean)) {
+      const len = word.length;
+      if (len > perLine) {
+        // A very long word is broken across lines.
+        if (used > 0) n += 1;
+        n += Math.ceil(len / perLine) - 1;
+        used = len % perLine || perLine;
+        continue;
+      }
+      const need = used === 0 ? len : used + 1 + len;
+      if (need > perLine) {
+        n += 1;
+        used = len;
+      } else used = need;
     }
-    const left = maxLines - used;
-    if (left > 0) out.push(`${part.slice(0, left * perLine - 1).trimEnd()}…`);
-    else out[out.length - 1] = `${out[out.length - 1].replace(/…$/, "").slice(0, perLine - 1).trimEnd()}…`;
-    return out.join("\n");
+    lines += n;
   }
-  return out.join("\n");
+  return Math.max(1, lines);
 }
 
-/** The description as the PDF prints it (wrapped estimate, at most 4 lines). */
-export const pdfDescription = (description: string | null | undefined, showMargin: boolean) =>
-  truncateToLines(description, productColumnWidth(showMargin) - 10, 8);
+/** The description as the PDF prints it: in full up to 300 characters (trimmed), older longer text shortened with "…". */
+export const pdfDescription = (description: string | null | undefined) => shortenTo(description, DESCRIPTION_MAX);
 
 export function lineRowHeight(l: Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">, showMargin: boolean): number {
   const w = productColumnWidth(showMargin) - 10;
   const meta = [l.size_text, l.case_pack_text ? `Case pack: ${l.case_pack_text}` : null].filter(Boolean).join(" · ");
-  const desc = pdfDescription(l.description, showMargin);
-  const textH = wrapCount(l.name, w, 9.5) * 12.5 + (desc ? wrapCount(desc, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
+  // The whole description (up to 300 characters) wraps as far as it needs; the row grows to fit.
+  const desc = pdfDescription(l.description);
+  const textH = wrapCount(l.name, w, 9.5) * 12.5 + (desc ? wrapWordsCount(desc, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
   return Math.max(LS.photo, textH) + LS.rowPad;
 }
 
@@ -403,17 +409,18 @@ export function copyLine<T extends LineSheetLine>(l: T): T {
 
 export type PreflightItem = { line_number: number; name: string; product_id: string | null; formulation_product_id: string | null };
 export type PhotoProblem = PreflightItem & { reason: "unsupported" | "failed"; format: ImageFormat | null };
-export type LineSheetPreflight = { missingPhoto: PreflightItem[]; missingDescription: PreflightItem[]; photoProblems: PhotoProblem[] };
+export type LineSheetPreflight = { missingPhoto: PreflightItem[]; missingDescription: PreflightItem[]; longDescription: PreflightItem[]; photoProblems: PhotoProblem[] };
 
 /** Lines that will print without a photo or a description. */
 export function preflight(lines: readonly LineSheetLine[], products: ReadonlyMap<string, ProductContent>, photoProblems: PhotoProblem[] = []): LineSheetPreflight {
-  const out: LineSheetPreflight = { missingPhoto: [], missingDescription: [], photoProblems };
+  const out: LineSheetPreflight = { missingPhoto: [], missingDescription: [], longDescription: [], photoProblems };
   for (const l of lines) {
     const p = l.product_id ? products.get(l.product_id) : undefined;
     const r = resolveLineContent(l, p);
     const item = { line_number: l.line_number, name: l.name, product_id: l.product_id, formulation_product_id: p?.formulation_product_id ?? null };
     if (!r.photo_asset_id) out.missingPhoto.push(item);
     if (!r.description) out.missingDescription.push(item);
+    else if (isOverLimit(r.description, DESCRIPTION_MAX)) out.longDescription.push(item);
   }
   return out;
 }
@@ -424,6 +431,8 @@ export function preflightSummary(p: LineSheetPreflight): string {
   const parts: string[] = [];
   if (p.missingPhoto.length) parts.push(`${plural(p.missingPhoto.length, "product has", "products have")} no photo`);
   if (p.missingDescription.length) parts.push(`${p.missingPhoto.length ? `${p.missingDescription.length} ${p.missingDescription.length === 1 ? "has" : "have"}` : plural(p.missingDescription.length, "product has", "products have")} no description`);
+  if (p.longDescription.length)
+    parts.push(`${p.longDescription.length} ${p.longDescription.length === 1 ? "description is" : "descriptions are"} over ${DESCRIPTION_MAX} characters and will be shortened`);
   if (p.photoProblems.length) parts.push(`${plural(p.photoProblems.length, "photo", "photos")} couldn't be used`);
   return parts.join(", ");
 }

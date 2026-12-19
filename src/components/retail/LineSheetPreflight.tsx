@@ -1,5 +1,6 @@
 "use client";
 
+import { DESCRIPTION_MAX } from "@/lib/descriptionLimit";
 import Link from "next/link";
 import { warnBox } from "@/components/retail/RetailUi";
 import { PHOTO_FORMAT_LABEL, preflightSummary, type LineSheetPreflight, type PreflightItem } from "@/lib/retail/lineSheets";
@@ -41,6 +42,18 @@ export function LineSheetPreflightPanel({ check }: { check: LineSheetPreflight }
           <ul className="ml-5 list-disc">
             {check.missingPhoto.map((p) => (
               <li key={`m-${p.line_number}`}>
+                <ItemLink item={p} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(check.longDescription ?? []).length > 0 && (
+        <div className="mt-2" data-testid="ls-long-description">
+          <p>Over {DESCRIPTION_MAX} characters (the PDF prints the first {DESCRIPTION_MAX}, ending with &quot;…&quot;):</p>
+          <ul className="ml-5 list-disc">
+            {check.longDescription.map((p) => (
+              <li key={`l-${p.line_number}`}>
                 <ItemLink item={p} />
               </li>
             ))}

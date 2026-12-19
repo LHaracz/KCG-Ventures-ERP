@@ -239,6 +239,12 @@ const PAIRS: Pair[] = [
   ui("Ops Metrics: series 4 (violet) on surface", "#8b5cf6", "surface"),
   ui("Ops Metrics: annotation marker on surface", "#db2777", "surface"),
   ui("Ops Metrics: hour bars (teal-600) on surface", "tw:teal-600", "surface"),
+  // Sidebar indent and the description counter.
+  ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
+  chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),
+  text("Sidebar: indented item text", "fg", "surface"),
+  text("Description counter", "fg-muted", "surface"),
+  text("Description counter: over the limit", "danger-700", "surface"),
   ui("Focus ring on page", "focus-ring", "page"),
   ui("Focus ring on surface", "focus-ring", "surface"),
   ui("Focus ring on muted surface", "focus-ring", "surface-muted"),
