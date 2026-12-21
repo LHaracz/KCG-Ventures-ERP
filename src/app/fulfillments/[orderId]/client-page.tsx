@@ -29,6 +29,7 @@ import { orderTitle } from "@/lib/pageTitle";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { addressHash, googleMapsUrl, isVerifiedFor, type AddressVerification } from "@/lib/addressCheck";
+import { notifyOrderFlagged } from "@/lib/teamAlerts/notifyClient";
 
 const inputClassName =
   "rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -843,6 +844,7 @@ export default function FulfillmentOrderDetailPage() {
         { onConflict: "shopify_order_id" },
       );
       if (error) throw new Error(error.message);
+      notifyOrderFlagged(supabase, orderId); // team alert email (fire and forget; never affects the flag)
       setIsFlagged(true);
       setFlaggedReason(reason);
       // A new flag, or an edited reason on an automatic flag, is a manual flag.

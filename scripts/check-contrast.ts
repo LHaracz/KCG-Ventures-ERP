@@ -239,6 +239,11 @@ const PAIRS: Pair[] = [
   ui("Ops Metrics: series 4 (violet) on surface", "#8b5cf6", "surface"),
   ui("Ops Metrics: annotation marker on surface", "#db2777", "surface"),
   ui("Ops Metrics: hour bars (teal-600) on surface", "tw:teal-600", "surface"),
+  // Team alert emails card (Notification Settings).
+  text("Team alerts card: text and help", "fg", "surface"),
+  text("Team alerts card: headings and labels", "fg-1", "surface"),
+  text("Team alerts card: failed result and errors", "danger-600", "surface"),
+  chip("Team alerts card: Save button", "tw:white", "tw:emerald-700"),
   // Business Profiles: tabs, read-only letterhead and notes, and the document previews (white paper in both themes).
   chip("Business Profiles: selected business tab", "tw:white", "tw:emerald-700"),
   text("Business Profiles: business tab", "fg", "surface"),

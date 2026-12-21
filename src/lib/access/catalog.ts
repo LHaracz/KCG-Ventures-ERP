@@ -199,6 +199,7 @@ export const PAGE_RULES: Record<string, Rule> = {
 /** Every API route in src/app/api. */
 export const API_RULES: Record<string, Rule> = {
   "/api/cron/notifications": SYSTEM, // CRON_SECRET
+  "/api/cron/team-digest": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/webhooks/orders-create": SYSTEM, // Shopify HMAC
   "/api/webhooks/orders-create/status": SYSTEM, // public diagnostics (booleans only)
 
@@ -215,6 +216,8 @@ export const API_RULES: Record<string, Rule> = {
   "/api/notifications/digest": ALWAYS,
 
   "/api/admin/employees": ADMIN,
+  "/api/team-alerts": ADMIN, // Team alert emails card (Notification Settings)
+  "/api/team-alerts/test": ADMIN,
   "/api/admin/employees/[accountId]/resend": ADMIN,
   "/api/admin/employees/[accountId]/revoke": ADMIN,
   "/api/admin/employees/[accountId]/roles": ADMIN,
@@ -371,6 +374,7 @@ export const API_RULES: Record<string, Rule> = {
   "/api/fulfillments/[orderId]": F("fulfillment.orders"),
   "/api/fulfillments/[orderId]/batches": F("fulfillment.orders"),
   "/api/fulfillments/[orderId]/buy-label": F("fulfillment.orders"),
+  "/api/fulfillments/[orderId]/flag-notify": F("fulfillment.orders"), // team alert email after a manual flag; reads everything from the database
   "/api/fulfillments/[orderId]/mark-fulfilled": F("fulfillment.orders"),
   "/api/fulfillments/[orderId]/packaging": F("fulfillment.orders"),
   "/api/fulfillments/[orderId]/print-label": F("fulfillment.orders"),

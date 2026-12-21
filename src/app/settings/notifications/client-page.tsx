@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { AuthGuard } from "@/components/AuthGuard";
 import { useSupabase } from "@/components/InstantProvider";
+import { TeamAlertsCard } from "@/components/teamAlerts/TeamAlertsCard";
 
 const CONFIG_ID = "a0000000-0000-0000-0000-000000000001";
 const DEFAULT_TIMEZONE = "America/New_York";
@@ -155,6 +156,7 @@ export default function NotificationSettingsPage() {
             </button>
           </form>
         )}
+        <TeamAlertsCard />
       </div>
     </AuthGuard>
   );

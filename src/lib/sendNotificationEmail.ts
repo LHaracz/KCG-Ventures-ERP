@@ -3,7 +3,10 @@ import { Resend } from "resend";
 const resendApiKey = process.env.RESEND_API_KEY;
 const fromEmail = process.env.RESEND_FROM ?? "notifications@resend.dev";
 
-export async function sendNotificationEmail(to: string[], subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
+/** Optional plain-text part and headers (team alert emails use both; existing callers pass neither). */
+export type EmailExtras = { text?: string; headers?: Record<string, string> };
+
+export async function sendNotificationEmail(to: string[], subject: string, html: string, extras: EmailExtras = {}): Promise<{ ok: boolean; error?: string }> {
   if (!resendApiKey) {
     return { ok: false, error: "RESEND_API_KEY is not set" };
   }
@@ -18,6 +21,8 @@ export async function sendNotificationEmail(to: string[], subject: string, html:
       to: uniqueTo,
       subject,
       html,
+      ...(extras.text ? { text: extras.text } : {}),
+      ...(extras.headers ? { headers: extras.headers } : {}),
     });
     if (error) return { ok: false, error: error.message };
     return { ok: true };

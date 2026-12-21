@@ -7,6 +7,7 @@
 import { allocateBatches, type AllocationResult, type AllocBatch, type AllocOrder, type OrderPlan } from "@/lib/batchAllocation";
 import type { FlagDetailLine, FulfillmentListRow } from "@/lib/fulfillmentOrdersLoader";
 import { resolveOrderComponents, type ComponentResolver } from "@/lib/orderComponents";
+import { AUTO_OUT_OF_STOCK_REASON } from "@/lib/flagReasons";
 
 type Db = {
   from(table: string): any;
@@ -146,7 +147,7 @@ export async function syncOutOfStockFlags(db: Db, plan: BatchPlan, orders: Fulfi
     if (!o || o.status !== "preparing_shipment") continue;
     if (!o.isFlagged) {
       changes.flagged.push(s.order_id);
-      Object.assign(o, { isFlagged: true, flaggedReason: "Item(s) out of stock", flagSource: "auto_out_of_stock", flagDetail: s.detail, flaggedAt: new Date().toISOString() });
+      Object.assign(o, { isFlagged: true, flaggedReason: AUTO_OUT_OF_STOCK_REASON, flagSource: "auto_out_of_stock", flagDetail: s.detail, flaggedAt: new Date().toISOString() });
     } else if (o.flagSource === "auto_out_of_stock") {
       o.flagDetail = s.detail;
     }
