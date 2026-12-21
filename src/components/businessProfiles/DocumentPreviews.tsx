@@ -6,7 +6,7 @@
  * PDF components are react-pdf (not HTML), so these mirror their text and
  * order rather than reusing them. Paper is white in both themes, like the PDFs.
  */
-import { remitTextLines, type ProfileValues } from "@/lib/businessProfiles/profile";
+import { documentEmail, remitTextLines, type ProfileValues } from "@/lib/businessProfiles/profile";
 
 const t = (s: string) => s.trim();
 const cityLine = (v: ProfileValues) => [t(v.city), [t(v.state), t(v.zip)].filter(Boolean).join(" ")].filter(Boolean).join(", ");
@@ -23,6 +23,7 @@ function Placeholder({ text }: { text: string }) {
 export function InvoicePreview({ v }: { v: ProfileValues }) {
   const legal = t(v.legal_name);
   const remit = remitTextLines(v.remit_to);
+  const email = documentEmail(v, "invoice") ?? "";
   return (
     <div className={paper} data-preview="invoice" aria-label="Invoice preview">
       <div className="flex justify-between gap-3">
@@ -35,7 +36,7 @@ export function InvoicePreview({ v }: { v: ProfileValues }) {
       <div className="mt-2">
         <p className={label}>From</p>
         <p className="font-bold">{t(v.brand_name)}</p>
-        {[...addressLines(v), t(v.phone), t(v.email), t(v.website)].filter(Boolean).map((l, i) => (
+        {[...addressLines(v), t(v.phone), email, t(v.website)].filter(Boolean).map((l, i) => (
           <p key={i} className={muted}>
             {l}
           </p>
@@ -57,7 +58,7 @@ export function InvoicePreview({ v }: { v: ProfileValues }) {
       </div>
       <div className="mt-2 border-t border-zinc-300 pt-1 text-center text-[9px] text-zinc-600">
         <p>
-          {legal} · INV-0001{t(v.email) ? ` · Questions about this invoice? Contact ${t(v.email)}` : ""}
+          {legal} · INV-0001{email ? ` · Questions about this invoice? Contact ${email}` : ""}
         </p>
         {t(v.invoice_footer) ? <p>{t(v.invoice_footer)}</p> : null}
       </div>
@@ -79,7 +80,7 @@ export function PurchaseOrderPreview({ v }: { v: ProfileValues }) {
       <div className="mt-2">
         <p className={label}>Bill to</p>
         <p className="font-bold">{legal}</p>
-        {[t(v.address_line1), t(v.address_line2), cityLine(v), t(v.phone), t(v.email)].filter(Boolean).map((l, i) => (
+        {[t(v.address_line1), t(v.address_line2), cityLine(v), t(v.phone), documentEmail(v, "purchase_order") ?? ""].filter(Boolean).map((l, i) => (
           <p key={i} className={muted}>
             {l}
           </p>
@@ -100,7 +101,7 @@ export function LineSheetPreview({ v }: { v: ProfileValues }) {
       <div className="flex justify-between gap-3">
         <div>
           <p className="text-[15px] font-bold">{t(v.brand_name) || <Placeholder text="Brand name" />}</p>
-          {[t(v.address_line1), t(v.address_line2), cityLine(v), t(v.phone), t(v.email), t(v.website)].filter(Boolean).map((l, i) => (
+          {[t(v.address_line1), t(v.address_line2), cityLine(v), t(v.phone), documentEmail(v, "line_sheet") ?? "", t(v.website)].filter(Boolean).map((l, i) => (
             <p key={i} className={muted}>
               {l}
             </p>

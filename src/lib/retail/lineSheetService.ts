@@ -7,7 +7,7 @@
  * the private marketing-assets bucket through short-lived signed URLs, on
  * the server only.
  */
-import { chooseDocumentSource, profileForCompany, resolveProfiles, type DocumentProfile, type ProfilesSource } from "@/lib/businessProfiles/profile";
+import { chooseDocumentSource, documentEmail, profileForCompany, resolveProfiles, type DocumentProfile, type ProfilesSource } from "@/lib/businessProfiles/profile";
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { downloadCompanyLogoBytes } from "@/lib/companyLogoStorage";
@@ -71,7 +71,7 @@ export function companySnapshot(b: Business, profile?: DocumentProfile | null): 
       zip: p.zip,
       country: p.country,
       phone: p.phone,
-      email: p.email,
+      email: documentEmail(p, "line_sheet"),
       website: p.website,
       logo_path: b.logo_path,
       accent_color: b.accent_color,

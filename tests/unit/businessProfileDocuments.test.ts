@@ -35,10 +35,12 @@ import { POST as createSheetRoute } from "@/app/api/retail/line-sheets/route";
 import { GET as sheetPdfRoute } from "@/app/api/retail/line-sheets/[sheetId]/pdf/route";
 import { setDocumentProfileClientForTests } from "@/lib/businessProfiles/server";
 import { InvoicePdfDocument } from "@/lib/pdf/invoicePdf";
+import { PurchaseOrderPdfDocument } from "@/lib/pdf/purchaseOrderPdf";
+import type { PurchaseOrderWithLines } from "@/lib/purchaseOrders";
 import { createRetailer, type Db } from "@/lib/retail/service";
 import type { InvoiceWithLines } from "@/lib/retail/types";
 import type { LineSheetWithLines } from "@/lib/retail/lineSheets";
-import { addEmployee, asOwner, asUser, createAccessDb, migration } from "./helpers/accessDb";
+import { addEmployee, asOwner, asService, asUser, createAccessDb, migration } from "./helpers/accessDb";
 import { pgliteSupabase } from "./helpers/pgliteSupabase";
 
 let pg: PGlite;
@@ -135,6 +137,7 @@ beforeAll(async () => {
   await q(`update company_profiles set address_line1 = '1 Old Road', city = 'Oldtown', state = 'DE', zip = '19701', phone = '(555) 010-0001', email = 'old@company-a.example.test' where id = $1`, [biz]);
   await q(`update invoice_settings set payable_to = 'Old Payables', remit_line1 = '1 Remit Way', remit_city = 'Payville', remit_state = 'DE', remit_zip = '19702', payment_instructions = 'Old instructions', footer_note = 'Old footer' where company_profile_id = $1`, [biz]);
   await pg.exec(migration("business_profiles.sql"));
+  await pg.exec(migration("business_profile_document_emails.sql"));
   h.db = pgliteSupabase(pg);
   product = (await q<{ id: string }>(`insert into products (name, unit, sale_price_per_unit) values ('Product A', 'each', 12) returning id`))[0].id;
   retailer = (await createRetailer(h.db as Db, { retailer: { name: "Retailer A", billing_line1: "1 Market Way", billing_city: "Shopton", billing_state: "PA", billing_zip: "19100", shipping_same_as_billing: true } }, "Test Admin")).id;
@@ -214,6 +217,53 @@ describe("once the profile is complete", () => {
   it("a sheet saved before keeps its saved letterhead (the snapshot) until it is refreshed", async () => {
     const { sheet } = await sheetPdf(sheetBefore);
     expect(sheet.company_snapshot).toMatchObject({ display_name: "BotanIQals", email: "old@company-a.example.test" });
+  });
+
+  it("each document prints its own email, falling back to the general email (the Contact box is unchanged)", async () => {
+    const saveWith = async (emails: Record<string, string>) => {
+      await asUser(pg, admin);
+      await pg.query(`select save_business_profile('botaniqals', $1::jsonb)`, [JSON.stringify({ ...complete, ...emails, company_profile_id: biz })]);
+      await asOwner(pg);
+    };
+    const poEmailPrinted = async () => {
+      await asService(pg);
+      const id = (
+        await pg.query<{ r: { id: string } }>(`select create_purchase_order($1::jsonb) as r`, [
+          JSON.stringify({
+            company_profile_id: biz, order_date: "2026-12-20", needed_by_date: "2026-12-31", vendor_name: "Vendor One", vendor_address_line1: "1 Test St",
+            vendor_city: "Testville", vendor_state: "DE", vendor_zip: "19700", vendor_country: "US", payment_terms: "Net 30", shipping_method: "Ground",
+            freight_terms: "FOB", prepared_by_name: "Test Person", authorized_by_name: "Test Person", authorized_by_title: "Owner",
+            buyer_phone: "(555) 010-0000", buyer_email: "buyer@example.test",
+            ship_to: { name: "Test Co", address_line1: "2 Test St", city: "Testville", state: "DE", zip: "19700", country: "US" },
+            shipping_cost: "0", tax_exempt: true, tax_rate_percent: "0", lines: [{ description: "Ingredient G", quantity: "1", unit: "kg", unit_price: "2" }],
+          }),
+        ])
+      ).rows[0].r.id;
+      await asOwner(pg);
+      const po = (await pg.query<{ po: Record<string, unknown> }>(`select to_jsonb(p) as po from purchase_orders p where id = $1`, [id])).rows[0].po;
+      const lines = (await pg.query(`select * from po_lines where po_id = $1 order by line_number`, [id])).rows;
+      return pdfTexts(PurchaseOrderPdfDocument({ po: { ...po, po_lines: lines } as unknown as PurchaseOrderWithLines, logoDataUri: null }));
+    };
+
+    // All three set.
+    await saveWith({ invoice_email: "billing@company-a.example.test", purchase_order_email: "purchasing@company-a.example.test", line_sheet_email: "sheets@company-a.example.test" });
+    const inv = pdfTexts(InvoicePdfDocument({ invoice: (await preview()).inv, logoDataUri: null })).join("\n");
+    expect(inv).toContain("billing@company-a.example.test");
+    expect(inv).toContain("Questions about this invoice? Contact billing@company-a.example.test");
+    expect(inv).not.toContain("hello@company-a.example.test");
+    const po = await poEmailPrinted();
+    expect(po).toContain("purchasing@company-a.example.test");
+    expect(po.join("\n")).not.toContain("hello@company-a.example.test");
+    const { sheet } = await sheetPdf(await newSheet());
+    expect(sheet.company_snapshot.email).toBe("sheets@company-a.example.test");
+    expect(lineSheetTexts(sheet)).toContain("sheets@company-a.example.test");
+    expect(lineSheetTexts(sheet)).toContain("contact@company-a.example.test"); // Contact box: the primary contact, as before
+
+    // Blank: each falls back to the general email.
+    await saveWith({ invoice_email: "", purchase_order_email: "", line_sheet_email: "" });
+    expect(pdfTexts(InvoicePdfDocument({ invoice: (await preview()).inv, logoDataUri: null })).join("\n")).toContain("Questions about this invoice? Contact hello@company-a.example.test");
+    expect(await poEmailPrinted()).toContain("hello@company-a.example.test");
+    expect((await sheetPdf(await newSheet())).sheet.company_snapshot.email).toBe("hello@company-a.example.test");
   });
 
   it("a complete profile missing a required value is a clear error, never a blank", async () => {

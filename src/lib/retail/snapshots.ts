@@ -5,7 +5,7 @@
  */
 import { orderNumberForFilename } from "./orderNumber";
 import type { Address, Business, CompanySnapshot, Invoice, InvoiceSettings, Retailer, RetailerSnapshot } from "./types";
-import { chooseDocumentSource, type DocumentProfile } from "@/lib/businessProfiles/profile";
+import { chooseDocumentSource, documentEmail, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
 /**
  * The letterhead and payment details an invoice keeps. Until the business's
@@ -30,7 +30,7 @@ export function buildCompanySnapshot(b: Business, s: InvoiceSettings | null, pro
       zip: p.zip,
       country: p.country,
       phone: p.phone,
-      email: p.email,
+      email: documentEmail(p, "invoice"),
       website: p.website,
       logo_path: b.logo_path,
       accent_color: b.accent_color,

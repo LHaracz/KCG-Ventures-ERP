@@ -94,7 +94,8 @@ const cpOther = { id: "cp-o", display_name: "Other Co", legal_name: "Other Co LL
 const row = (over: Partial<BusinessProfileRow> = {}): BusinessProfileRow => ({
   id: "bp-a", business_key: "botaniqals", company_profile_id: "cp-a", completed_at: null, updated_at: "2026-12-18T15:00:00Z",
   brand_name: "Brand A", legal_name: "Company A LLC", website: null, address_line1: "100 Example Street", address_line2: null, city: "Testville", state: "DE",
-  zip: "19700", country: null, phone: "(555) 010-0100", email: "hello@company-a.example.test", contact_name: "Contact A", contact_email: null, contact_phone: null,
+  zip: "19700", country: null, phone: "(555) 010-0100", email: "hello@company-a.example.test",
+  invoice_email: null, purchase_order_email: null, line_sheet_email: null, contact_name: "Contact A", contact_email: null, contact_phone: null,
   payable_to: null, remit_to: "PO Box 1\nTestville, DE 19700", payment_instructions: null, invoice_footer: null, po_footer: null, ...over,
 });
 const rowB = (over: Partial<BusinessProfileRow> = {}) => row({ id: "bp-b", business_key: "minileaf", company_profile_id: null, brand_name: null, email: null, ...over });
@@ -257,6 +258,50 @@ describe("the profile form", () => {
     await click(host.querySelector('[data-business-tab="minileaf"]')!);
     expect(document.body.textContent).toContain(LEAVE_MESSAGE);
     expect(env.replace).toEqual([]);
+  });
+});
+
+describe("per-document emails", () => {
+  it("three optional fields in Contact, with where each appears", async () => {
+    await render(createElement(BusinessProfilesPage));
+    const contact = host.querySelector('[data-section="Contact"]')!;
+    expect([...contact.querySelectorAll("[name]")].map((e) => e.getAttribute("name"))).toEqual(["phone", "email", "invoice_email", "purchase_order_email", "line_sheet_email"]);
+    const help = (name: string) => document.getElementById(field(name).getAttribute("aria-describedby")!)!.textContent;
+    expect(contact.querySelector('label[for="bp-invoice_email"]')!.textContent).toBe("Invoice email");
+    expect(help("invoice_email")).toContain("Shown on invoices; leave blank to use the general email.");
+    expect(help("purchase_order_email")).toContain("Shown on purchase orders; leave blank to use the general email.");
+    expect(help("line_sheet_email")).toContain("Shown in the line sheet header; leave blank to use the general email.");
+    for (const n of ["invoice_email", "purchase_order_email", "line_sheet_email"]) expect(field(n).getAttribute("aria-required")).toBeNull();
+  });
+
+  it("the preview shows the address each document prints, falling back to the general email", async () => {
+    await render(createElement(BusinessProfilesPage));
+    const text = (k: string) => host.querySelector(`[data-preview="${k}"]`)!.textContent!;
+    for (const k of ["invoice", "purchase-order", "line-sheet"]) expect(text(k)).toContain("hello@company-a.example.test");
+    await typeInto(field("invoice_email"), "billing@company-a.example.test");
+    await typeInto(field("purchase_order_email"), "purchasing@company-a.example.test");
+    expect(text("invoice")).toContain("Questions about this invoice? Contact billing@company-a.example.test");
+    expect(text("invoice")).not.toContain("hello@company-a.example.test");
+    expect(text("purchase-order")).toContain("purchasing@company-a.example.test");
+    expect(text("purchase-order")).not.toContain("hello@company-a.example.test");
+    expect(text("line-sheet")).toContain("hello@company-a.example.test");
+    await typeInto(field("line_sheet_email"), "sheets@company-a.example.test");
+    expect(text("line-sheet")).toContain("sheets@company-a.example.test");
+    expect(text("line-sheet")).not.toContain("hello@company-a.example.test");
+  });
+
+  it("validates them, marks the form unsaved and sends them on save", async () => {
+    vi.spyOn(toast, "success").mockImplementation(() => 0);
+    api.saveProfile.mockResolvedValue(row({ invoice_email: "billing@company-a.example.test", completed_at: "x" }));
+    await render(createElement(BusinessProfilesPage));
+    await typeInto(field("invoice_email"), "billing@");
+    expect(host.textContent).toContain("Unsaved changes");
+    await click(button("Save profile"));
+    expect(api.saveProfile).not.toHaveBeenCalled();
+    expect(host.querySelector('[data-field="invoice_email"]')!.textContent).toContain("Enter a valid email address.");
+    await typeInto(field("invoice_email"), "billing@company-a.example.test");
+    await click(button("Save profile"));
+    expect(api.saveProfile).toHaveBeenCalledWith(fakeSb, "botaniqals", expect.objectContaining({ invoice_email: "billing@company-a.example.test", purchase_order_email: "", line_sheet_email: "" }));
   });
 });
 

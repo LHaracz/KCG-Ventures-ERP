@@ -22,6 +22,9 @@ export type ProfileFieldKey =
   | "country"
   | "phone"
   | "email"
+  | "invoice_email"
+  | "purchase_order_email"
+  | "line_sheet_email"
   | "contact_name"
   | "contact_email"
   | "contact_phone"
@@ -59,6 +62,9 @@ export const PROFILE_FIELDS: readonly ProfileField[] = [
   { key: "country", label: "Country", section: "Address", max: 60, helper: "Shown on invoices and purchase orders when filled in." },
   { key: "phone", label: "Phone", section: "Contact", max: 40, required: true, helper: EVERYWHERE },
   { key: "email", label: "General email", section: "Contact", max: 254, required: true, format: "email", helper: `${EVERYWHERE} Invoices also show it in the \u201cQuestions about this invoice?\u201d footer.` },
+  { key: "invoice_email", label: "Invoice email", section: "Contact", max: 254, format: "email", helper: "Shown on invoices; leave blank to use the general email." },
+  { key: "purchase_order_email", label: "Purchase order email", section: "Contact", max: 254, format: "email", helper: "Shown on purchase orders; leave blank to use the general email." },
+  { key: "line_sheet_email", label: "Line sheet email", section: "Contact", max: 254, format: "email", helper: "Shown in the line sheet header; leave blank to use the general email." },
   { key: "contact_name", label: "Contact name", section: "Primary contact", max: 120, helper: "Line sheets: the Contact box, when a sheet has no contact of its own." },
   { key: "contact_email", label: "Contact email", section: "Primary contact", max: 254, format: "email", helper: "Line sheets: the Contact box, when a sheet has no contact of its own." },
   { key: "contact_phone", label: "Contact phone", section: "Primary contact", max: 40, helper: "Line sheets: the Contact box, when a sheet has no contact of its own." },
@@ -166,6 +172,15 @@ export type ProfilesSource = readonly DocumentProfile[] | (() => Promise<readonl
 export async function resolveProfiles(src: ProfilesSource): Promise<readonly DocumentProfile[]> {
   if (!src) return [];
   return typeof src === "function" ? src() : src;
+}
+
+export type DocumentKind = "invoice" | "purchase_order" | "line_sheet";
+const DOCUMENT_EMAIL: Record<DocumentKind, ProfileFieldKey> = { invoice: "invoice_email", purchase_order: "purchase_order_email", line_sheet: "line_sheet_email" };
+
+/** The email a document prints: its own address, else the general email (blank = not set). */
+export function documentEmail(p: Partial<Record<ProfileFieldKey, string | null>>, kind: DocumentKind): string | null {
+  const own = (p[DOCUMENT_EMAIL[kind]] ?? "").trim();
+  return own || (p.email ?? "").trim() || null;
 }
 
 /** Remit-to text as printed lines (blank lines dropped). */

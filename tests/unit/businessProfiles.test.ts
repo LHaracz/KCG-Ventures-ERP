@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BusinessProfileIncompleteError,
+  documentEmail,
   PROFILE_FIELDS,
   chooseDocumentSource,
   historyDiff,
@@ -27,6 +28,7 @@ import type { Business, InvoiceSettings } from "@/lib/retail/types";
 const values = (over: Partial<ProfileValues> = {}): ProfileValues => ({
   brand_name: "Brand A", legal_name: "Company A LLC", website: "https://company-a.example.test", address_line1: "100 Example Street", address_line2: "",
   city: "Testville", state: "DE", zip: "19700", country: "", phone: "(555) 010-0100", email: "hello@company-a.example.test",
+  invoice_email: "", purchase_order_email: "", line_sheet_email: "",
   contact_name: "Contact A", contact_email: "contact@company-a.example.test", contact_phone: "", payable_to: "", remit_to: "PO Box 1\n\n Testville, DE 19700 ",
   payment_instructions: "", invoice_footer: "", po_footer: "", company_profile_id: "cp-a", ...over,
 });
@@ -111,6 +113,32 @@ describe("which values a document uses", () => {
     expect(withProfileContact(blank, doc())).toEqual({ contact_name: "Contact A", contact_email: "contact@company-a.example.test", contact_phone: null });
     expect(withProfileContact(blank, doc({ is_complete: false }))).toEqual(blank);
     expect(withProfileContact({ ...blank, contact_phone: "(555) 010-0300" }, doc())).toEqual({ ...blank, contact_phone: "(555) 010-0300" });
+  });
+});
+
+describe("per-document emails", () => {
+  it("each document prints its own address; blank falls back to the general email", () => {
+    const p = { email: "hello@company-a.example.test", invoice_email: "billing@company-a.example.test", purchase_order_email: "  ", line_sheet_email: null };
+    expect(documentEmail(p, "invoice")).toBe("billing@company-a.example.test");
+    expect(documentEmail(p, "purchase_order")).toBe("hello@company-a.example.test");
+    expect(documentEmail(p, "line_sheet")).toBe("hello@company-a.example.test");
+    expect(documentEmail({ line_sheet_email: "sheets@company-a.example.test", email: "hello@company-a.example.test" }, "line_sheet")).toBe("sheets@company-a.example.test");
+    expect(documentEmail({ email: " " }, "invoice")).toBeNull();
+  });
+  it("validates the three emails like the general email, all optional", () => {
+    expect(validateProfile(values({ invoice_email: "nope", purchase_order_email: "a@b", line_sheet_email: "x".repeat(250) + "@a.io" }))).toEqual({
+      invoice_email: "Enter a valid email address.", purchase_order_email: "Enter a valid email address.", line_sheet_email: "Keep it to 254 characters or fewer.",
+    });
+    expect(validateProfile(values({ invoice_email: "billing@company-a.example.test", purchase_order_email: "", line_sheet_email: "" }))).toEqual({});
+    expect(PROFILE_FIELDS.filter((f) => f.section === "Contact").map((f) => f.key)).toEqual(["phone", "email", "invoice_email", "purchase_order_email", "line_sheet_email"]);
+  });
+  it("the invoice letterhead uses the invoice email and the line sheet header the line sheet email, else the general email", () => {
+    expect(buildCompanySnapshot(business, settings, doc({ invoice_email: "billing@company-a.example.test" })).email).toBe("billing@company-a.example.test");
+    expect(buildCompanySnapshot(business, settings, doc({ line_sheet_email: "sheets@company-a.example.test" })).email).toBe("hello@company-a.example.test");
+    expect(companySnapshot(business, doc({ line_sheet_email: "sheets@company-a.example.test", invoice_email: "billing@company-a.example.test" })).email).toBe("sheets@company-a.example.test");
+    expect(companySnapshot(business, doc()).email).toBe("hello@company-a.example.test");
+    // Before the profile is complete: the existing value, whatever is typed in the profile.
+    expect(buildCompanySnapshot(business, settings, doc({ is_complete: false, invoice_email: "billing@company-a.example.test" })).email).toBe("old@company-a.example.test");
   });
 });
 
