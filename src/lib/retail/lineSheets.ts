@@ -10,6 +10,7 @@ import Decimal from "decimal.js";
 import { safeFilenamePart } from "./snapshots";
 import { retailerMargin } from "./totals";
 import { DESCRIPTION_MAX, isOverLimit, shortenTo } from "@/lib/descriptionLimit";
+import { chooseDocumentSource, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
 export const MAX_LINE_SHEET_LINES = 60;
 export const DEFAULT_WHOLESALE_PERCENT = 50;
@@ -275,6 +276,19 @@ export function wrapWordsCount(text: string | null | undefined, width: number, f
 
 /** The description as the PDF prints it: in full up to 300 characters (trimmed), older longer text shortened with "…". */
 export const pdfDescription = (description: string | null | undefined) => shortenTo(description, DESCRIPTION_MAX);
+
+/**
+ * The Contact box: the sheet's own contact wins (any of name, email, phone
+ * filled in); a blank one uses the business profile's primary contact once
+ * that profile is complete. Before that, blank stays blank (as today).
+ */
+export function withProfileContact<T extends Pick<LineSheet, "contact_name" | "contact_email" | "contact_phone">>(sheet: T, profile: DocumentProfile | null | undefined): T {
+  const source = chooseDocumentSource(profile);
+  if (source.kind !== "profile") return sheet;
+  if ([sheet.contact_name, sheet.contact_email, sheet.contact_phone].some((x) => (x ?? "").trim() !== "")) return sheet;
+  const p = source.profile;
+  return { ...sheet, contact_name: p.contact_name, contact_email: p.contact_email, contact_phone: p.contact_phone };
+}
 
 export function lineRowHeight(l: Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">, showMargin: boolean): number {
   const w = productColumnWidth(showMargin) - 10;

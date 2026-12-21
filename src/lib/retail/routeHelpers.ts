@@ -2,6 +2,7 @@
  * Shared handling for the /api/retail routes (Admin only). Every route calls
  * guardApi() first, then a service function with the service-role client.
  */
+import { BusinessProfileIncompleteError } from "@/lib/businessProfiles/profile";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { callerOf } from "@/lib/access/api";
@@ -21,6 +22,7 @@ export async function readJson(request: Request): Promise<Record<string, unknown
 }
 
 export function retailError(error: unknown): NextResponse {
+  if (error instanceof BusinessProfileIncompleteError) return NextResponse.json({ error: error.message }, { status: 409 });
   if (error instanceof RetailError) {
     return NextResponse.json({ error: error.message, fields: error.fields ?? null, conflict: error.conflict ?? null }, { status: error.status });
   }

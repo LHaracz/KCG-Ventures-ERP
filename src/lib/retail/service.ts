@@ -11,6 +11,7 @@ import Decimal from "decimal.js";
 import { computeDueDate } from "./dueDate";
 import { sameOrderNumber, normalizeOrderNumber } from "./orderNumber";
 import { buildCompanySnapshot, buildRetailerSnapshot } from "./snapshots";
+import { profileForCompany, resolveProfiles, type DocumentProfile, type ProfilesSource } from "@/lib/businessProfiles/profile";
 import { computeTotals } from "./totals";
 import { DEFAULT_DAYS_TO_PAY, type Terms } from "./terms";
 import {
@@ -130,10 +131,12 @@ export type RetailBootstrap = {
   terms: RetailerTermsRow[];
   products: RetailProduct[];
   invoiceStats: Record<string, { count: number; last_invoice_date: string | null }>;
+  /** Business Profiles' document fields (Invoice settings shows the managed ones; the line sheet builder's Contact uses the primary contact). */
+  documentProfiles: DocumentProfile[];
 };
 
 /** Everything the Retail page, retailer editor and invoice form need. */
-export async function loadRetailBootstrap(db: Db): Promise<RetailBootstrap> {
+export async function loadRetailBootstrap(db: Db, profiles?: ProfilesSource): Promise<RetailBootstrap> {
   const settings = await ensureSettings(db);
   const [bs, r, t, products, inv] = await Promise.all([
     businesses(db),
@@ -151,7 +154,7 @@ export async function loadRetailBootstrap(db: Db): Promise<RetailBootstrap> {
     s.count += 1;
     if (!s.last_invoice_date || row.invoice_date > s.last_invoice_date) s.last_invoice_date = row.invoice_date;
   }
-  return { businesses: bs, settings, retailers: r.data ?? [], terms: t.data ?? [], products, invoiceStats };
+  return { businesses: bs, settings, retailers: r.data ?? [], terms: t.data ?? [], products, invoiceStats, documentProfiles: [...(await resolveProfiles(profiles))] };
 }
 
 // --- Retailers ----------------------------------------------------------------------------
@@ -461,7 +464,7 @@ export async function findOrderConflict(db: Db, orderNumber: unknown, excludeId?
 export const conflictMessage = (c: OrderConflict) => `Order ${c.order_number} already has an invoice (${c.invoice_number}, ${c.business}, ${c.retailer}).`;
 
 /** Everything the database needs for create_invoice / update_invoice, built from checked input. */
-async function prepareInvoice(db: Db, input: InvoiceInput, opts: { existing: InvoiceWithLines | null; actorName: string | null }) {
+async function prepareInvoice(db: Db, input: InvoiceInput, opts: { existing: InvoiceWithLines | null; actorName: string | null; profiles?: ProfilesSource }) {
   const business = await getBusiness(db, input.company_profile_id);
   const retailer = await getRetailer(db, input.retailer_id);
   const changingRetailer = !opts.existing || opts.existing.retailer_id !== retailer.id;
@@ -485,7 +488,7 @@ async function prepareInvoice(db: Db, input: InvoiceInput, opts: { existing: Inv
   const due_date = computeDueDate(input.invoice_date, input.delivery_date, t.terms_type, t.net_days, t.terms_start);
   const snapshots =
     !opts.existing || input.refresh_snapshots || opts.existing.company_profile_id !== business.id || opts.existing.retailer_id !== retailer.id
-      ? { company_snapshot: buildCompanySnapshot(business, settings), retailer_snapshot: buildRetailerSnapshot(retailer) }
+      ? { company_snapshot: buildCompanySnapshot(business, settings, profileForCompany(await resolveProfiles(opts.profiles), business.id)), retailer_snapshot: buildRetailerSnapshot(retailer) }
       : {};
   return {
     business,
@@ -549,9 +552,9 @@ async function savePricesFromLines(db: Db, input: InvoiceInput, actorName: strin
 }
 
 /** Creates an invoice. The database assigns the ERP invoice number in the same transaction. */
-export async function createInvoice(db: Db, body: unknown, actorName: string | null): Promise<{ id: string; invoice_number: string }> {
+export async function createInvoice(db: Db, body: unknown, actorName: string | null, profiles?: ProfilesSource): Promise<{ id: string; invoice_number: string }> {
   const input = checkedInput(body);
-  const { payload } = await prepareInvoice(db, input, { existing: null, actorName });
+  const { payload } = await prepareInvoice(db, input, { existing: null, actorName, profiles });
   const { data, error } = await db.rpc("create_invoice", { payload });
   if (error) fail(error, "Could not save the invoice.");
   const result = (typeof data === "string" ? JSON.parse(data) : data) as { id: string; invoice_number: string };
@@ -560,11 +563,11 @@ export async function createInvoice(db: Db, body: unknown, actorName: string | n
 }
 
 /** Updates an invoice. Its ERP number never changes; snapshots change only on request (or a new business/retailer). */
-export async function updateInvoice(db: Db, id: unknown, body: unknown, actorName: string | null): Promise<{ id: string; invoice_number: string }> {
+export async function updateInvoice(db: Db, id: unknown, body: unknown, actorName: string | null, profiles?: ProfilesSource): Promise<{ id: string; invoice_number: string }> {
   const existing = await getInvoice(db, id);
   if (existing.deleted_at) throw new RetailError("This invoice is deleted. Restore it before editing.", 400);
   const input = checkedInput(body);
-  const { payload } = await prepareInvoice(db, input, { existing, actorName });
+  const { payload } = await prepareInvoice(db, input, { existing, actorName, profiles });
   const { created_by_name: _ignored, ...rest } = payload;
   void _ignored;
   const { data, error } = await db.rpc("update_invoice", { p_id: existing.id, payload: rest });
@@ -605,7 +608,7 @@ export async function markDownloaded(db: Db, id: string): Promise<void> {
  * An unsaved invoice shaped like a saved one, for "Preview PDF". Totals use
  * the same math as the database. Nothing is written and no number is used.
  */
-export async function buildPreviewInvoice(db: Db, body: unknown, existingId?: string | null): Promise<InvoiceWithLines> {
+export async function buildPreviewInvoice(db: Db, body: unknown, existingId?: string | null, profiles?: ProfilesSource): Promise<InvoiceWithLines> {
   const input = checkedInput(body);
   const existing = existingId ? await getInvoice(db, existingId) : null;
   const business = await getBusiness(db, input.company_profile_id);
@@ -623,7 +626,7 @@ export async function buildPreviewInvoice(db: Db, body: unknown, existingId?: st
     sequence: 0,
     order_number: input.order_number,
     company_profile_id: business.id,
-    company_snapshot: keepSnapshots ? existing!.company_snapshot : buildCompanySnapshot(business, settings),
+    company_snapshot: keepSnapshots ? existing!.company_snapshot : buildCompanySnapshot(business, settings, profileForCompany(await resolveProfiles(profiles), business.id)),
     retailer_id: retailer.id,
     retailer_snapshot: keepSnapshots ? existing!.retailer_snapshot : buildRetailerSnapshot(retailer),
     bill_to: input.bill_to,

@@ -121,6 +121,7 @@ export const PAGE_RULES: Record<string, Rule> = {
 
   "/employees": ADMIN,
   "/ops-metrics": ADMIN, // Ops Metrics: admin only, never assignable
+  "/business-profiles": ADMIN, // Business Profiles: admin only, never assignable
   "/settings/employees": ADMIN, // old roster page: redirects Admins to /employees
   "/settings/notifications": ADMIN,
   "/compliance/logs/settings": ADMIN, // log template builder
@@ -482,6 +483,7 @@ export function hasAnyFeature(access: AccessSummary | null, keys: readonly Featu
 export type NavIconName =
   | "LayoutDashboard"
   | "BarChart3"
+  | "Building2"
   | "CalendarDays"
   | "Bell"
   | "BellRing"
@@ -550,6 +552,7 @@ export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
   { href: "/settings/notifications", label: "Notification Settings", icon: "BellRing", description: "Who gets which alerts.", admin: true },
   { href: "/employees", label: "Employees", icon: "Users", description: "Employee accounts, roles and access.", admin: true },
   { href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3", description: "Fulfillment and production performance, bottlenecks and trends.", admin: true },
+  { href: "/business-profiles", label: "Business Profiles", icon: "Building2", description: "Each business's name, address, contacts and document details.", admin: true },
 ];
 
 /** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */

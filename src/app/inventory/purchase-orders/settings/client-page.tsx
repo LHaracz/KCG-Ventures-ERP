@@ -11,6 +11,11 @@ import {
   type ShipToDefault,
 } from "@/lib/companyProfiles";
 import { isAccentColorTooLight } from "@/lib/colorContrast";
+import { useAccess } from "@/components/access/AccessProvider";
+import { MANAGED_NOTE } from "@/lib/businessProfiles/profile";
+
+/** Letterhead columns that Business Profiles manages on a linked profile (the database refuses other changes to them). */
+const LETTERHEAD_KEYS = ["display_name", "legal_name", "address_line1", "address_line2", "city", "state", "zip", "country", "phone", "email", "website", "footer_note"] as const;
 
 const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -73,6 +78,13 @@ function draftFromProfile(profile: CompanyProfile): ProfileDraft {
   };
 }
 
+/** A managed profile's save leaves its letterhead out (it is copied from Business Profiles). */
+function updatePayloadFor(draft: ProfileDraft, managed: boolean) {
+  const payload: Record<string, unknown> = draftToUpdatePayload(draft);
+  if (managed) for (const k of LETTERHEAD_KEYS) delete payload[k];
+  return payload;
+}
+
 function draftToUpdatePayload(draft: ProfileDraft) {
   return {
     display_name: draft.display_name.trim(),
@@ -108,12 +120,14 @@ function Field({
   onChange,
   placeholder,
   type = "text",
+  readOnly = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   type?: string;
+  readOnly?: boolean;
 }) {
   return (
     <div>
@@ -123,9 +137,26 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={inputClassName}
+        readOnly={readOnly}
+        aria-readonly={readOnly || undefined}
+        data-letterhead-readonly={readOnly || undefined}
+        className={readOnly ? `${inputClassName} cursor-default bg-surface-muted` : inputClassName}
       />
     </div>
+  );
+}
+
+/** Shown on a profile whose letterhead comes from Business Profiles. */
+function ManagedNote({ isAdmin }: { isAdmin: boolean }) {
+  return (
+    <p className="mt-3 rounded-md border border-line-strong bg-surface-muted px-3 py-2 text-xs text-fg" data-testid="managed-note">
+      {MANAGED_NOTE}. Ask an admin to change it.{" "}
+      {isAdmin ? (
+        <Link href="/business-profiles" className="font-medium text-success-700 underline">
+          Open Business Profiles
+        </Link>
+      ) : null}
+    </p>
   );
 }
 
@@ -277,12 +308,17 @@ function ProfileCard({
   profile,
   token,
   onChanged,
+  managed = false,
 }: {
   profile: CompanyProfile;
   token: string | null;
   onChanged: () => void;
+  /** Letterhead managed in Business Profiles: read-only here. */
+  managed?: boolean;
 }) {
   const { supabase } = useSupabase();
+  const { me } = useAccess();
+  const ro = managed;
   const [draft, setDraft] = useState<ProfileDraft>(() => draftFromProfile(profile));
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -308,14 +344,14 @@ function ProfileCard({
 
   const handleSave = async () => {
     setSaveError(null);
-    if (!draft.display_name.trim()) return setSaveError("Business name is required.");
-    if (!draft.legal_name.trim()) return setSaveError("Legal name is required.");
+    if (!managed && !draft.display_name.trim()) return setSaveError("Business name is required.");
+    if (!managed && !draft.legal_name.trim()) return setSaveError("Legal name is required.");
     if (!draft.po_prefix.trim()) return setSaveError("PO prefix is required.");
     if (!validAccentHex) return setSaveError("Accent color must be a valid hex color, like #1a472a.");
 
     setSaving(true);
     try {
-      const { error } = await supabase.from("company_profiles").update(draftToUpdatePayload(draft)).eq("id", profile.id);
+      const { error } = await supabase.from("company_profiles").update(updatePayloadFor(draft, managed)).eq("id", profile.id);
       if (error) throw new Error(error.message);
       setSaved(true);
       onChanged();
@@ -375,6 +411,8 @@ function ProfileCard({
         </div>
       </div>
 
+      {managed && <ManagedNote isAdmin={!!me?.isAdmin} />}
+
       {saveError && (
         <p className="mt-3 text-xs text-danger-600" role="alert">
           {saveError}
@@ -384,8 +422,8 @@ function ProfileCard({
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <div className="space-y-3">
           <p className={sectionHeadingClassName}>Identity</p>
-          <Field label="Business name" value={draft.display_name} onChange={(v) => setDraft((d) => ({ ...d, display_name: v }))} />
-          <Field label="Legal name (on the PO)" value={draft.legal_name} onChange={(v) => setDraft((d) => ({ ...d, legal_name: v }))} />
+          <Field label="Business name" value={draft.display_name} onChange={(v) => setDraft((d) => ({ ...d, display_name: v }))} readOnly={ro} />
+          <Field label="Legal name (on the PO)" value={draft.legal_name} onChange={(v) => setDraft((d) => ({ ...d, legal_name: v }))} readOnly={ro} />
           <div>
             <Field label="PO number prefix" value={draft.po_prefix} onChange={(v) => setDraft((d) => ({ ...d, po_prefix: v }))} />
             {prefixChanged && (
@@ -420,19 +458,19 @@ function ProfileCard({
 
         <div className="space-y-3">
           <p className={sectionHeadingClassName}>Letterhead address &amp; contact</p>
-          <Field label="Address line 1" value={draft.address_line1} onChange={(v) => setDraft((d) => ({ ...d, address_line1: v }))} />
-          <Field label="Address line 2" value={draft.address_line2} onChange={(v) => setDraft((d) => ({ ...d, address_line2: v }))} />
+          <Field label="Address line 1" value={draft.address_line1} onChange={(v) => setDraft((d) => ({ ...d, address_line1: v }))} readOnly={ro} />
+          <Field label="Address line 2" value={draft.address_line2} onChange={(v) => setDraft((d) => ({ ...d, address_line2: v }))} readOnly={ro} />
           <div className="grid grid-cols-3 gap-2">
-            <Field label="City" value={draft.city} onChange={(v) => setDraft((d) => ({ ...d, city: v }))} />
-            <Field label="State" value={draft.state} onChange={(v) => setDraft((d) => ({ ...d, state: v }))} />
-            <Field label="ZIP" value={draft.zip} onChange={(v) => setDraft((d) => ({ ...d, zip: v }))} />
+            <Field label="City" value={draft.city} onChange={(v) => setDraft((d) => ({ ...d, city: v }))} readOnly={ro} />
+            <Field label="State" value={draft.state} onChange={(v) => setDraft((d) => ({ ...d, state: v }))} readOnly={ro} />
+            <Field label="ZIP" value={draft.zip} onChange={(v) => setDraft((d) => ({ ...d, zip: v }))} readOnly={ro} />
           </div>
-          <Field label="Country" value={draft.country} onChange={(v) => setDraft((d) => ({ ...d, country: v }))} />
+          <Field label="Country" value={draft.country} onChange={(v) => setDraft((d) => ({ ...d, country: v }))} readOnly={ro} />
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Phone" value={draft.phone} onChange={(v) => setDraft((d) => ({ ...d, phone: v }))} />
-            <Field label="Email" value={draft.email} onChange={(v) => setDraft((d) => ({ ...d, email: v }))} />
+            <Field label="Phone" value={draft.phone} onChange={(v) => setDraft((d) => ({ ...d, phone: v }))} readOnly={ro} />
+            <Field label="Email" value={draft.email} onChange={(v) => setDraft((d) => ({ ...d, email: v }))} readOnly={ro} />
           </div>
-          <Field label="Website" value={draft.website} onChange={(v) => setDraft((d) => ({ ...d, website: v }))} />
+          <Field label="Website" value={draft.website} onChange={(v) => setDraft((d) => ({ ...d, website: v }))} readOnly={ro} />
         </div>
 
         <div className="space-y-3">
@@ -511,7 +549,7 @@ function ProfileCard({
           onChange={(v) => setDraft((d) => ({ ...d, default_terms_text: v }))}
           hint="Generic starting text — have this reviewed by counsel for your jurisdiction and product category before relying on it. This app does not represent it as legally reviewed."
         />
-        <Field label="Footer note (optional)" value={draft.footer_note} onChange={(v) => setDraft((d) => ({ ...d, footer_note: v }))} />
+        <Field label="Footer note (optional)" value={draft.footer_note} onChange={(v) => setDraft((d) => ({ ...d, footer_note: v }))} readOnly={ro} />
       </div>
 
       {confirmArchive && (
@@ -626,6 +664,7 @@ export default function PurchaseOrderCompanyProfilesSettingsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [showNewProfile, setShowNewProfile] = useState(false);
+  const [managedIds, setManagedIds] = useState<Set<string>>(new Set());
 
   const load = async () => {
     setLoading(true);
@@ -633,6 +672,9 @@ export default function PurchaseOrderCompanyProfilesSettingsPage() {
     try {
       const data = await fetchAllCompanyProfiles(supabase);
       setProfiles(data);
+      // Which letterheads Business Profiles manages (the database enforces it either way).
+      const managed = await supabase.rpc("managed_company_profile_ids");
+      setManagedIds(new Set(((managed.data ?? []) as Array<string | { managed_company_profile_ids: string }>).map((r) => (typeof r === "string" ? r : r.managed_company_profile_ids))));
       const {
         data: { session },
       } = await supabase.auth.getSession();
@@ -686,7 +728,7 @@ export default function PurchaseOrderCompanyProfilesSettingsPage() {
         ) : (
           <div className="space-y-4">
             {activeProfiles.map((profile) => (
-              <ProfileCard key={profile.id} profile={profile} token={token} onChanged={load} />
+              <ProfileCard key={profile.id} profile={profile} token={token} onChanged={load} managed={managedIds.has(profile.id)} />
             ))}
             {archivedProfiles.length > 0 && (
               <details className="rounded-md border border-line bg-surface-muted p-3">
@@ -695,7 +737,7 @@ export default function PurchaseOrderCompanyProfilesSettingsPage() {
                 </summary>
                 <div className="mt-3 space-y-4">
                   {archivedProfiles.map((profile) => (
-                    <ProfileCard key={profile.id} profile={profile} token={token} onChanged={load} />
+                    <ProfileCard key={profile.id} profile={profile} token={token} onChanged={load} managed={managedIds.has(profile.id)} />
                   ))}
                 </div>
               </details>

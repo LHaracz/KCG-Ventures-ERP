@@ -25,6 +25,8 @@ vi.mock("@/lib/pdf/lineSheetPdf", async (orig) => {
     },
   };
 });
+// Business Profiles not complete yet: documents use the company profile (covered in businessProfiles tests).
+vi.mock("@/lib/businessProfiles/server", () => ({ documentProfilesFor: async () => [] }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => createElement("a", { href, ...rest }, children) }));
 
 import {

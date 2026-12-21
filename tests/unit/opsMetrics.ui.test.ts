@@ -180,7 +180,7 @@ describe("admin-only visibility", () => {
     expect(has(buildSidebar(admin))).toBe(true);
     expect(has(buildSidebar(staff))).toBe(false);
     const adminGroup = buildSidebar(admin).groups.find((g) => g.key === "admin")!;
-    expect(adminGroup.items.at(-1)).toMatchObject({ href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3" });
+    expect(adminGroup.items.at(-2)).toMatchObject({ href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3" }); // Business Profiles is last
     expect(pageEntries(admin).some((p) => p.href === "/ops-metrics")).toBe(true);
     expect(pageEntries(staff).some((p) => p.href === "/ops-metrics")).toBe(false);
     expect(allows(pageRule("/ops-metrics"), admin, true)).toBe(true);

@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
+import { documentProfilesFor } from "@/lib/businessProfiles/server";
 import { guardApi } from "@/lib/access/api";
 import { getLineSheet, markLineSheetDownloaded, renderLineSheetPdf, retailerNameOf } from "@/lib/retail/lineSheetService";
 import { lineSheetFilename } from "@/lib/retail/lineSheets";
@@ -18,7 +19,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ shee
     const inline = new URL(request.url).searchParams.get("disposition") === "inline";
     const db = retailDb();
     const sheet = await getLineSheet(db, sheetId);
-    const buffer = await renderLineSheetPdf(db, sheet, { retailerName: await retailerNameOf(db, sheet.retailer_id) });
+    const buffer = await renderLineSheetPdf(db, sheet, { retailerName: await retailerNameOf(db, sheet.retailer_id), profiles: () => documentProfilesFor(request) });
     if (!inline) {
       try {
         await markLineSheetDownloaded(db, sheet.id);

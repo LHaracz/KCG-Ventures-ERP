@@ -19,6 +19,7 @@ import { mixWithWhite, pickReadableTextColor } from "@/lib/colorContrast";
 import { formatLongDate, formatMoney, formatPercent, formatQuantity, formatUnitPrice, toDecimal } from "@/lib/retail/format";
 import { consignmentTermsText, termsLabel } from "@/lib/retail/terms";
 import type { Address, InvoiceLine, InvoiceWithLines } from "@/lib/retail/types";
+import { remitTextLines } from "@/lib/businessProfiles/profile";
 
 // ---- Fonts (local files, no CDN) ----------------------------------------------
 let fontsRegistered = false;
@@ -117,6 +118,8 @@ function paymentLeftLines(inv: InvoiceWithLines): string[] {
 
 function remitLines(inv: InvoiceWithLines): string[] {
   const c = inv.company_snapshot;
+  // From Business Profiles: free-text lines. Older snapshots: the structured remit_* fields.
+  if (c.remit_text !== undefined && c.remit_text !== null) return remitTextLines(c.remit_text);
   return addressLines({ line1: c.remit_line1 ?? "", line2: c.remit_line2 ?? "", city: c.remit_city ?? "", state: c.remit_state ?? "", zip: c.remit_zip ?? "", country: c.remit_country ?? "" });
 }
 

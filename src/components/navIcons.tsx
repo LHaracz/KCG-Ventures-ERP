@@ -8,6 +8,7 @@ import {
   Bell,
   BellRing,
   Boxes,
+  Building2,
   CalendarClock,
   CalendarDays,
   ChartColumn,
@@ -45,6 +46,7 @@ import type { NavIconName } from "@/lib/access/catalog";
 export const NAV_ICONS: Record<NavIconName, LucideIcon> = {
   LayoutDashboard,
   BarChart3,
+  Building2,
   CalendarDays,
   Bell,
   BellRing,

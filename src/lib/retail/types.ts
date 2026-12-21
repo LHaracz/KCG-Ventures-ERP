@@ -142,6 +142,8 @@ export type CompanySnapshot = {
   remit_country: string | null;
   payment_instructions: string | null;
   footer_note: string | null;
+  /** Remit-to as text lines, from Business Profiles (snapshots made before it have only the structured remit_* fields). */
+  remit_text?: string | null;
 };
 
 export type RetailerSnapshot = {

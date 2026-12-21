@@ -5,8 +5,48 @@
  */
 import { orderNumberForFilename } from "./orderNumber";
 import type { Address, Business, CompanySnapshot, Invoice, InvoiceSettings, Retailer, RetailerSnapshot } from "./types";
+import { chooseDocumentSource, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
-export function buildCompanySnapshot(b: Business, s: InvoiceSettings | null): CompanySnapshot {
+/**
+ * The letterhead and payment details an invoice keeps. Until the business's
+ * profile (Business Profiles) is complete: the company profile and Invoice
+ * settings, as before. Once it is complete: only the profile (name,
+ * address, phone, email, website, payable-to, remit-to, payment
+ * instructions, footer); logo, accent color and invoice numbering still
+ * come from the company profile and Invoice settings. A complete profile
+ * missing a required value throws instead of printing a blank.
+ */
+export function buildCompanySnapshot(b: Business, s: InvoiceSettings | null, profile?: DocumentProfile | null): CompanySnapshot {
+  const source = chooseDocumentSource(profile);
+  if (source.kind === "profile") {
+    const p = source.profile;
+    return {
+      display_name: p.brand_name!,
+      legal_name: p.legal_name!,
+      address_line1: p.address_line1,
+      address_line2: p.address_line2,
+      city: p.city,
+      state: p.state,
+      zip: p.zip,
+      country: p.country,
+      phone: p.phone,
+      email: p.email,
+      website: p.website,
+      logo_path: b.logo_path,
+      accent_color: b.accent_color,
+      invoice_prefix: s?.invoice_prefix ?? "KCG-INV",
+      payable_to: p.payable_to,
+      remit_line1: null,
+      remit_line2: null,
+      remit_city: null,
+      remit_state: null,
+      remit_zip: null,
+      remit_country: null,
+      remit_text: p.remit_to,
+      payment_instructions: p.payment_instructions,
+      footer_note: p.invoice_footer,
+    };
+  }
   return {
     display_name: b.display_name,
     legal_name: b.legal_name,

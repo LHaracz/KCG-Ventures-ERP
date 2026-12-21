@@ -2,6 +2,7 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
+import { documentProfilesFor } from "@/lib/businessProfiles/server";
 import { guardApi } from "@/lib/access/api";
 import { buildPreviewInvoice } from "@/lib/retail/service";
 import { pdfResponseHeaders, renderInvoicePdf } from "@/lib/retail/renderInvoicePdf";
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
   try {
     const body = await readJson(request);
     const existingId = typeof body.existing_id === "string" ? body.existing_id : null;
-    const invoice = await buildPreviewInvoice(retailDb(), body.invoice, existingId);
+    const invoice = await buildPreviewInvoice(retailDb(), body.invoice, existingId, () => documentProfilesFor(request));
     const buffer = await renderInvoicePdf(invoice);
     return new NextResponse(new Uint8Array(buffer), { status: 200, headers: pdfResponseHeaders("preview.pdf", "preview.pdf", true, buffer.length) });
   } catch (error) {

@@ -7,6 +7,7 @@
  * the private marketing-assets bucket through short-lived signed URLs, on
  * the server only.
  */
+import { chooseDocumentSource, profileForCompany, resolveProfiles, type DocumentProfile, type ProfilesSource } from "@/lib/businessProfiles/profile";
 import { createElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { downloadCompanyLogoBytes } from "@/lib/companyLogoStorage";
@@ -20,6 +21,7 @@ import {
   preflight,
   validateLineSheet,
   withLiveContent,
+  withProfileContact,
   type ImageFormat,
   type LineSheet,
   type LineSheetCompany,
@@ -50,7 +52,31 @@ const idOrThrow = (id: unknown, what: string): string => {
   return id;
 };
 
-export function companySnapshot(b: Business): LineSheetCompany {
+/**
+ * The letterhead a line sheet keeps: the business's profile (Business
+ * Profiles) once it is complete, the company profile before. Logo and accent
+ * color stay with the company profile.
+ */
+export function companySnapshot(b: Business, profile?: DocumentProfile | null): LineSheetCompany {
+  const source = chooseDocumentSource(profile);
+  if (source.kind === "profile") {
+    const p = source.profile;
+    return {
+      display_name: p.brand_name!,
+      legal_name: p.legal_name!,
+      address_line1: p.address_line1,
+      address_line2: p.address_line2,
+      city: p.city,
+      state: p.state,
+      zip: p.zip,
+      country: p.country,
+      phone: p.phone,
+      email: p.email,
+      website: p.website,
+      logo_path: b.logo_path,
+      accent_color: b.accent_color,
+    };
+  }
   return {
     display_name: b.display_name,
     legal_name: b.legal_name,
@@ -103,9 +129,9 @@ export async function loadProductContent(db: LsDb): Promise<Map<string, ProductC
 }
 
 /** Everything the builder needs: retail data, every price list, marketing copy and primary photos by product. */
-export async function loadLineSheetBuilder(db: LsDb): Promise<LineSheetBuilderData> {
+export async function loadLineSheetBuilder(db: LsDb, profiles?: ProfilesSource): Promise<LineSheetBuilderData> {
   const [boot, prices, content, words] = await Promise.all([
-    loadRetailBootstrap(db),
+    loadRetailBootstrap(db, profiles),
     db.from("retailer_prices").select("retailer_id, product_id, wholesale_price, msrp"),
     loadProductContent(db),
     db.from("risky_words").select("phrase, archived_at"),
@@ -167,7 +193,7 @@ export async function getLineSheet(db: LsDb, id: unknown): Promise<LineSheetWith
 }
 
 /** Validates and checks every reference; returns the row values and lines. */
-async function prepare(db: LsDb, input: Record<string, unknown>) {
+async function prepare(db: LsDb, input: Record<string, unknown>, profiles?: ProfilesSource) {
   const v = validateLineSheet(input);
   if (!v.ok) throw new RetailError("Some fields are missing or not valid.", 400, v.errors);
   const { sheet, lines } = v.value;
@@ -188,7 +214,7 @@ async function prepare(db: LsDb, input: Record<string, unknown>) {
     const ok = (data ?? []).filter((a: { source: string; mime_type: string | null }) => a.source === "upload" && (a.mime_type ?? "").startsWith("image/"));
     if (ok.length !== photoIds.length) throw new RetailError("A photo on this line sheet isn't an uploaded image.", 400);
   }
-  return { sheet, lines, company: companySnapshot(biz as Business) };
+  return { sheet, lines, company: companySnapshot(biz as Business, profileForCompany(await resolveProfiles(profiles), sheet.company_profile_id)) };
 }
 
 async function writeLines(db: LsDb, sheetId: string, lines: LineSheetLine[]) {
@@ -199,8 +225,8 @@ async function writeLines(db: LsDb, sheetId: string, lines: LineSheetLine[]) {
   if (ins.error) fail(ins.error, "Could not save the products.");
 }
 
-export async function createLineSheet(db: LsDb, input: Record<string, unknown>, actor: string | null): Promise<{ id: string }> {
-  const { sheet, lines, company } = await prepare(db, input);
+export async function createLineSheet(db: LsDb, input: Record<string, unknown>, actor: string | null, profiles?: ProfilesSource): Promise<{ id: string }> {
+  const { sheet, lines, company } = await prepare(db, input, profiles);
   const { data, error } = await db
     .from("line_sheets")
     .insert({ ...sheet, company_snapshot: company, prices_saved_at: new Date().toISOString(), created_by_name: actor })
@@ -216,10 +242,10 @@ export async function createLineSheet(db: LsDb, input: Record<string, unknown>, 
  * only with { refresh_prices: true } (the builder's Refresh prices, which
  * also re-reads the prices) or when the business changes.
  */
-export async function updateLineSheet(db: LsDb, id: unknown, input: Record<string, unknown>): Promise<{ id: string }> {
+export async function updateLineSheet(db: LsDb, id: unknown, input: Record<string, unknown>, profiles?: ProfilesSource): Promise<{ id: string }> {
   const current = await getLineSheet(db, id);
   if (current.deleted_at) throw new RetailError("Restore this line sheet before editing it.", 400);
-  const { sheet, lines, company } = await prepare(db, input);
+  const { sheet, lines, company } = await prepare(db, input, profiles);
   const refresh = input.refresh_prices === true || sheet.company_profile_id !== current.company_profile_id;
   const patch: Record<string, unknown> = { ...sheet };
   if (refresh) Object.assign(patch, { company_snapshot: company, prices_saved_at: new Date().toISOString() });
@@ -257,8 +283,8 @@ export async function markLineSheetDownloaded(db: LsDb, id: string) {
 }
 
 /** An unsaved line sheet for Preview PDF: validated, with the current letterhead. */
-export async function buildPreviewLineSheet(db: LsDb, input: Record<string, unknown>, existingId: unknown): Promise<LineSheetWithLines> {
-  const { sheet, lines, company } = await prepare(db, input);
+export async function buildPreviewLineSheet(db: LsDb, input: Record<string, unknown>, existingId: unknown, profiles?: ProfilesSource): Promise<LineSheetWithLines> {
+  const { sheet, lines, company } = await prepare(db, input, profiles);
   let saved: LineSheet | null = null;
   if (existingId) saved = await getLineSheet(db, existingId);
   const keep = saved && input.refresh_prices !== true && saved.company_profile_id === sheet.company_profile_id;
@@ -380,7 +406,11 @@ export async function checkLineSheet(db: LsDb, raw: LineSheetWithLines): Promise
   return preflight(raw.lines, content, problems.map((p) => ({ ...p, formulation_product_id: fpOf(p.product_id) })));
 }
 
-export async function renderLineSheetPdf(db: LsDb, raw: LineSheetWithLines, opts: { retailerName?: string | null; loadLogo?: boolean } = {}): Promise<Buffer> {
+export async function renderLineSheetPdf(
+  db: LsDb,
+  raw: LineSheetWithLines,
+  opts: { retailerName?: string | null; loadLogo?: boolean; profiles?: ProfilesSource } = {},
+): Promise<Buffer> {
   let logo: string | null = null;
   if (raw.company_snapshot.logo_path && opts.loadLogo !== false) {
     try {
@@ -390,7 +420,8 @@ export async function renderLineSheetPdf(db: LsDb, raw: LineSheetWithLines, opts
       logo = null;
     }
   }
-  const { sheet } = await withLiveProductContent(db, raw);
+  // A blank Contact on the sheet uses the business profile's primary contact (once the profile is complete).
+  const { sheet } = await withLiveProductContent(db, withProfileContact(raw, profileForCompany(await resolveProfiles(opts.profiles), raw.company_profile_id)));
   const { photos } = await loadPhotos(db, sheet.lines);
   const doc = createElement(LineSheetPdfDocument, { sheet, logoDataUri: logo, photos, retailerName: opts.retailerName ?? null });
   return renderToBuffer(doc as unknown as Parameters<typeof renderToBuffer>[0]);

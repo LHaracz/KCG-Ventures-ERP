@@ -20,6 +20,7 @@ import { termsLabel, termsSummary } from "@/lib/retail/terms";
 import { productsForBusiness, type RetailProduct } from "@/lib/retail/types";
 import { scanText } from "@/lib/growth/text";
 import { nyDateOf } from "@/lib/growth/dates";
+import { chooseDocumentSource, profileForCompany, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
@@ -40,12 +41,24 @@ const str = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 let seq = 0;
 const key = () => `l${++seq}`;
 
+/** The business's complete profile (its primary contact fills a blank Contact on the PDF), or null. */
+function completeProfileFor(data: LineSheetBuilderData, companyProfileId: string | undefined): DocumentProfile | null {
+  try {
+    const src = chooseDocumentSource(profileForCompany(data.documentProfiles, companyProfileId));
+    return src.kind === "profile" ? src.profile : null;
+  } catch {
+    return null;
+  }
+}
+
 export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: LineSheetBuilderData; sheet: LineSheetWithLines | null; preparedFor?: string }) {
   const router = useRouter();
   const businesses = data.businesses.filter((b) => !b.archived_at || b.id === sheet?.company_profile_id);
   const retailers = data.retailers.filter((r) => !r.archived_at || r.id === sheet?.retailer_id);
   const [v, setV] = useState(() => {
     const b = businesses.find((x) => x.id === sheet?.company_profile_id) ?? businesses[0];
+    // With a complete business profile, a new sheet's Contact starts blank and uses the profile's primary contact.
+    const fromProfile = !sheet && !!completeProfileFor(data, b?.id);
     return {
       name: sheet?.name ?? "",
       company_profile_id: b?.id ?? "",
@@ -57,9 +70,9 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
       minimum_order_text: sheet?.minimum_order_text ?? "",
       lead_time_text: sheet?.lead_time_text ?? "",
       payment_terms_text: sheet?.payment_terms_text ?? "",
-      contact_name: sheet ? sheet.contact_name ?? "" : b?.display_name ?? "",
-      contact_email: sheet ? sheet.contact_email ?? "" : b?.email ?? "",
-      contact_phone: sheet ? sheet.contact_phone ?? "" : b?.phone ?? "",
+      contact_name: sheet ? sheet.contact_name ?? "" : fromProfile ? "" : b?.display_name ?? "",
+      contact_email: sheet ? sheet.contact_email ?? "" : fromProfile ? "" : b?.email ?? "",
+      contact_phone: sheet ? sheet.contact_phone ?? "" : fromProfile ? "" : b?.phone ?? "",
       notes: sheet?.notes ?? "",
     };
   });
@@ -80,6 +93,7 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
     })),
   );
   const [termsTouched, setTermsTouched] = useState(!!sheet);
+  const contactProfile = completeProfileFor(data, v.company_profile_id);
   const [refreshed, setRefreshed] = useState(false);
   const [picker, setPicker] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -112,12 +126,13 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
   const set = (k: keyof typeof v) => (x: string) => setV((s) => ({ ...s, [k]: x }));
   const setBusiness = (id: string) => {
     const b = businesses.find((x) => x.id === id);
+    const fromProfile = !!completeProfileFor(data, id);
     setV((s) => ({
       ...s,
       company_profile_id: id,
-      contact_name: b?.display_name ?? s.contact_name,
-      contact_email: b?.email ?? "",
-      contact_phone: b?.phone ?? "",
+      contact_name: fromProfile ? "" : b?.display_name ?? s.contact_name,
+      contact_email: fromProfile ? "" : b?.email ?? "",
+      contact_phone: fromProfile ? "" : b?.phone ?? "",
       payment_terms_text: termsTouched ? s.payment_terms_text : termsFor(id, s.retailer_id),
     }));
   };
@@ -357,7 +372,14 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
         <TextField name="ls-min" label="Minimum order" value={v.minimum_order_text} onChange={set("minimum_order_text")} placeholder="e.g. $150 opening order" error={errors.minimum_order_text} />
         <TextField name="ls-lead" label="Lead time" value={v.lead_time_text} onChange={set("lead_time_text")} placeholder="e.g. Ships in 5 business days" error={errors.lead_time_text} />
         <TextField name="ls-terms" label="Payment terms" value={v.payment_terms_text} onChange={(x) => { setTermsTouched(true); set("payment_terms_text")(x); }} hint="Filled in from the retailer's terms for this business (or the business default)." error={errors.payment_terms_text} />
-        <TextField name="ls-contact" label="Contact name" value={v.contact_name} onChange={set("contact_name")} error={errors.contact_name} />
+        <TextField
+          name="ls-contact"
+          label="Contact name"
+          value={v.contact_name}
+          onChange={set("contact_name")}
+          error={errors.contact_name}
+          hint={contactProfile ? `Leave the contact blank to use the primary contact from Business Profiles (${[contactProfile.contact_name, contactProfile.contact_email, contactProfile.contact_phone].filter(Boolean).join(", ") || "none set"}).` : undefined}
+        />
         <TextField name="ls-email" label="Contact email" value={v.contact_email} onChange={set("contact_email")} error={errors.contact_email} />
         <TextField name="ls-phone" label="Contact phone" value={v.contact_phone} onChange={set("contact_phone")} error={errors.contact_phone} />
         <div className="sm:col-span-2"><TextArea name="ls-notes" label="Notes" value={v.notes} onChange={set("notes")} rows={3} error={errors.notes} /></div>

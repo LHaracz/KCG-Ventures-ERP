@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { documentProfilesFor } from "@/lib/businessProfiles/server";
 import { guardApi } from "@/lib/access/api";
 import { getLineSheet, updateLineSheet } from "@/lib/retail/lineSheetService";
 import { readJson, retailDb, retailError } from "@/lib/retail/routeHelpers";
@@ -21,7 +22,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ she
   if (denied) return denied;
   try {
     const { sheetId } = await params;
-    return NextResponse.json(await updateLineSheet(retailDb(), sheetId, await readJson(request)));
+    return NextResponse.json(await updateLineSheet(retailDb(), sheetId, await readJson(request), () => documentProfilesFor(request)));
   } catch (error) {
     return retailError(error);
   }

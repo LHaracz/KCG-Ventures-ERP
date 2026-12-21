@@ -239,6 +239,18 @@ const PAIRS: Pair[] = [
   ui("Ops Metrics: series 4 (violet) on surface", "#8b5cf6", "surface"),
   ui("Ops Metrics: annotation marker on surface", "#db2777", "surface"),
   ui("Ops Metrics: hour bars (teal-600) on surface", "tw:teal-600", "surface"),
+  // Business Profiles: tabs, read-only letterhead and notes, and the document previews (white paper in both themes).
+  chip("Business Profiles: selected business tab", "tw:white", "tw:emerald-700"),
+  text("Business Profiles: business tab", "fg", "surface"),
+  text("PO Settings: read-only letterhead field", "fg", "surface-muted"),
+  text("Managed in Business Profiles note", "fg", "surface-muted"),
+  text("Managed note link", "success-700", "surface-muted"),
+  chip("Preview paper: text", "tw:zinc-900", "tw:white"),
+  chip("Preview paper: secondary text", "tw:zinc-600", "tw:white"),
+  chip("Preview paper: label", "tw:zinc-700", "tw:white"),
+  chip("Preview payment box: secondary text", "tw:zinc-600", "tw:zinc-50"),
+  chip("Preview payment box: text", "tw:zinc-900", "tw:zinc-50"),
+  // The incomplete banner is the shared warnBox (a light island in Dark): "Notice: black on amber-50" above.
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

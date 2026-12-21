@@ -11,6 +11,7 @@ import { NET_DAY_CHOICES } from "@/lib/retail/terms";
 import { PAYMENT_INSTRUCTIONS_HINT, type Business, type InvoiceSettings } from "@/lib/retail/types";
 import { validateSettings } from "@/lib/retail/validation";
 import type { RetailBootstrap } from "@/lib/retail/service";
+import { MANAGED_NOTE, chooseDocumentSource, profileForCompany, remitTextLines, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
 export default function RetailSettingsPage() {
   return (
@@ -45,7 +46,11 @@ function SettingsInner() {
       <div>
         <h1 className="text-2xl font-semibold text-fg">Invoice settings</h1>
         <p className="text-sm text-fg">
-          Invoice numbering, where retailers send payment, default terms and tax for each business. The letterhead (name, address, logo and accent color) comes from the business profile on{" "}
+          Invoice numbering, where retailers send payment, default terms and tax for each business. The name, address, contact details, payment details and footer come from{" "}
+          <Link href="/business-profiles" className="text-fg underline">
+            Business Profiles
+          </Link>{" "}
+          (once a business&apos;s profile is complete); the logo and accent color come from{" "}
           <Link href="/inventory/purchase-orders/settings" className="text-fg underline">
             Purchase Order settings
           </Link>
@@ -63,7 +68,7 @@ function SettingsInner() {
           .filter((b) => !b.archived_at)
           .map((b) => {
             const s = data.settings.find((x) => x.company_profile_id === b.id);
-            return s ? <BusinessSettings key={b.id} business={b} settings={s} onSaved={load} /> : null;
+            return s ? <BusinessSettings key={b.id} business={b} settings={s} onSaved={load} managedBy={profileForCompany(data.documentProfiles, b.id)} /> : null;
           })}
     </div>
   );
@@ -87,7 +92,61 @@ const toDraft = (s: InvoiceSettings): Draft => ({
   product_scope: s.product_scope,
 });
 
-function BusinessSettings({ business, settings, onSaved }: { business: Business; settings: InvoiceSettings; onSaved: () => void }) {
+/** Read-only rows for the payment details Business Profiles manages. */
+function ManagedRows({ rows }: { rows: Array<[string, string]> }) {
+  return (
+    <dl className="grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-[180px_1fr]">
+      {rows.map(([k, v]) => (
+        <div key={k} className="contents">
+          <dt className="font-medium text-fg">{k}</dt>
+          <dd className="whitespace-pre-line text-fg" data-managed-value={k}>
+            {v || "—"}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ManagedPayment({ business, settings, profile }: { business: Business; settings: InvoiceSettings; profile: DocumentProfile }) {
+  let complete = false;
+  try {
+    complete = chooseDocumentSource(profile).kind === "profile";
+  } catch {
+    complete = true; // complete but missing a value: invoices show the error, not these old values
+  }
+  const legacyRemit = [settings.remit_line1, settings.remit_line2, [settings.remit_city, [settings.remit_state, settings.remit_zip].filter(Boolean).join(" ")].filter(Boolean).join(", "), settings.remit_country]
+    .filter((x) => !!x && x.trim() !== "")
+    .join("\n");
+  const rows: Array<[string, string]> = complete
+    ? [
+        ["Make checks payable to", profile.payable_to || `${profile.legal_name ?? business.legal_name} (legal name)`],
+        ["Mail checks to", remitTextLines(profile.remit_to).join("\n")],
+        ["Payment instructions", profile.payment_instructions ?? ""],
+        ["Footer note", profile.invoice_footer ?? ""],
+      ]
+    : [
+        ["Make checks payable to", settings.payable_to || `${business.legal_name} (legal name)`],
+        ["Mail checks to", legacyRemit],
+        ["Payment instructions", settings.payment_instructions ?? ""],
+        ["Footer note", settings.footer_note ?? ""],
+      ];
+  return (
+    <fieldset className="space-y-2" data-testid="managed-payment">
+      <legend className="text-sm font-semibold">Payment and footer</legend>
+      <p className={infoBox}>
+        {MANAGED_NOTE}.{" "}
+        <Link href="/business-profiles" className="font-medium underline">
+          Open Business Profiles
+        </Link>
+        {complete ? null : " Until that profile is complete, invoices keep using these values saved here earlier."}
+      </p>
+      <ManagedRows rows={rows} />
+    </fieldset>
+  );
+}
+
+function BusinessSettings({ business, settings, onSaved, managedBy = null }: { business: Business; settings: InvoiceSettings; onSaved: () => void; managedBy?: DocumentProfile | null }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(settings));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
@@ -168,6 +227,8 @@ function BusinessSettings({ business, settings, onSaved }: { business: Business;
         />
       </div>
 
+      {managedBy ? <ManagedPayment business={business} settings={settings} profile={managedBy} /> : null}
+      {managedBy ? null : (
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">Payment</legend>
         <TextField name={`${business.id}-payable`} label="Make checks payable to" value={draft.payable_to} onChange={set("payable_to")} error={e("payable_to")} hint={`Leave blank to use ${business.legal_name}.`} />
@@ -182,6 +243,7 @@ function BusinessSettings({ business, settings, onSaved }: { business: Business;
         </div>
         <TextArea name={`${business.id}-pi`} label="Payment instructions" value={draft.payment_instructions} onChange={set("payment_instructions")} rows={3} error={e("payment_instructions")} hint={PAYMENT_INSTRUCTIONS_HINT} />
       </fieldset>
+      )}
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-semibold">Defaults for new invoices</legend>
@@ -219,7 +281,9 @@ function BusinessSettings({ business, settings, onSaved }: { business: Business;
         </div>
       </fieldset>
 
-      <TextArea name={`${business.id}-footer`} label="Footer note (prints at the bottom of every page)" value={draft.footer_note} onChange={set("footer_note")} rows={2} error={e("footer_note")} hint="Optional. Prints under the “Questions about this invoice?” line, which uses the business email." />
+      {managedBy ? null : (
+        <TextArea name={`${business.id}-footer`} label="Footer note (prints at the bottom of every page)" value={draft.footer_note} onChange={set("footer_note")} rows={2} error={e("footer_note")} hint="Optional. Prints under the “Questions about this invoice?” line, which uses the business email." />
+      )}
     </section>
   );
 }

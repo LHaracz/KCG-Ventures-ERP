@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { documentProfilesFor } from "@/lib/businessProfiles/server";
 import { guardApi } from "@/lib/access/api";
 import { createInvoice, listInvoices } from "@/lib/retail/service";
 import { actorName, readJson, retailDb, retailError } from "@/lib/retail/routeHelpers";
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
   try {
     const body = await readJson(request);
-    return NextResponse.json(await createInvoice(retailDb(), body.invoice, actorName(request)));
+    return NextResponse.json(await createInvoice(retailDb(), body.invoice, actorName(request), () => documentProfilesFor(request)));
   } catch (error) {
     return retailError(error);
   }
