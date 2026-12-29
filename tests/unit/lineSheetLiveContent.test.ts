@@ -85,9 +85,10 @@ describe("copy", () => {
 });
 
 describe("description in the PDF", () => {
-  it("prints in full up to 300 characters; longer older text is shortened with an ellipsis (details: descriptionLimit tests)", () => {
+  it("prints in full up to 500 characters; longer stored text is shortened with an ellipsis (details: lineSheetDescriptionLimit tests)", () => {
     expect(pdfDescription("  Short and sweet.  ")).toBe("Short and sweet.");
-    expect(pdfDescription("x".repeat(301))).toBe(`${"x".repeat(300)}…`);
+    expect(pdfDescription("x".repeat(500))).toBe("x".repeat(500));
+    expect(pdfDescription("x".repeat(501))).toBe(`${"x".repeat(500)}…`);
   });
 });
 

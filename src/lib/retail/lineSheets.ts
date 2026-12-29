@@ -9,7 +9,7 @@
 import Decimal from "decimal.js";
 import { safeFilenamePart } from "./snapshots";
 import { retailerMargin } from "./totals";
-import { DESCRIPTION_MAX, isOverLimit, shortenTo } from "@/lib/descriptionLimit";
+import { PRODUCT_DESCRIPTION_MAX, isOverLimit, shortenTo } from "@/lib/descriptionLimit";
 import { chooseDocumentSource, type DocumentProfile } from "@/lib/businessProfiles/profile";
 
 export const MAX_LINE_SHEET_LINES = 60;
@@ -181,7 +181,7 @@ export function validateLineSheet(raw: Record<string, unknown>): { ok: true; val
     if (!lname) errors[k("name")] = "Enter the product name.";
     else if (lname.length > 200) errors[k("name")] = "Keep it under 200 characters.";
     const description = str(l.description);
-    if (description.length > 500) errors[k("description")] = "Keep the description under 500 characters.";
+    if (description.length > PRODUCT_DESCRIPTION_MAX) errors[k("description")] = `Keep the description to ${PRODUCT_DESCRIPTION_MAX} characters or fewer.`;
     const size_text = str(l.size_text);
     if (size_text.length > 100) errors[k("size_text")] = "Keep it under 100 characters.";
     const case_pack_text = str(l.case_pack_text);
@@ -246,7 +246,7 @@ export function productColumnWidth(showMargin: boolean): number {
 /**
  * Wrapped lines for text at a width, word by word (a word moves to the next
  * line rather than splitting, so this is a little higher than a character
- * count). Used for descriptions, which can run to 300 characters.
+ * count). Used for descriptions, which can run to the product description limit.
  */
 export function wrapWordsCount(text: string | null | undefined, width: number, fontSize: number): number {
   const perLine = Math.max(4, Math.floor(width / (fontSize * LS.avgChar)));
@@ -274,8 +274,8 @@ export function wrapWordsCount(text: string | null | undefined, width: number, f
   return Math.max(1, lines);
 }
 
-/** The description as the PDF prints it: in full up to 300 characters (trimmed), older longer text shortened with "…". */
-export const pdfDescription = (description: string | null | undefined) => shortenTo(description, DESCRIPTION_MAX);
+/** The description as the PDF prints it: in full up to the limit (trimmed), longer stored text shortened with "…". */
+export const pdfDescription = (description: string | null | undefined) => shortenTo(description, PRODUCT_DESCRIPTION_MAX);
 
 /**
  * The Contact box: the sheet's own contact wins (any of name, email, phone
@@ -293,7 +293,7 @@ export function withProfileContact<T extends Pick<LineSheet, "contact_name" | "c
 export function lineRowHeight(l: Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">, showMargin: boolean): number {
   const w = productColumnWidth(showMargin) - 10;
   const meta = [l.size_text, l.case_pack_text ? `Case pack: ${l.case_pack_text}` : null].filter(Boolean).join(" · ");
-  // The whole description (up to 300 characters) wraps as far as it needs; the row grows to fit.
+  // The whole description (up to the limit) wraps as far as it needs; the row grows to fit.
   const desc = pdfDescription(l.description);
   const textH = wrapCount(l.name, w, 9.5) * 12.5 + (desc ? wrapWordsCount(desc, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
   return Math.max(LS.photo, textH) + LS.rowPad;
@@ -434,7 +434,7 @@ export function preflight(lines: readonly LineSheetLine[], products: ReadonlyMap
     const item = { line_number: l.line_number, name: l.name, product_id: l.product_id, formulation_product_id: p?.formulation_product_id ?? null };
     if (!r.photo_asset_id) out.missingPhoto.push(item);
     if (!r.description) out.missingDescription.push(item);
-    else if (isOverLimit(r.description, DESCRIPTION_MAX)) out.longDescription.push(item);
+    else if (isOverLimit(r.description, PRODUCT_DESCRIPTION_MAX)) out.longDescription.push(item);
   }
   return out;
 }
@@ -446,7 +446,7 @@ export function preflightSummary(p: LineSheetPreflight): string {
   if (p.missingPhoto.length) parts.push(`${plural(p.missingPhoto.length, "product has", "products have")} no photo`);
   if (p.missingDescription.length) parts.push(`${p.missingPhoto.length ? `${p.missingDescription.length} ${p.missingDescription.length === 1 ? "has" : "have"}` : plural(p.missingDescription.length, "product has", "products have")} no description`);
   if (p.longDescription.length)
-    parts.push(`${p.longDescription.length} ${p.longDescription.length === 1 ? "description is" : "descriptions are"} over ${DESCRIPTION_MAX} characters and will be shortened`);
+    parts.push(`${p.longDescription.length} ${p.longDescription.length === 1 ? "description is" : "descriptions are"} over ${PRODUCT_DESCRIPTION_MAX} characters and will be shortened`);
   if (p.photoProblems.length) parts.push(`${plural(p.photoProblems.length, "photo", "photos")} couldn't be used`);
   return parts.join(", ");
 }

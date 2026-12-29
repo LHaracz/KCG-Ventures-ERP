@@ -21,6 +21,7 @@ import { productsForBusiness, type RetailProduct } from "@/lib/retail/types";
 import { scanText } from "@/lib/growth/text";
 import { nyDateOf } from "@/lib/growth/dates";
 import { chooseDocumentSource, profileForCompany, type DocumentProfile } from "@/lib/businessProfiles/profile";
+import { PRODUCT_DESCRIPTION_MAX } from "@/lib/descriptionLimit";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
@@ -310,7 +311,7 @@ export function LineSheetBuilder({ data, sheet, preparedFor = "" }: { data: Line
                       <div className="sm:col-span-4">
                         <TextArea
                           name={`ln-${l.key}-desc`}
-                          label={`Description (${sh.description.length}/500)${l.product_id ? (sh.descriptionFromProduct ? " · from Marketing Hub" : " · this sheet only") : ""}`}
+                          label={`Description (${sh.description.length}/${PRODUCT_DESCRIPTION_MAX})${l.product_id ? (sh.descriptionFromProduct ? " · from Marketing Hub" : " · this sheet only") : ""}`}
                           value={sh.description}
                           onChange={(x) => setLine(l.key, { description: x, description_override: true })}
                           rows={2}

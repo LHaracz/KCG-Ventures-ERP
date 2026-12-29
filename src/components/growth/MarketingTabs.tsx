@@ -227,7 +227,7 @@ export function ProfileDialog({
           label="Short description (printed on line sheets)"
           value={v.short_description}
           onChange={set("short_description")}
-          rows={3}
+          rows={7}
           error={errors.short_description}
           hint={<CharCounter text={v.short_description} id="p-short-counter" />}
         />

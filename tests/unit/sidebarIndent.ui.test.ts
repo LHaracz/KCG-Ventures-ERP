@@ -3,7 +3,7 @@
 // indented list (ul/li) with a guide line on the left, Dashboard is not
 // indented, the active highlight and right-aligned badges stay, and the group
 // headers are unchanged. Plus the Marketing Hub short description counter
-// ("212 / 300") and its limit message (typed text is never cut, saving waits
+// ("212 / 500") and its limit message (typed text is never cut, saving waits
 // over the limit). Invented data only.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
@@ -172,34 +172,34 @@ describe("Marketing Hub short description", () => {
   };
   const counter = () => host.querySelector<HTMLElement>("#p-short-counter")!;
 
-  it("shows a live \"212 / 300\" counter under the field", async () => {
+  it("shows a live \"212 / 500\" counter under the field", async () => {
     const field = await dialog();
     expect(field.hasAttribute("maxlength")).toBe(false);
-    expect(counter().textContent).toBe("0 / 300");
+    expect(counter().textContent).toBe("0 / 500");
     await typeInto(field, "a".repeat(212));
-    expect(counter().textContent).toBe("212 / 300");
+    expect(counter().textContent).toBe("212 / 500");
     expect(counter().getAttribute("aria-live")).toBe("polite");
     await typeInto(field, `  ${"a".repeat(212)}  `);
-    expect(counter().textContent).toBe("212 / 300"); // surrounding spaces don't count
+    expect(counter().textContent).toBe("212 / 500"); // surrounding spaces don't count
   });
 
   it("says when the limit is reached, never cuts typed text, and won't save over the limit", async () => {
     growthApi.saveProfileApi.mockClear();
     const field = await dialog();
-    await typeInto(field, "b".repeat(300));
+    await typeInto(field, "b".repeat(500));
     expect(counter().dataset.state).toBe("at_limit");
-    expect(counter().textContent).toContain("Limit reached: 300 characters.");
-    await typeInto(field, "b".repeat(305));
-    expect(field.value.length).toBe(305); // not cut
+    expect(counter().textContent).toContain("Limit reached: 500 characters.");
+    await typeInto(field, "b".repeat(505));
+    expect(field.value.length).toBe(505); // not cut
     expect(counter().dataset.state).toBe("over");
-    expect(counter().textContent).toContain("305 / 300");
-    expect(counter().textContent).toContain("5 characters over the 300 limit. Shorten it to save.");
+    expect(counter().textContent).toContain("505 / 500");
+    expect(counter().textContent).toContain("5 characters over the 500 limit. Shorten it to save.");
     const save = [...host.querySelectorAll("button")].find((b) => b.textContent === "Save profile")!;
     await act(async () => save.click());
     expect(growthApi.saveProfileApi).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("Short description: 5 characters over the 300 limit. Shorten it to save.");
-    expect(field.value.length).toBe(305);
-    await typeInto(field, "b".repeat(300));
+    expect(host.textContent).toContain("Short description: 5 characters over the 500 limit. Shorten it to save.");
+    expect(field.value.length).toBe(505);
+    await typeInto(field, "b".repeat(500));
     await act(async () => save.click());
     expect(growthApi.saveProfileApi).toHaveBeenCalledTimes(1);
   });

@@ -109,7 +109,7 @@ function Row({ s, line, photo, zebra, p }: { s: LineSheetWithLines; line: LineSh
   const noPrice = s.price_basis === "retailer";
   const price = (v: LineSheetLine["wholesale_price"]) => (v === null || v === undefined || v === "" ? (noPrice ? NO_PRICE_TEXT : "—") : formatUnitPrice(v));
   const margin = marginPercent(line.wholesale_price, line.msrp);
-  // The full description up to 300 characters (older longer text ends with "…"); the row height uses the same text.
+  // The full description up to the product description limit (longer stored text ends with "…"); the row height uses the same text.
   const desc = pdfDescription(line.description);
   return (
     <View style={{ flexDirection: "row", backgroundColor: zebra ? p.tint : "#ffffff", borderBottomWidth: 0.5, borderBottomColor: "#ececee", paddingVertical: LS.rowPad / 2 }} wrap={false}>

@@ -7,6 +7,7 @@
  *
  * Nothing here reads formulas: label ingredients are typed by hand.
  */
+import { PRODUCT_DESCRIPTION_MAX } from "@/lib/descriptionLimit";
 import { assetExtension, assetNameError, safeDownloadName } from "./assetNames";
 import { PREVIEW_MAX_BYTES, SNIFF_BYTES, UPLOAD_MIME, detectFileKind, isJpegBytes, needsThumbnail, sizeError, type FileKind } from "./fileKinds";
 import { GrowthError, idOrThrow, isUuid } from "./errors";
@@ -209,7 +210,7 @@ export async function saveProfile(db: Db, productId: unknown, input: Record<stri
   const errors: Errors = {};
   const v = {
     tagline: textField(input, "tagline", 150, "Tagline", errors),
-    short_description: textField(input, "short_description", 300, "Short description", errors),
+    short_description: textField(input, "short_description", PRODUCT_DESCRIPTION_MAX, "Short description", errors),
     long_description: textField(input, "long_description", 2000, "Long description", errors),
     label_ingredients: textField(input, "label_ingredients", 2000, "Ingredients", errors),
     key_points: textField(input, "key_points", 1500, "Key points", errors),

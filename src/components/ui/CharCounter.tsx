@@ -1,7 +1,7 @@
-import { DESCRIPTION_MAX, limitCounter } from "@/lib/descriptionLimit";
+import { PRODUCT_DESCRIPTION_MAX, limitCounter } from "@/lib/descriptionLimit";
 
 /** "212 / 300" under a field, with a message at or over the limit (announced politely). Never cuts the text. */
-export function CharCounter({ text, max = DESCRIPTION_MAX, id }: { text: string; max?: number; id?: string }) {
+export function CharCounter({ text, max = PRODUCT_DESCRIPTION_MAX, id }: { text: string; max?: number; id?: string }) {
   const c = limitCounter(text, max);
   return (
     <span id={id} aria-live="polite" data-testid="char-counter" data-state={c.state} className="flex flex-wrap items-center gap-x-2">
