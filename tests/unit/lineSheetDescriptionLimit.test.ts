@@ -1,12 +1,10 @@
 // @vitest-environment node
 // Product descriptions up to 500 characters (invented data: "Product A",
 // "Store A"). Pure: trimming, the 500 limit and its counter, the "…" above
-// 500, row height growing with the description (short rows stay photo
-// height; 300 and 500 characters grow it), and the shared constant being
-// the only place the number is defined. The PDF prints a full 500-character
-// description with no "…" and shortens a longer one; rows with long
-// descriptions break between rows, never through one (the rendered page
-// count matches the planned one). The pre-flight warns over 500.
+// 500, and the shared constant being the only place the number is defined.
+// The PDF prints a full 500-character description with no "…" and shortens
+// a longer one; rows with long descriptions break between rows, never
+// through one (checked on the rendered pages). The pre-flight warns over 500.
 import { describe, expect, it } from "vitest";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,11 +12,12 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { readFileSync } from "node:fs";
 import { PRODUCT_DESCRIPTION_MAX, isOverLimit, limitCounter, shortenTo, trimmedLength } from "@/lib/descriptionLimit";
 import {
-  LS, lineRowHeight, paginateLineSheet, pdfDescription, preflight, preflightSummary, productColumnWidth, wrapWordsCount,
+  pdfDescription, preflight, preflightSummary,
   type LineSheetLine, type LineSheetWithLines, type ProductContent,
 } from "@/lib/retail/lineSheets";
 import { LineSheetPdfDocument } from "@/lib/pdf/lineSheetPdf";
 import { LineSheetPreflightPanel } from "@/components/retail/LineSheetPreflight";
+import { pdfPageTexts } from "./helpers/pdfPages";
 
 const words = (n: number) => {
   // Realistic words, exactly n characters.
@@ -27,7 +26,6 @@ const words = (n: number) => {
   for (let i = 0; s.length < n; i++) s += (s ? " " : "") + pool[i % pool.length];
   return s.slice(0, n).trimEnd().padEnd(n, "x");
 };
-const D300 = words(300);
 const D500 = words(500);
 const D560 = words(560);
 
@@ -100,31 +98,6 @@ describe("the 500-character limit", () => {
   });
 });
 
-describe("row height", () => {
-  const w = productColumnWidth(false) - 10;
-  it("a short description stays photo height; 300 and 500 characters grow the row; longer text is capped at the 500 shown", () => {
-    const short = lineRowHeight(line({ description: "Fresh mint, small batch." }), false);
-    expect(short).toBe(LS.photo + LS.rowPad);
-    const three = lineRowHeight(line({ description: D300 }), false);
-    const full = lineRowHeight(line({ description: D500 }), false);
-    expect(three).toBeGreaterThan(short);
-    expect(full).toBeGreaterThan(three);
-    const lines500 = wrapWordsCount(D500, w, 8);
-    expect(lines500).toBeGreaterThanOrEqual(8); // about 8 to 9 lines at the current width
-    expect(lines500).toBeLessThanOrEqual(10);
-    expect(full).toBeGreaterThanOrEqual(12.5 + lines500 * 10.5 + LS.rowPad); // name + every description line
-    expect(lineRowHeight(line({ description: D560 }), false)).toBe(lineRowHeight(line({ description: pdfDescription(D560) }), false));
-    expect(wrapWordsCount(D500, w, 8)).toBeGreaterThan(4); // the old 4-line cap is gone
-    expect(lineRowHeight(line({ description: D500 }), true)).toBeGreaterThanOrEqual(full); // narrower column with Margin
-  });
-  it("word wrapping never counts fewer lines than a plain character count", () => {
-    const perLine = Math.floor(w / (8 * LS.avgChar));
-    expect(wrapWordsCount(D500, w, 8)).toBeGreaterThanOrEqual(Math.ceil(500 / perLine));
-    expect(wrapWordsCount("x".repeat(perLine * 3), w, 8)).toBe(3);
-    expect(wrapWordsCount("one\ntwo", w, 8)).toBe(2);
-  });
-});
-
 describe("the PDF", () => {
   it("prints a full 500-character description without \"…\" and a longer one shortened", () => {
     const s = sheet([line({ description: D500 }), line({ line_number: 2, product_id: "p-b", name: "Product B", description: D560 })]);
@@ -133,13 +106,18 @@ describe("the PDF", () => {
     expect(texts).toContain(`${D560.slice(0, 500).trimEnd()}…`);
     expect(texts.some((t) => t.startsWith(D560.slice(0, 500)) && t.length > 501)).toBe(false);
   });
-  it("long descriptions never overlap the next row or split across a page: the rendered pages match the plan", async () => {
-    const lines = Array.from({ length: 14 }, (_, i) => line({ line_number: i + 1, product_id: `p-${i}`, name: `Product ${String.fromCharCode(65 + i)}`, description: i % 3 === 0 ? "Short." : D500 }));
+  it("long descriptions never overlap the next row or split across a page", async () => {
+    const lines = Array.from({ length: 14 }, (_, i) =>
+      line({ line_number: i + 1, product_id: `p-${i}`, name: `Product ${String.fromCharCode(65 + i)}`, description: i % 3 === 0 ? "Short." : `${D500.slice(0, 490)} end${String.fromCharCode(65 + i)}x` }),
+    );
     const s = sheet(lines);
-    const planned = paginateLineSheet(s, lines, "Store A").length;
-    expect(planned).toBeGreaterThan(1);
-    const pdf = Buffer.from(await renderToBuffer(createElement(LineSheetPdfDocument, { sheet: s, logoDataUri: null, photos: {}, retailerName: null }) as never)).toString("latin1");
-    expect((pdf.match(/\/Type \/Page\b/g) ?? []).length).toBe(planned);
+    const pages = await pdfPageTexts(Buffer.from(await renderToBuffer(createElement(LineSheetPdfDocument, { sheet: s, logoDataUri: null, photos: {}, retailerName: null }) as never)));
+    expect(pages.length).toBeGreaterThan(1);
+    for (const l of lines) {
+      const startPage = pages.findIndex((t) => t.includes(`${l.name} `));
+      const endText = l.description === "Short." ? "Short." : `end${l.name.slice(-1)}x`;
+      expect(pages.findIndex((t) => t.includes(`${l.name} `) && t.includes(endText)), l.name).toBe(startPage);
+    }
   }, 60_000);
 });
 

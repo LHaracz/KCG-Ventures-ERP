@@ -220,58 +220,22 @@ export function validateLineSheet(raw: Record<string, unknown>): { ok: true; val
   return { ok: true, value: { sheet, lines } };
 }
 
-// ---- PDF layout (estimated heights, conservative, same approach as the invoice) ----------------
+// ---- PDF layout ---------------------------------------------------------------------------------
+// The PDF layout engine places rows from their real rendered height (see
+// src/lib/pdf/lineSheetPdf.tsx); nothing here estimates heights.
 export const LS = {
-  pageH: 792,
   marginTop: 36,
-  marginBottom: 54,
+  /** Room for the fixed footer (it sits 18pt from the bottom and is about 13pt tall) plus a small gap. */
+  marginBottom: 42,
   contentW: 532,
   photo: 72, // 1 inch
   rowPad: 10,
   tableHeader: 20,
   contHeader: 40,
-  avgChar: 0.55,
 };
-const BODY_H = LS.pageH - LS.marginTop - LS.marginBottom; // 702
-
-export function wrapCount(text: string | null | undefined, width: number, fontSize: number): number {
-  const perLine = Math.max(4, Math.floor(width / (fontSize * LS.avgChar)));
-  return (text || "").split("\n").reduce((n, part) => n + Math.max(1, Math.ceil(part.length / perLine)), 0);
-}
 
 export function productColumnWidth(showMargin: boolean): number {
   return LS.contentW - (LS.photo + 12) - 80 - 72 - (showMargin ? 56 : 0);
-}
-
-/**
- * Wrapped lines for text at a width, word by word (a word moves to the next
- * line rather than splitting, so this is a little higher than a character
- * count). Used for descriptions, which can run to the product description limit.
- */
-export function wrapWordsCount(text: string | null | undefined, width: number, fontSize: number): number {
-  const perLine = Math.max(4, Math.floor(width / (fontSize * LS.avgChar)));
-  let lines = 0;
-  for (const part of (text || "").split("\n")) {
-    let n = 1;
-    let used = 0;
-    for (const word of part.split(/\s+/).filter(Boolean)) {
-      const len = word.length;
-      if (len > perLine) {
-        // A very long word is broken across lines.
-        if (used > 0) n += 1;
-        n += Math.ceil(len / perLine) - 1;
-        used = len % perLine || perLine;
-        continue;
-      }
-      const need = used === 0 ? len : used + 1 + len;
-      if (need > perLine) {
-        n += 1;
-        used = len;
-      } else used = need;
-    }
-    lines += n;
-  }
-  return Math.max(1, lines);
 }
 
 /** The description as the PDF prints it: in full up to the limit (trimmed), longer stored text shortened with "…". */
@@ -288,72 +252,6 @@ export function withProfileContact<T extends Pick<LineSheet, "contact_name" | "c
   if ([sheet.contact_name, sheet.contact_email, sheet.contact_phone].some((x) => (x ?? "").trim() !== "")) return sheet;
   const p = source.profile;
   return { ...sheet, contact_name: p.contact_name, contact_email: p.contact_email, contact_phone: p.contact_phone };
-}
-
-export function lineRowHeight(l: Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">, showMargin: boolean): number {
-  const w = productColumnWidth(showMargin) - 10;
-  const meta = [l.size_text, l.case_pack_text ? `Case pack: ${l.case_pack_text}` : null].filter(Boolean).join(" · ");
-  // The whole description (up to the limit) wraps as far as it needs; the row grows to fit.
-  const desc = pdfDescription(l.description);
-  const textH = wrapCount(l.name, w, 9.5) * 12.5 + (desc ? wrapWordsCount(desc, w, 8) * 10.5 + 2 : 0) + (meta ? wrapCount(meta, w, 7.5) * 10 + 2 : 0);
-  return Math.max(LS.photo, textH) + LS.rowPad;
-}
-
-export function firstHeaderHeight(s: Pick<LineSheet, "company_snapshot" | "prepared_for">, preparedFor: string): number {
-  const c = s.company_snapshot;
-  const addr = [c.address_line1, c.address_line2, [c.city, c.state, c.zip].filter(Boolean).join(" "), c.phone, c.email, c.website].filter(Boolean).length;
-  const left = 52 + 14 + addr * 11;
-  const right = 30 + 16 + (preparedFor ? 12 + wrapCount(preparedFor, 230, 9) * 12 : 0) + 12;
-  return Math.max(left, right) + 16;
-}
-
-export function termsBoxHeight(s: Pick<LineSheet, "minimum_order_text" | "lead_time_text" | "payment_terms_text" | "contact_name" | "contact_email" | "contact_phone" | "notes" | "price_basis">): number {
-  const half = LS.contentW / 2 - 24;
-  const rows = [s.minimum_order_text, s.lead_time_text, s.payment_terms_text].filter(Boolean) as string[];
-  const contact = [s.contact_name, s.contact_email, s.contact_phone].filter(Boolean) as string[];
-  const left = 14 + rows.reduce((n, r) => n + wrapCount(r, half - 70, 8.5) * 11.5 + 2, 0);
-  const right = 14 + contact.reduce((n, r) => n + wrapCount(r, half, 8.5) * 11.5, 0);
-  const notes = s.notes ? 12 + wrapCount(s.notes, LS.contentW - 24, 8.5) * 11.5 : 0;
-  return 14 + 22 + Math.max(left, right, 26) + notes + 18; // gap + padding + price note
-}
-
-export type LineSheetPage<T> = { first: boolean; rows: T[]; tail: boolean };
-
-/**
- * Splits rows into pages. Every page repeats the table header; a row never
- * splits; the terms box stays together and on the page with the last rows
- * (rows move with it rather than leaving it alone on a page).
- */
-export function paginateLineSheet<T extends Pick<LineSheetLine, "name" | "description" | "size_text" | "case_pack_text">>(
-  s: Parameters<typeof termsBoxHeight>[0] & Pick<LineSheet, "company_snapshot" | "prepared_for" | "show_margin">,
-  lines: readonly T[],
-  preparedFor: string,
-): LineSheetPage<T>[] {
-  const firstBudget = BODY_H - firstHeaderHeight(s, preparedFor) - LS.tableHeader - 8;
-  const contBudget = BODY_H - LS.contHeader - LS.tableHeader - 8;
-  const tail = termsBoxHeight(s);
-  const pages: { rows: T[]; used: number; budget: number }[] = [{ rows: [], used: 0, budget: firstBudget }];
-  for (const line of lines) {
-    const h = lineRowHeight(line, s.show_margin);
-    let p = pages[pages.length - 1];
-    if (p.rows.length > 0 && p.used + h > p.budget) {
-      p = { rows: [], used: 0, budget: contBudget };
-      pages.push(p);
-    }
-    p.rows.push(line);
-    p.used += h;
-  }
-  const last = pages[pages.length - 1];
-  if (last.used + tail > last.budget) {
-    const r = last.rows.pop();
-    if (r) {
-      const h = lineRowHeight(r, s.show_margin);
-      last.used -= h;
-      if (last.rows.length === 0 && pages.length > 1) pages.pop();
-      pages.push({ rows: [r], used: h, budget: contBudget });
-    }
-  }
-  return pages.map((p, i) => ({ first: i === 0, rows: p.rows, tail: i === pages.length - 1 }));
 }
 
 // ---- Live product content ------------------------------------------------------------------------

@@ -1,9 +1,12 @@
 /**
  * The wholesale line sheet PDF (@react-pdf/renderer, server only). Same
  * page size, margins, Inter fonts, accent color and long-word breaking as
- * the invoice PDF. Pages are laid out MANUALLY (paginateLineSheet): every
- * page has the table header, a product row is never split, and the terms
- * box stays together on the page with the last rows. Photos (about 1 inch)
+ * the invoice PDF. The PDF layout engine breaks pages from the real
+ * rendered heights: a product row never splits (wrap={false}); the table
+ * header repeats on every page the rows continue onto, under a
+ * "(continued)" heading; the Terms and Contact box is one unbreakable block
+ * that follows the last row when it fits and otherwise moves whole to the
+ * next page. The footer is fixed at the bottom of every page. Photos (about 1 inch)
  * are data URIs prepared on the server; a missing photo prints a
  * placeholder. Renders from the line sheet's own saved copy of the
  * letterhead and prices.
@@ -13,7 +16,7 @@ import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/render
 import { mixWithWhite, pickReadableTextColor } from "@/lib/colorContrast";
 import { formatLongDate, formatUnitPrice } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
-import { LS, NO_PRICE_TEXT, marginPercent, paginateLineSheet, pdfDescription, preparedForText, productColumnWidth, type LineSheetLine, type LineSheetWithLines } from "@/lib/retail/lineSheets";
+import { LS, NO_PRICE_TEXT, marginPercent, pdfDescription, preparedForText, productColumnWidth, type LineSheetLine, type LineSheetWithLines } from "@/lib/retail/lineSheets";
 import { breakable, registerInvoiceFonts } from "./invoicePdf";
 
 const W = LS.contentW;
@@ -90,10 +93,10 @@ function ContinuationHeader({ s, p }: { s: LineSheetWithLines; p: Palette }) {
 
 const cell = { paddingVertical: 5, paddingHorizontal: 5 } as const;
 
-function TableHeader({ s, p }: { s: LineSheetWithLines; p: Palette }) {
+function TableHeader({ s, p, fixed = false }: { s: LineSheetWithLines; p: Palette; fixed?: boolean }) {
   const t = { fontSize: 7.5, fontWeight: 700, color: p.onAccent, letterSpacing: 0.6, textTransform: "uppercase" } as const;
   return (
-    <View style={{ flexDirection: "row", backgroundColor: p.accent, minHeight: LS.tableHeader, alignItems: "center" }} wrap={false}>
+    <View style={{ flexDirection: "row", backgroundColor: p.accent, minHeight: LS.tableHeader, alignItems: "center" }} wrap={false} fixed={fixed}>
       <Text style={{ ...t, ...cell, width: PHOTO_COL }}> </Text>
       <Text style={{ ...t, ...cell, width: productColumnWidth(s.show_margin) }}>Product</Text>
       <Text style={{ ...t, ...cell, width: PRICE_COL, textAlign: "right" }}>Wholesale</Text>
@@ -195,22 +198,24 @@ export function LineSheetPdfDocument({ sheet, logoDataUri, photos, retailerName 
   registerInvoiceFonts();
   const p = palette(sheet.company_snapshot.accent_color);
   const preparedFor = preparedForText(sheet, retailerName);
-  const pages = paginateLineSheet(sheet, sheet.lines, preparedFor);
-  let n = 0;
   return (
     <Document title={`Line Sheet - ${sheet.name}`} author={sheet.company_snapshot.legal_name} subject="Wholesale line sheet" creator="KCG Ventures ERP" producer="KCG Ventures ERP">
-      {pages.map((pg, i) => (
-        <Page key={i} size="LETTER" style={styles.page} wrap>
-          {pg.first ? <Header s={sheet} logo={logoDataUri} p={p} preparedFor={preparedFor} /> : <ContinuationHeader s={sheet} p={p} />}
-          {pg.rows.length > 0 ? <TableHeader s={sheet} p={p} /> : null}
-          {pg.rows.map((line) => {
-            const z = n++ % 2 === 1;
-            return <Row key={line.line_number} s={sheet} line={line} photo={line.photo_asset_id ? photos[line.photo_asset_id] ?? null : null} zebra={z} p={p} />;
-          })}
-          {pg.tail ? <TermsBox s={sheet} p={p} /> : null}
-          <Footer s={sheet} />
-        </Page>
-      ))}
+      <Page size="LETTER" style={styles.page} wrap>
+        {/* Pages after the first: the "(continued)" heading (renders nothing on page 1, so it takes no space there). */}
+        <View fixed render={({ pageNumber }) => (pageNumber > 1 ? <ContinuationHeader s={sheet} p={p} /> : null)} />
+        <Header s={sheet} logo={logoDataUri} p={p} preparedFor={preparedFor} />
+        {sheet.lines.length > 0 ? (
+          <View>
+            {/* Fixed inside the table: repeats at the top of each page the rows continue onto, not on a page with only the Terms box. */}
+            <TableHeader s={sheet} p={p} fixed />
+            {sheet.lines.map((line, i) => (
+              <Row key={line.line_number} s={sheet} line={line} photo={line.photo_asset_id ? photos[line.photo_asset_id] ?? null : null} zebra={i % 2 === 1} p={p} />
+            ))}
+          </View>
+        ) : null}
+        <TermsBox s={sheet} p={p} />
+        <Footer s={sheet} />
+      </Page>
     </Document>
   );
 }

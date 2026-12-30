@@ -1,25 +1,22 @@
-// Line sheets: pricing helpers, validation, the file name, page layout and
-// a PDF render (photos, placeholders, many pages). Invented data only.
+// Line sheets: pricing helpers, validation, the file name and a PDF render
+// (photos, placeholders, many pages). Invented data only. Page breaks:
+// tests/unit/lineSheetPagination.test.ts.
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { renderToBuffer } from "@react-pdf/renderer";
 import {
-  LS,
   MAX_LINE_SHEET_LINES,
-  lineRowHeight,
   lineSheetFilename,
   marginPercent,
-  paginateLineSheet,
   preparedForText,
   standardWholesale,
-  termsBoxHeight,
   validateLineSheet,
-  firstHeaderHeight,
   type LineSheetLine,
   type LineSheetWithLines,
 } from "@/lib/retail/lineSheets";
 import { LineSheetPdfDocument } from "@/lib/pdf/lineSheetPdf";
 import { photoDataUri } from "@/lib/retail/lineSheetService";
+import { pdfPageTexts } from "./helpers/pdfPages";
 
 const BIZ = "11111111-1111-4111-8111-111111111111";
 const RET = "22222222-2222-4222-8222-222222222222";
@@ -121,26 +118,6 @@ describe("validation", () => {
   });
 });
 
-describe("page layout", () => {
-  const BODY = LS.pageH - LS.marginTop - LS.marginBottom;
-  for (const [n, long, margin] of [[1, false, false], [12, false, true], [40, true, false], [60, true, true]] as const) {
-    it(`${n} rows${long ? " (long text)" : ""}: every row once, in order, pages within budget, terms on the last page`, () => {
-      const s = sampleSheet({ show_margin: margin }, n, long);
-      const pages = paginateLineSheet(s, s.lines, "Store A");
-      expect(pages.flatMap((p) => p.rows.map((r) => r.line_number))).toEqual(s.lines.map((l) => l.line_number));
-      expect(pages.filter((p) => p.tail)).toHaveLength(1);
-      expect(pages[pages.length - 1].tail).toBe(true);
-      expect(pages[pages.length - 1].rows.length).toBeGreaterThan(0);
-      pages.forEach((p, i) => {
-        const head = i === 0 ? firstHeaderHeight(s, "Store A") : LS.contHeader;
-        const used = head + LS.tableHeader + p.rows.reduce((t, r) => t + lineRowHeight(r, margin), 0) + (p.tail ? termsBoxHeight(s) : 0);
-        expect(used).toBeLessThanOrEqual(BODY);
-      });
-      if (n >= 40) expect(pages.length).toBeGreaterThan(2);
-    });
-  }
-});
-
 describe("PDF", () => {
   it("renders photos, placeholders and several pages", async () => {
     const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
@@ -151,8 +128,12 @@ describe("PDF", () => {
     s.lines[0].photo_asset_id = "33333333-3333-4333-8333-333333333333";
     const buf = await renderToBuffer(React.createElement(LineSheetPdfDocument, { sheet: s, logoDataUri: null, photos: { [s.lines[0].photo_asset_id!]: photo! }, retailerName: null }) as never);
     expect(buf.subarray(0, 5).toString()).toBe("%PDF-");
-    const pages = (buf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
-    expect(pages).toBe(paginateLineSheet(s, s.lines, "Store A").length);
+    // Page breaks come from the rendered layout: several pages, every row whole on one page, in order.
+    const pages = await pdfPageTexts(buf);
+    expect(pages.length).toBeGreaterThan(2);
+    const at = s.lines.map((l) => pages.findIndex((t) => t.includes(`${l.name} `)));
+    expect(at.every((p) => p >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   }, 60_000);
   it("an unreadable photo is reported as unsupported, never an error", async () => {
     expect(await photoDataUri(new TextEncoder().encode("not an image"))).toEqual({ problem: "unsupported", format: "unknown" });
