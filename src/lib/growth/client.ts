@@ -13,6 +13,7 @@ import type { AvoidPhrase, CaptionVersion, ClosingLine, IngredientTag, Pillar, P
 import type { ReletterPlan } from "./adLibrary";
 import type { AssetCategoryRow } from "./assetCategories";
 import { growthPathSyncs, requestCalendarSync } from "@/lib/google/calendarRequest";
+import { assetPathSyncs, requestAssetMirrorSync } from "./assetMirrorRequest";
 
 export class GrowthApiError extends Error {
   constructor(
@@ -39,6 +40,7 @@ export async function growthCall<T>(path: string, body?: unknown): Promise<T> {
   const json = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> | null };
   if (!res.ok) throw new GrowthApiError(json.error || `Request failed (${res.status}).`, res.status, json.fields ?? null);
   if (body !== undefined && growthPathSyncs(path)) requestCalendarSync(); // after the save, fire-and-forget
+  if (body !== undefined && assetPathSyncs(path)) requestAssetMirrorSync(); // the Drive mirror follows asset changes
   return json as T;
 }
 

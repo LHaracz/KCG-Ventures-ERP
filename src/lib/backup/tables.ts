@@ -53,7 +53,7 @@ export const INCLUDED_TABLES: readonly string[] = [
   "access_audit_log", "employee_accounts", "employee_roles", "employees", "role_features", "roles",
   // Alerts and settings
   "alert_email_log", "team_alert_settings", "notification_config", "notifications", "stats_settings", "fulfillments_settings", "bundle_settings",
-  "google_calendar_settings", "calendar_event_links", "document_archives", "drive_folders",
+  "google_calendar_settings", "calendar_event_links", "document_archives", "drive_folders", "asset_mirror_settings", "asset_drive_mirror",
   "backup_settings", "backup_runs", "backup_document_copies",
   // Business profiles and company
   "business_profiles", "business_profile_history", "company_profiles",

@@ -15,6 +15,7 @@ import { GrowthApiError } from "./client";
 import { DRIVE_UPLOAD_CHUNK_BYTES } from "./driveAssets";
 import { Md5 } from "./md5";
 import { makeMediaPreview } from "./mediaPreview";
+import { requestAssetMirrorSync } from "./assetMirrorRequest";
 import type { FileKind } from "./fileKinds";
 import type { Asset } from "./marketingService";
 import type { UploadOptions } from "./assetUpload";
@@ -154,5 +155,6 @@ export async function uploadAssetToDrive(file: File, detected: { kind: FileKind;
     height: p.media?.height ?? null,
     duration_seconds: p.media?.duration_seconds ?? null,
   });
+  requestAssetMirrorSync(); // the Drive mirror adds a shortcut in the asset's category folder
   return { asset: res.asset, previewFailed: !!p.media?.failed || !p.posterUploaded };
 }

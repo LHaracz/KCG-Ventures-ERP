@@ -74,3 +74,20 @@ export type BackupsState = {
 export const loadBackups = (sb: SessionSource) => call<BackupsState>(sb, "/api/google/backups");
 export const saveBackupsEnabled = (sb: SessionSource, enabled: boolean) => call<BackupsState>(sb, "/api/google/backups", { method: "PUT", body: JSON.stringify({ enabled }) });
 export const runBackupNow = (sb: SessionSource) => call<{ accepted: true }>(sb, "/api/google/backups/run", { method: "POST" });
+
+// --- Asset mirror -------------------------------------------------------------------------------
+export type MirrorResultView = { copied: number; shortcuts: number; moved: number; renamed: number; skipped: number; failed: number; unchanged: number; remaining: number; failures: Array<{ asset_id: string; title: string; error: string }>; error?: string };
+export type MirrorState = {
+  settings: { enabled: boolean; confirmed_at: string | null; running: boolean; last_run_at: string | null; last_result: MirrorResultView | null } | null;
+  counts: { synced: number; failed: number; skipped: number };
+  bytes: number;
+  failures: Array<{ asset_id: string; title: string; error: string }>;
+  skipped: Array<{ asset_id: string; title: string; size_bytes: number; error: string }>;
+};
+export type MirrorPreview = { files: number; bytes: number; already_in_drive: number; skipped: Array<{ id: string; title: string; size_bytes: number; reason: string }> };
+export const loadMirror = (sb: SessionSource) => call<MirrorState>(sb, "/api/google/asset-mirror");
+export const setMirrorEnabled = (sb: SessionSource, enabled: boolean) => call<MirrorState>(sb, "/api/google/asset-mirror", { method: "PUT", body: JSON.stringify({ enabled }) });
+export const previewMirror = (sb: SessionSource) => call<MirrorPreview>(sb, "/api/google/asset-mirror/preview", { method: "POST" });
+export const startMirror = (sb: SessionSource) => call<{ ok: true }>(sb, "/api/google/asset-mirror/start", { method: "POST", body: JSON.stringify({ confirm: true }) });
+export const runMirrorStep = (sb: SessionSource) => call<{ status: string; result?: MirrorResultView }>(sb, "/api/google/asset-mirror/run", { method: "POST" });
+export const retryMirror = (sb: SessionSource) => call<{ ok: true }>(sb, "/api/google/asset-mirror/retry", { method: "POST" });

@@ -16,6 +16,7 @@ import { DOC_LABEL, DOC_TYPES, GOOGLE_SCOPES, type DocType } from "@/lib/google/
 import { backfillCount, backfillNext, disconnectGoogle, loadGoogleStatus, renameNext, renamePreview, retryArchive, saveArchiveToggles, type GoogleStatus, type Toggles } from "@/lib/google/client";
 import { CalendarCard } from "./CalendarCard";
 import { BackupsCard, formatBytes } from "./BackupsCard";
+import { AssetMirrorCard } from "./AssetMirrorCard";
 
 const card = "space-y-3 rounded-md border border-line bg-surface p-4 text-sm text-fg";
 const btn = "rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70";
@@ -409,6 +410,8 @@ export function GoogleWorkspacePage() {
           <CalendarCard connected={connected} />
 
           <BackupsCard connected={connected} />
+
+          <AssetMirrorCard connected={connected} />
         </>
       ) : null}
     </div>

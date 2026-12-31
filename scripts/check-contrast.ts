@@ -296,6 +296,12 @@ const PAIRS: Pair[] = [
   text("Asset viewer: large-download note", "fg", "surface"),
   text("Google Workspace: Ad Library files in Drive line", "fg", "surface"),
   text("Google Workspace: Ad Library files in Drive label", "fg-1", "surface"),
+  // Google Workspace › Asset mirror card.
+  text("Asset mirror: text, counts and lists", "fg", "surface"),
+  text("Asset mirror: headings and labels", "fg-1", "surface"),
+  chip("Asset mirror: Set up / Copy / Sync now button", "tw:white", "tw:emerald-700"),
+  chip("Asset mirror: confirmation and paused note", "#000000", "tw:amber-50"),
+  text("Asset mirror: secondary buttons", "fg-1", "surface"),
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

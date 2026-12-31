@@ -204,6 +204,7 @@ export const API_RULES: Record<string, Rule> = {
   "/api/cron/drive-retry": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/cron/calendar-sync": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/cron/backup": SYSTEM, // CRON_SECRET (Vercel Cron and its own continuations), constant-time compare in the route
+  "/api/cron/asset-mirror": SYSTEM, // CRON_SECRET (Vercel Cron and its own continuations), constant-time compare in the route
   "/api/webhooks/orders-create": SYSTEM, // Shopify HMAC
   "/api/webhooks/orders-create/status": SYSTEM, // public diagnostics (booleans only)
 
@@ -233,6 +234,13 @@ export const API_RULES: Record<string, Rule> = {
   "/api/google/calendar/sync-now": ADMIN,
   "/api/google/backups": ADMIN,
   "/api/google/backups/run": ADMIN,
+  "/api/google/asset-mirror": ADMIN,
+  "/api/google/asset-mirror/preview": ADMIN,
+  "/api/google/asset-mirror/start": ADMIN,
+  "/api/google/asset-mirror/run": ADMIN,
+  "/api/google/asset-mirror/retry": ADMIN,
+  // "An asset changed": anyone with the Marketing Hub (no body, always 204).
+  "/api/google/asset-mirror/sync": F("growth.marketing"),
   // "Something was saved": anyone who can edit a synced record (no body, always 204).
   "/api/google/calendar/sync": F("production.planner", "inventory.purchase_orders", "growth.launches", "growth.prospecting", "growth.marketing"),
   "/api/team-alerts/test": ADMIN,
