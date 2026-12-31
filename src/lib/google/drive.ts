@@ -93,38 +93,39 @@ export async function ensureFolderPath(db: Db, token: string, segments: readonly
   return parent!;
 }
 
-export type UploadInput = { name: string; parentId: string; bytes: Uint8Array; appProperties: Record<string, string> };
+export type UploadInput = { name: string; parentId: string; bytes: Uint8Array; appProperties: Record<string, string>; mimeType?: string };
 export type Uploaded = { id: string; webViewLink: string | null; md5Checksum: string | null };
 
 async function uploadOnce(token: string, u: UploadInput): Promise<Uploaded> {
-  const meta = { name: u.name, parents: [u.parentId], mimeType: "application/pdf", appProperties: u.appProperties };
+  const mime = u.mimeType ?? "application/pdf";
+  const meta = { name: u.name, parents: [u.parentId], mimeType: mime, appProperties: u.appProperties };
   const fields = "fields=id,webViewLink,md5Checksum";
   if (u.bytes.length > RESUMABLE_OVER) {
     const start = await gfetch(`${UPLOAD}?uploadType=resumable&${fields}`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/pdf", "X-Upload-Content-Length": String(u.bytes.length) },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": mime, "X-Upload-Content-Length": String(u.bytes.length) },
       body: JSON.stringify(meta),
     });
     if (!start.ok) throw new GoogleHttpError(`Drive answered ${start.status}.`, start.status);
     const location = start.headers.get("location");
     if (!location) throw new GoogleHttpError("Drive didn't return an upload address.", 500);
-    const res = await gfetch(location, { method: "PUT", headers: { "Content-Type": "application/pdf", "Content-Length": String(u.bytes.length) }, body: Buffer.from(u.bytes) });
+    const res = await gfetch(location, { method: "PUT", headers: { "Content-Type": mime, "Content-Length": String(u.bytes.length) }, body: Buffer.from(u.bytes) });
     if (!res.ok) throw new GoogleHttpError(`Drive answered ${res.status}.`, res.status);
     return res.json();
   }
   const boundary = `kcg${Math.random().toString(36).slice(2)}`;
   const body = Buffer.concat([
-    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`),
+    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`),
     Buffer.from(u.bytes),
     Buffer.from(`\r\n--${boundary}--`),
   ]);
   return driveJson(token, `${UPLOAD}?uploadType=multipart&${fields}`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
 }
 /** Re-sends the content of a file whose checksum didn't match (same file, no duplicate left behind). */
-async function replaceContent(token: string, fileId: string, bytes: Uint8Array): Promise<Uploaded> {
+export async function replaceContent(token: string, fileId: string, bytes: Uint8Array, mimeType = "application/pdf"): Promise<Uploaded> {
   return driveJson(token, `${UPLOAD}/${encodeURIComponent(fileId)}?uploadType=media&fields=id,webViewLink,md5Checksum`, {
     method: "PATCH",
-    headers: { "Content-Type": "application/pdf" },
+    headers: { "Content-Type": mimeType },
     body: Buffer.from(bytes),
   });
 }
@@ -163,5 +164,53 @@ export async function renameFile(token: string, fileId: string, name: string): P
       if (!(e instanceof GoogleHttpError) || !retryable(e.status) || attempt >= MAX_ATTEMPTS) throw e;
       await sleep(500 * 2 ** (attempt - 1));
     }
+  }
+}
+
+/** Moves a file the ERP created to the Drive trash (recoverable for 30 days). */
+export async function trashFile(token: string, fileId: string): Promise<void> {
+  await driveJson(token, `${DRIVE}/${encodeURIComponent(fileId)}?fields=id`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trashed: true }),
+  });
+}
+
+/** Resumable upload chunk size: a multiple of 256 KB, as Drive requires. */
+export const CHUNK_BYTES = 8 * 1024 * 1024;
+export type LargeUpload = { name: string; parentId: string; mimeType: string; appProperties: Record<string, string>; size: number; read: (start: number, length: number) => Promise<Buffer> };
+
+/**
+ * Uploads a file from disk in 8 MB chunks (resumable session), retrying a
+ * chunk on 429/5xx with backoff. Returns Drive's id, link and md5Checksum
+ * (the caller verifies it). Never holds more than one chunk in memory.
+ */
+export async function uploadLargeFile(token: string, u: LargeUpload): Promise<Uploaded> {
+  const start = await gfetch(`${UPLOAD}?uploadType=resumable&fields=id,webViewLink,md5Checksum`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": u.mimeType, "X-Upload-Content-Length": String(u.size) },
+    body: JSON.stringify({ name: u.name, parents: [u.parentId], mimeType: u.mimeType, appProperties: u.appProperties }),
+  });
+  if (!start.ok) throw new GoogleHttpError(`Drive answered ${start.status}.`, start.status);
+  const location = start.headers.get("location");
+  if (!location) throw new GoogleHttpError("Drive didn't return an upload address.", 500);
+  let offset = 0;
+  for (;;) {
+    const len = Math.min(CHUNK_BYTES, u.size - offset);
+    const body = len > 0 ? await u.read(offset, len) : Buffer.alloc(0);
+    const range = u.size === 0 ? "bytes */0" : `bytes ${offset}-${offset + len - 1}/${u.size}`;
+    let res: Response | null = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      res = await gfetch(location, { method: "PUT", headers: { "Content-Length": String(len), "Content-Range": range }, body: new Uint8Array(body) });
+      if (!retryable(res.status) || attempt === MAX_ATTEMPTS) break;
+      await sleep(500 * 2 ** (attempt - 1));
+    }
+    if (res!.status === 308) {
+      const got = /bytes=0-(\d+)/.exec(res!.headers.get("range") ?? "");
+      offset = got ? Number(got[1]) + 1 : offset + len;
+      continue;
+    }
+    if (!res!.ok) throw new GoogleHttpError(`Drive answered ${res!.status}.`, res!.status);
+    return (await res!.json()) as Uploaded;
   }
 }

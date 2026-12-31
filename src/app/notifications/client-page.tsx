@@ -6,6 +6,7 @@ import { useSupabase } from "@/components/InstantProvider";
 import { formatDate } from "@/lib/date";
 import { ReorderSection } from "@/components/alerts/ReorderSection";
 import { ExpirySection } from "@/components/alerts/ExpirySection";
+import { BackupStaleAlert } from "@/components/alerts/BackupStaleAlert";
 
 type NotificationRow = {
   id: string;
@@ -92,6 +93,8 @@ export default function NotificationsPage() {
             </button>
           ) : null}
         </header>
+
+        <BackupStaleAlert />
 
         <ReorderSection />
 

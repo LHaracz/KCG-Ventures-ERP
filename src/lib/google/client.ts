@@ -41,3 +41,36 @@ export const syncCalendarNow = (sb: SessionSource) => call<SyncOutcome>(sb, "/ap
 export const renamePreview = (sb: SessionSource) => call<{ total: number; examples: Array<{ from: string; to: string }> }>(sb, "/api/google/archive/rename");
 export const renameNext = (sb: SessionSource, skip: string[]) =>
   call<{ processed: number; renamed: number; failed: number; remaining: number; failures: Array<{ id: string; name: string; error: string }> }>(sb, "/api/google/archive/rename", { method: "POST", body: JSON.stringify({ skip }) });
+
+// --- Backups ----------------------------------------------------------------------------------
+export type BackupRunRow = {
+  id: string;
+  backup_date: string;
+  started_at: string;
+  finished_at: string | null;
+  status: "running" | "succeeded" | "failed" | "partial";
+  trigger: "cron" | "manual";
+  tables_total: number;
+  tables_done: number;
+  rows_total: number;
+  bytes: number | null;
+  file_name: string | null;
+  error: string | null;
+  phase: string | null;
+  tables: Array<{ table: string; rows: number }>;
+  unlisted: string[];
+  warnings: string[];
+  documents_result: BackupDocuments | null;
+  deleted_from_drive_at: string | null;
+};
+export type BackupDocuments = { copied: number; updated: number; unchanged: number; skipped: Array<{ path: string; size: number }>; failed: Array<{ path: string; error: string }>; finished_at?: string };
+export type BackupsState = {
+  settings: { enabled: boolean; last_success_at: string | null; running: boolean; last_documents_result: BackupDocuments | null } | null;
+  stale: boolean;
+  connected: boolean;
+  runs: BackupRunRow[];
+  excluded: Array<{ table: string; column: string | null; reason: string }>;
+};
+export const loadBackups = (sb: SessionSource) => call<BackupsState>(sb, "/api/google/backups");
+export const saveBackupsEnabled = (sb: SessionSource, enabled: boolean) => call<BackupsState>(sb, "/api/google/backups", { method: "PUT", body: JSON.stringify({ enabled }) });
+export const runBackupNow = (sb: SessionSource) => call<{ accepted: true }>(sb, "/api/google/backups/run", { method: "POST" });
