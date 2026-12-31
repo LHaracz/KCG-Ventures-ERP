@@ -20,6 +20,7 @@ import {
   saveIngredientTagApi,
   saveProfileApi,
   signedAssetUrlsApi,
+  driveLinkApi,
   tagsFromRawMaterialsApi,
   updateAssetApi,
   type GrowthApiError,
@@ -32,6 +33,9 @@ import { categoryCounts, categoryDeleteBlocker, categoryLabel, categoryNameError
 import { Badge, Checkbox, Chip, ConfirmDialog, Dialog, ErrorSummary, Select, TextArea, TextField, btn, btnDanger, btnPrimary, card, errorBox, infoBox, input, warnBox } from "./GrowthUi";
 import { assetsWithProducts, type AssetX } from "./LibraryNeeds";
 import { useUrlParams } from "./useUrlParams";
+import { DriveUnavailable } from "./DriveUnavailable";
+import { LARGE_DOWNLOAD_BYTES, UNAVAILABLE_MESSAGE } from "@/lib/growth/driveAssets";
+import { useAccess } from "@/components/access/AccessProvider";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
@@ -51,7 +55,7 @@ const BUSINESSES = [
   { value: "minileaf", label: "MiniLeaf" },
   { value: "brand", label: "Brand (both)" },
 ];
-export const VIDEO_LINK_HINT = "You can upload MP4 or MOV files up to 200 MB, or paste a link for bigger videos.";
+export const VIDEO_LINK_HINT = "You can upload MP4 or MOV files up to 1 GB (over 45 MB they're stored in Google Drive), or paste a link for bigger videos.";
 export const NO_PREVIEW = "Preview unavailable. Download the original.";
 export const CANT_PLAY = "This video can't be played in this browser. It may use HEVC. Download it, or export it as H.264.";
 /** HEIC, GIF, MP4 or MOV (they get a badge and a preview or poster), else null. */
@@ -191,6 +195,7 @@ const clientErrors = (data: MarketingData, v: CategoryValue, requireCategory = t
 // --- The tab ----------------------------------------------------------------------------------------
 export function AssetsTab({ data, reload }: TabProps) {
   const url = useUrlParams();
+  const isAdmin = !!useAccess().me?.isAdmin;
   const f = {
     cat: url.get("as_cat"),
     product: url.get("as_product"),
@@ -222,7 +227,7 @@ export function AssetsTab({ data, reload }: TabProps) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [bulk, setBulk] = useState<"category" | null>(null);
   const [tagsOpen, setTagsOpen] = useState(false);
-  const [viewing, setViewing] = useState<{ asset: AssetX; url: string | null; poster?: string | null; playFailed?: boolean } | null>(null);
+  const [viewing, setViewing] = useState<{ asset: AssetX; url: string | null; poster?: string | null; playFailed?: boolean; unavailable?: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<string | null>(null);
   // Pages of 20 (back to page 1 whenever a filter changes).
@@ -315,10 +320,17 @@ export function AssetsTab({ data, reload }: TabProps) {
       }
       if (!download && isVideoKind(kind)) {
         const [o, p] = await Promise.all([signedAssetUrlsApi([a.id]), a.poster_path ? signedAssetUrlsApi([a.id], false, "thumb") : Promise.resolve({ urls: {} as Record<string, string> })]);
-        setViewing({ asset: a, url: o.urls[a.id] ?? null, poster: p.urls[a.id] ?? null });
+        setViewing({ asset: a, url: o.urls[a.id] ?? null, poster: p.urls[a.id] ?? null, unavailable: !!o.drive_unavailable });
         return;
       }
       const r = await signedAssetUrlsApi([a.id], download, variant);
+      if (r.drive_unavailable) {
+        // A Drive-stored original while Google isn't connected: the poster and a message, never a broken page.
+        if (download) throw new Error(UNAVAILABLE_MESSAGE);
+        const p = a.poster_path ? (await signedAssetUrlsApi([a.id], false, "thumb")).urls[a.id] ?? null : null;
+        setViewing({ asset: a, url: null, poster: p, unavailable: true });
+        return;
+      }
       const u = r.urls[a.id];
       if (!u) throw new Error("Could not open the file.");
       if (download) {
@@ -527,9 +539,30 @@ export function AssetsTab({ data, reload }: TabProps) {
               {mediaKind(viewing.asset) === "heic" && <Badge tone="zinc">Original: HEIC</Badge>}
               <button type="button" className={btn} onClick={() => open(viewing.asset, true)}>Download original</button>
               {mediaKind(viewing.asset) === "heic" && viewing.asset.preview_path && <button type="button" className={btn} onClick={() => open(viewing.asset, true, "preview")}>Download JPG</button>}
+              {viewing.asset.storage_provider === "drive" && <Badge tone="zinc">Stored in Google Drive</Badge>}
+              {viewing.asset.storage_provider === "drive" && isAdmin && (
+                <button
+                  type="button"
+                  className={btn}
+                  onClick={() =>
+                    void driveLinkApi(viewing.asset.id)
+                      .then((r) => window.open(r.url, "_blank", "noopener"))
+                      .catch((e: Error) => setError(e.message))
+                  }
+                >
+                  Open in Drive
+                </button>
+              )}
+              {viewing.asset.storage_provider === "drive" && (viewing.asset.size_bytes ?? 0) > LARGE_DOWNLOAD_BYTES && (
+                <span className="text-xs" data-testid="large-download-note">
+                  Large file: the download may stop on a slow connection.{isAdmin ? " Open in Drive to download it from Google." : ""}
+                </span>
+              )}
             </div>
           )}
-          {!viewing.url ? (
+          {viewing.unavailable ? (
+            <DriveUnavailable poster={viewing.poster} title={viewing.asset.title} />
+          ) : !viewing.url ? (
             <div className="flex h-48 items-center justify-center rounded bg-surface-strong text-sm text-fg" data-testid="viewer-placeholder">{NO_PREVIEW}</div>
           ) : viewing.asset.mime_type === "application/pdf" ? (
             <div className="h-[70vh] overflow-hidden rounded border border-line"><PdfViewer fileUrl={viewing.url} /></div>
@@ -731,7 +764,7 @@ export function AddAssetsDialog({ data, onClose, onDone, reload }: { data: Marke
         <div className={`${card} space-y-2`}>
           <p className="text-xs font-semibold">1. Files and links</p>
           <input type="file" multiple accept={UPLOAD_ACCEPT} aria-label="Files" onChange={(e) => { const files = e.target.files; void addFiles(files).then(() => { e.target.value = ""; }); }} className="text-sm" />
-          <p className="text-[11px]">PNG, JPG, WebP, PDF or HEIC up to 25 MB, GIF up to 50 MB, MP4 or MOV up to 200 MB. Files are private and open with short-lived links.</p>
+          <p className="text-[11px]">PNG, JPG, WebP, PDF or HEIC up to 25 MB; GIF, MP4 or MOV up to 1 GB (over 45 MB they&apos;re stored in Google Drive). Files are private and open through the ERP.</p>
           <div className="flex flex-wrap items-end gap-2">
             <input aria-label="Paste a link" placeholder="https://" value={link} onChange={(e) => setLink(e.target.value)} className={`${input} w-72`} />
             <button type="button" className={btn} onClick={addLink}>Add link</button>

@@ -11,6 +11,8 @@ import { GrowthApiError, assetUploadUrlApi, finalizeAssetApi, saveThumbnailApi, 
 import { SNIFF_BYTES, detectFileKind, sizeError, type DetectedFile, type FileKind } from "./fileKinds";
 import { makeMediaPreview, makeThumbnailQueued } from "./mediaPreview";
 import type { Asset } from "./marketingService";
+import { routeFor } from "./driveAssets";
+import { uploadAssetToDrive } from "./driveUpload";
 
 export const TOO_LARGE_FOR_PLAN = "This file is over your storage plan's limit. Ask an admin to check Storage settings, or paste a link.";
 
@@ -29,6 +31,10 @@ async function firstBytes(file: Blob): Promise<Uint8Array> {
 export async function checkUploadFile(file: File): Promise<{ ok: true; file: DetectedFile } | { ok: false; error: string }> {
   const r = detectFileKind({ name: file.name, declaredType: file.type, firstBytes: await firstBytes(file) });
   if (!r.ok) return r;
+  // MP4, MOV and GIF over 45 MB go to Google Drive (up to 1 GB); everything else keeps its limits.
+  const route = routeFor(r.file.kind, file.size);
+  if ("error" in route) return { ok: false, error: route.error };
+  if (route.store === "drive") return r;
   const tooBig = sizeError(r.file.kind, file.size);
   return tooBig ? { ok: false, error: tooBig } : r;
 }
@@ -75,6 +81,8 @@ export async function uploadAsset(file: File, meta: Record<string, unknown>, opt
   const checked = await checkUploadFile(file);
   if (!checked.ok) throw new GrowthApiError(checked.error, 400, null);
   const { kind, mime } = checked.file;
+  const route = routeFor(kind, file.size);
+  if ("store" in route && route.store === "drive") return uploadAssetToDrive(file, checked.file, meta, opts);
   opts.onStage?.("converting");
   const media = await makeMediaPreview(file, kind);
   const blobs: Array<{ kind: "preview" | "poster"; blob: Blob }> = [];

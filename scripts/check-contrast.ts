@@ -291,6 +291,11 @@ const PAIRS: Pair[] = [
   text("Backups card: row counts toggle", "success-700", "surface"),
   chip("Alerts: Nightly backup is stale", "#000000", "tw:amber-50"),
   chip("Alerts: Open Google Workspace link", "tw:emerald-800", "tw:amber-50"),
+  // Ad Library files in Google Drive: the unavailable message, the large-download note, the Workspace line.
+  chip("Asset viewer: original unavailable (reconnect Google)", "#000000", "tw:amber-50"),
+  text("Asset viewer: large-download note", "fg", "surface"),
+  text("Google Workspace: Ad Library files in Drive line", "fg", "surface"),
+  text("Google Workspace: Ad Library files in Drive label", "fg-1", "surface"),
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

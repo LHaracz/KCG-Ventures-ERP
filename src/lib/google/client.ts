@@ -6,7 +6,7 @@ import type { Category } from "./calendarPure";
 import type { SyncOutcome, SyncResult } from "./calendarSync";
 
 type SessionSource = { auth: { getSession: () => Promise<{ data: { session: { access_token?: string } | null } }> } };
-export type GoogleStatus = { configured: boolean; missing: string[]; redirectUri: string | null; connection: PublicConnection | null; archive: ArchiveSummary };
+export type GoogleStatus = { configured: boolean; missing: string[]; redirectUri: string | null; connection: PublicConnection | null; archive: ArchiveSummary; adLibrary?: { count: number; bytes: number; quota: { usage: number; limit: number | null } | null } | null };
 export type Toggles = { archive_purchase_orders: boolean; archive_invoices: boolean; archive_line_sheets: boolean };
 
 async function call<T>(sb: SessionSource, path: string, init: RequestInit = {}): Promise<T> {

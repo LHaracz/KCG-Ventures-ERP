@@ -316,6 +316,10 @@ export const API_RULES: Record<string, Rule> = {
   "/api/growth/marketing/assets/[assetId]": F("growth.marketing"),
   "/api/growth/marketing/assets/[assetId]/thumbnail-url": F("growth.marketing"),
   "/api/growth/marketing/assets/[assetId]/thumbnail": F("growth.marketing"),
+  "/api/ad-assets/drive-upload-session": F("growth.marketing"), // large Ad Library files: start a Drive upload
+  "/api/ad-assets/drive-complete": F("growth.marketing"),
+  "/api/ad-assets/[id]/file": F("growth.marketing"), // the original, streamed by the ERP (never a Drive link)
+  "/api/ad-assets/[id]/drive-link": ADMIN, // "Open in Drive" (admins only)
   "/api/growth/marketing/posts": F("growth.marketing"),
   "/api/growth/marketing/posts/[postId]": F("growth.marketing"),
   "/api/growth/marketing/templates": F("growth.marketing"),

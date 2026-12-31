@@ -321,7 +321,7 @@ function UploadAttachDialog({ data, business, productIds, need, alsoCount, onClo
             )}
           </div>
         ) : (
-          <TextField name="ua-url" label="Link" value={v.url} onChange={(x) => setV({ ...v, url: x })} placeholder="https://" hint="You can upload MP4 or MOV files up to 200 MB, or paste a link for bigger videos." error={errors.url} />
+          <TextField name="ua-url" label="Link" value={v.url} onChange={(x) => setV({ ...v, url: x })} placeholder="https://" hint="You can upload MP4 or MOV files up to 1 GB (over 45 MB they're stored in Google Drive), or paste a link for bigger videos." error={errors.url} />
         )}
         <TextField name="ua-title" label="Name" value={v.title} onChange={(x) => setV({ ...v, title: x })} required error={errors.title} hint={hasDuplicateName(data.assets, v.title) ? "Another asset has this name" : undefined} />
         <Select name="ua-category" label="Category" value={v.category} onChange={(x) => setV({ ...v, category: x })} options={[{ value: "", label: "Choose…" }, ...data.assetCategories.map((c) => ({ value: c.key, label: c.label }))]} error={errors.category} />

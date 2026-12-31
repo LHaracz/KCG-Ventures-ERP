@@ -13,6 +13,7 @@ import { categoryLabel } from "@/lib/growth/assetCategories";
 import type { Asset } from "@/lib/growth/marketingService";
 import { AddAssetsDialog, CANT_PLAY, NO_PREVIEW, THUMB_STALE_MS, hasThumb, isVideoKind, mediaKind, thumbKey } from "./AssetLibrary";
 import { Dialog, btn, btnPrimary, errorBox, input, warnBox } from "./GrowthUi";
+import { DriveUnavailable } from "./DriveUnavailable";
 
 const touch = "min-h-11";
 type CardAsset = Pick<Asset, "id" | "title" | "source" | "mime_type" | "preview_path" | "poster_path" | "file_path" | "url" | "category" | "created_at">;
@@ -101,7 +102,7 @@ function PreviewDialog({
   onClose: () => void;
 }) {
   const a = list[index];
-  const [view, setView] = useState<{ id: string; url: string | null; poster?: string | null; failed?: boolean } | null>(null);
+  const [view, setView] = useState<{ id: string; url: string | null; poster?: string | null; failed?: boolean; unavailable?: boolean } | null>(null);
   useEffect(() => {
     let live = true;
     const load = async () => {
@@ -110,9 +111,13 @@ function PreviewDialog({
       if (kind === "heic") return { id: a.id, url: a.preview_path ? (await signedAssetUrlsApi([a.id], false, "preview")).urls[a.id] ?? null : null };
       if (isVideoKind(kind)) {
         const [o, p] = await Promise.all([signedAssetUrlsApi([a.id]), a.poster_path ? signedAssetUrlsApi([a.id], false, "thumb") : Promise.resolve({ urls: {} as Record<string, string> })]);
-        return { id: a.id, url: o.urls[a.id] ?? null, poster: p.urls[a.id] ?? null };
+        return { id: a.id, url: o.urls[a.id] ?? null, poster: p.urls[a.id] ?? null, unavailable: !!o.drive_unavailable };
       }
-      if (fileKindOf(a) === "image" || fileKindOf(a) === "gif") return { id: a.id, url: (await signedAssetUrlsApi([a.id])).urls[a.id] ?? null };
+      if (fileKindOf(a) === "image" || fileKindOf(a) === "gif") {
+        const o = await signedAssetUrlsApi([a.id]);
+        if (o.drive_unavailable) return { id: a.id, url: null, unavailable: true, poster: a.poster_path ? (await signedAssetUrlsApi([a.id], false, "thumb")).urls[a.id] ?? null : null };
+        return { id: a.id, url: o.urls[a.id] ?? null };
+      }
       return { id: a.id, url: null };
     };
     load()
@@ -142,6 +147,8 @@ function PreviewDialog({
           </p>
         ) : !shown ? (
           <div className="flex h-64 items-center justify-center rounded bg-surface-strong text-sm">Loading…</div>
+        ) : shown.unavailable ? (
+          <DriveUnavailable poster={shown.poster} title={a.title} />
         ) : !shown.url ? (
           <div className="flex h-48 items-center justify-center rounded bg-surface-strong text-sm">{NO_PREVIEW}</div>
         ) : isVideoKind(mediaKind(a)) ? (

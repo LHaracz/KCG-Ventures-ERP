@@ -138,7 +138,9 @@ export const finalizeAssetApi = (body: Record<string, unknown>) => growthCall<{ 
 export const updateAssetApi = (id: string, body: Record<string, unknown>) => growthCall<{ asset: Asset }>(`${M}/assets/${enc(id)}`, body);
 /** variant: "original" (default), "thumb" (poster or preview JPG when there is one) or "preview" (a HEIC's JPG). */
 export const signedAssetUrlsApi = (ids: string[], download = false, variant: "original" | "thumb" | "preview" = "original") =>
-  growthCall<{ urls: Record<string, string> }>(`${M}/assets/signed-urls`, { ids, download, variant });
+  growthCall<{ urls: Record<string, string>; drive_unavailable?: boolean }>(`${M}/assets/signed-urls`, { ids, download, variant });
+/** Admins only: a Drive-stored asset's page in Google Drive. */
+export const driveLinkApi = (id: string) => growthCall<{ url: string }>(`/api/ad-assets/${enc(id)}/drive-link`);
 export const savePostApi = (id: string | null, body: Record<string, unknown>) => growthCall<{ id: string; warnings: string[] }>(id ? `${M}/posts/${enc(id)}` : `${M}/posts`, body);
 export const archivePostApi = (id: string, archive: boolean) => growthCall(`${M}/posts/${enc(id)}`, archive ? { archive: true } : { restore: true });
 export const saveTemplateApi = (id: string | null, body: Record<string, unknown>) => growthCall(id ? `${M}/templates/${enc(id)}` : `${M}/templates`, body);

@@ -133,9 +133,10 @@ describe("MP4 checks before upload", () => {
   it("rejects an oversize MP4 before anything is uploaded", async () => {
     await render();
     const big = new File([MP4], "Clip A.mp4", { type: "video/mp4" });
-    Object.defineProperty(big, "size", { value: 200 * MB + 1 });
+    // Over 45 MB, MP4s go to Google Drive (up to 1 GB); above that they're rejected before anything is uploaded.
+    Object.defineProperty(big, "size", { value: 1024 * MB + 1 });
     await addFile(big);
-    expect(host.textContent).toContain("MP4 files can be up to 200 MB. Paste a link for larger videos.");
+    expect(host.textContent).toContain("Videos and GIFs can be up to 1 GB. Paste a link for larger files.");
     expect(host.querySelector('[data-testid="add-assets-table"]')).toBeNull();
     expect(api.assetUploadUrlApi).not.toHaveBeenCalled();
     expect(put).not.toHaveBeenCalled();

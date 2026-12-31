@@ -23,7 +23,7 @@ const rejects = async (fn: () => Promise<unknown>, re: RegExp) => {
 };
 const link = (title: string, category: string, extra: Record<string, unknown> = {}) =>
   createLinkAsset(db, { title, category, asset_type: "photo", url: "https://files.example.test/a", ...extra }, "Test Person");
-const BEFORE = ["formulation.sql", "procurement_suppliers.sql", "retail_invoices.sql", "marketing_sales.sql", "ad_library.sql", "marketing_assets_media.sql", "marketing_assets_mov.sql"];
+const BEFORE = ["formulation.sql", "procurement_suppliers.sql", "retail_invoices.sql", "marketing_sales.sql", "ad_library.sql", "marketing_assets_media.sql", "marketing_assets_mov.sql", "ad_library_drive_files.sql"];
 
 beforeEach(async () => {
   ({ pg } = await createAccessDb());

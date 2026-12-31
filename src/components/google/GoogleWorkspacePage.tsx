@@ -15,7 +15,7 @@ import { formatNyDateTime } from "@/lib/nyTime";
 import { DOC_LABEL, DOC_TYPES, GOOGLE_SCOPES, type DocType } from "@/lib/google/pure";
 import { backfillCount, backfillNext, disconnectGoogle, loadGoogleStatus, renameNext, renamePreview, retryArchive, saveArchiveToggles, type GoogleStatus, type Toggles } from "@/lib/google/client";
 import { CalendarCard } from "./CalendarCard";
-import { BackupsCard } from "./BackupsCard";
+import { BackupsCard, formatBytes } from "./BackupsCard";
 
 const card = "space-y-3 rounded-md border border-line bg-surface p-4 text-sm text-fg";
 const btn = "rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70";
@@ -253,6 +253,13 @@ export function GoogleWorkspacePage() {
               {data.archive.lastUploadAt ? `${formatNyDateTime(data.archive.lastUploadAt)} (New York)` : "none yet"}
             </p>
 
+            {data.adLibrary ? (
+              <p data-testid="ad-library-drive">
+                <span className="font-medium text-fg-1">Ad Library files in Drive</span> {data.adLibrary.count} asset{data.adLibrary.count === 1 ? "" : "s"}, {formatBytes(data.adLibrary.bytes)}
+                {data.adLibrary.quota ? ` · Drive storage used ${formatBytes(data.adLibrary.quota.usage)}${data.adLibrary.quota.limit ? ` of ${formatBytes(data.adLibrary.quota.limit)}` : ""}` : ""}. Drive storage is shared with Gmail on
+                your Google plan.
+              </p>
+            ) : null}
             {data.archive.failures.length > 0 ? (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">

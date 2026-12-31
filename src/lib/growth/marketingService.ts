@@ -69,6 +69,8 @@ export type Asset = {
   width: number | null;
   height: number | null;
   duration_seconds: number | null;
+  /** Where the original lives: "supabase" (the bucket) or "drive" (large files, served by the ERP). */
+  storage_provider?: "supabase" | "drive";
 };
 export type Profile = {
   id: string;
@@ -116,8 +118,8 @@ export type RiskyWord = { id: string; phrase: string; note: string | null; archi
 
 const CLAIM_COLUMNS =
   "id, claim_text, formulation_product_id, claim_type, status, evidence_note, evidence_url, review_note, reviewed_by_name, reviewed_at, review_again_on, created_by_name, updated_at";
-const ASSET_COLUMNS =
-  "id, title, business, formulation_product_id, asset_type, source, file_path, url, mime_type, size_bytes, project_url, status, notes, created_by_name, created_at, category, context_label, shot_date, is_full_lineup, preview_path, poster_path, width, height, duration_seconds";
+export const ASSET_COLUMNS =
+  "id, title, business, formulation_product_id, asset_type, source, file_path, url, mime_type, size_bytes, project_url, status, notes, created_by_name, created_at, category, context_label, shot_date, is_full_lineup, preview_path, poster_path, width, height, duration_seconds, storage_provider";
 const PROFILE_COLUMNS = "id, formulation_product_id, tagline, short_description, long_description, label_ingredients, key_points, hashtags, do_not_say, primary_asset_id, updated_by_name, updated_at";
 const POST_COLUMNS =
   "id, title, business, formulation_product_id, platform, post_type, status, scheduled_date, scheduled_time, owner_account_id, caption, hashtags, project_url, posted_url, posted_at, notes, risky_words_checked, archived_at, created_by_name, premade_post_id, premade_synced_at, schedule_group_id";
@@ -340,7 +342,7 @@ const BUSINESSES = ["botaniqals", "minileaf", "brand"];
  * is no longer written. A category is required for new assets; an existing
  * asset with none stays Uncategorized until someone sorts it.
  */
-async function assetFields(db: Db, raw: Record<string, unknown>, opts: { isNew: boolean; currentCategory?: string | null } = { isNew: true }) {
+export async function assetFields(db: Db, raw: Record<string, unknown>, opts: { isNew: boolean; currentCategory?: string | null } = { isNew: true }) {
   const errors: Errors = {};
   const title = txt(raw, "title");
   if (!title) errors.title = "Enter a title.";
@@ -427,7 +429,7 @@ const extraPath = (path: string, extra: ExtraKind) => `${path}.${extra}.jpg`;
 const UPLOAD_TYPES_MSG = "Only PNG, JPG, WebP, PDF, HEIC, GIF, MP4 and MOV files can be uploaded. Paste a link for other videos.";
 
 type SignedUpload = { path: string; token: string; signedUrl: string | null };
-async function signUpload(db: Db, p: string, upsert = false): Promise<SignedUpload> {
+export async function signUpload(db: Db, p: string, upsert = false): Promise<SignedUpload> {
   const { data, error } = await db.storage.from(MARKETING_BUCKET).createSignedUploadUrl(p, upsert ? { upsert: true } : undefined);
   if (error || !data) throw new GrowthError("Could not start the upload.", 500);
   return { path: data.path ?? p, token: data.token as string, signedUrl: (data.signedUrl as string | undefined) ?? null };
@@ -474,7 +476,7 @@ export async function createAssetUploadUrl(db: Db, input: Record<string, unknown
 // --- Thumbnails for photos uploaded before thumbnails existed ("Make thumbnails") ---------------
 async function thumbnailTarget(db: Db, id: unknown) {
   const aid = idOrThrow(id, "asset");
-  const { data: a } = await db.from("marketing_assets").select("id, source, file_path, mime_type, poster_path, preview_path").eq("id", aid).maybeSingle();
+  const { data: a } = await db.from("marketing_assets").select("id, source, file_path, mime_type, poster_path, preview_path, storage_provider").eq("id", aid).maybeSingle();
   if (!a) throw new GrowthError("Unknown asset.", 404);
   if (!needsThumbnail(a)) throw new GrowthError("This asset doesn't need a thumbnail.", 400);
   return { id: aid, posterPath: extraPath(a.file_path as string, "poster") };
@@ -671,11 +673,22 @@ export async function signedAssetUrls(db: Db, ids: unknown, opts: { download?: b
   if (!Array.isArray(ids) || ids.length === 0 || ids.length > 100) throw new GrowthError("Choose the assets.", 400);
   for (const id of ids) idOrThrow(id, "asset");
   const variant = opts.variant === "thumb" || opts.variant === "preview" ? opts.variant : "original";
-  const { data, error } = await db.from("marketing_assets").select("id, title, file_path, source, mime_type, preview_path, poster_path").in("id", ids);
+  const { data, error } = await db.from("marketing_assets").select("id, title, file_path, source, mime_type, preview_path, poster_path, storage_provider").in("id", ids);
   if (error) fail(error, "Could not load assets.");
   const out: Record<string, string> = {};
-  type Row = { id: string; title: string; file_path: string | null; source: string; mime_type: string | null; preview_path: string | null; poster_path: string | null };
+  type Row = { id: string; title: string; file_path: string | null; source: string; mime_type: string | null; preview_path: string | null; poster_path: string | null; storage_provider?: string | null };
   for (const a of (data ?? []) as Row[]) {
+    if (a.source === "upload" && a.storage_provider === "drive") {
+      // Large files in Google Drive: the poster comes from storage; the original is served by the ERP (never a Drive link).
+      if (variant === "thumb") {
+        if (!a.poster_path) continue;
+        const { data: s } = await db.storage.from(MARKETING_BUCKET).createSignedUrl(a.poster_path, THUMB_URL_SECONDS);
+        if (s?.signedUrl) out[a.id] = s.signedUrl;
+      } else if (variant === "original") {
+        out[a.id] = `/api/ad-assets/${encodeURIComponent(a.id)}/file${opts.download ? "?download=1" : ""}`;
+      }
+      continue;
+    }
     if (a.source !== "upload" || !a.file_path) continue;
     const browserImage = ["image/png", "image/jpeg", "image/webp", "image/gif"].includes(a.mime_type ?? "");
     const path =
