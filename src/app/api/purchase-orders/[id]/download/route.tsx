@@ -3,12 +3,11 @@
 export const runtime = "nodejs";
 
 import { NextResponse } from "next/server";
-import { renderToBuffer } from "@react-pdf/renderer";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { fetchPurchaseOrderWithLines } from "@/lib/purchaseOrders";
-import { downloadCompanyLogoBytes } from "@/lib/companyLogoStorage";
-import { PurchaseOrderPdfDocument } from "@/lib/pdf/purchaseOrderPdf";
+import { renderPurchaseOrderPdf } from "@/lib/pdf/renderPurchaseOrderPdf";
+import { archivePurchaseOrder, scheduleArchive } from "@/lib/google/archive";
 
 /** Strips everything except safe filename characters, then collapses whitespace to dashes — keeps the generated name a single clean quoted-string token, immune to header injection or path tricks. */
 function sanitizeForFilename(value: string): string {
@@ -36,16 +35,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return NextResponse.json({ error: "Purchase order not found." }, { status: 404 });
     }
 
-    let logoDataUri: string | null = null;
-    if (po.company_snapshot.logo_path) {
-      const logo = await downloadCompanyLogoBytes(po.company_snapshot.logo_path);
-      if (logo) {
-        logoDataUri = `data:${logo.mimeType};base64,${Buffer.from(logo.bytes).toString("base64")}`;
-      }
-      // A missing/unreadable logo is never fatal — the PDF just renders without one.
-    }
-
-    const buffer = await renderToBuffer(<PurchaseOrderPdfDocument po={po} logoDataUri={logoDataUri} />);
+    const buffer = await renderPurchaseOrderPdf(po);
 
     // Only a real download counts for last_downloaded_at — an in-app
     // preview (disposition=inline) never touches it. Best-effort either
@@ -57,6 +47,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         // ignored
       }
     }
+
+    // A downloaded PO is issued: archive this exact file to Google Drive after
+    // the response (never delays or changes it; off unless turned on).
+    if (!inline) scheduleArchive(() => archivePurchaseOrder(supabaseAdmin!, po, buffer));
 
     const vendorPart = sanitizeForFilename(po.vendor_name);
     const filename = `${sanitizeForFilename(po.po_number)}${vendorPart ? `-${vendorPart}` : ""}.pdf`;

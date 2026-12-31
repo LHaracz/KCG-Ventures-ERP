@@ -13,6 +13,7 @@ import { duplicateLineSheetApi, fetchLineSheet, fetchLineSheetCheck, lineSheetPd
 import { lineSheetFilename, type LineSheetPreflight, type LineSheetWithLines } from "@/lib/retail/lineSheets";
 import { formatLongDate } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
+import { ArchiveChip } from "@/components/google/ArchiveChip";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
@@ -88,6 +89,9 @@ function Inner() {
                 {sheet.last_downloaded_at ? ` · Last downloaded ${formatLongDate(nyDateOf(sheet.last_downloaded_at))}` : ""}
               </p>
               {sheet.deleted_at && <Badge>Deleted</Badge>}
+              <div className="mt-1">
+                <ArchiveChip docType="line_sheet" docId={sheet.id} />
+              </div>
             </div>
             {!sheet.deleted_at && (
               <div className="flex flex-wrap gap-2">

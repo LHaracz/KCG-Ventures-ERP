@@ -25,6 +25,7 @@ import { usePageTitle } from "@/components/TabTitle";
 import { poTitle } from "@/lib/pageTitle";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ArchiveChip } from "@/components/google/ArchiveChip";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
@@ -202,6 +203,9 @@ export default function PurchaseOrderDetailPage() {
               {po.deleted_at && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4 ml-2 bg-red-100 text-danger-700">Deleted</span>}
               <span className="ml-2 align-middle">
                 <PoStatusChip status={po.status} />
+              </span>
+              <span className="ml-2 align-middle">
+                <ArchiveChip docType="purchase_order" docId={po.id} />
               </span>
             </h1>
             <p className="text-sm text-fg">

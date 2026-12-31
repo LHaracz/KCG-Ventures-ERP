@@ -256,6 +256,19 @@ const PAIRS: Pair[] = [
   chip("Preview payment box: secondary text", "tw:zinc-600", "tw:zinc-50"),
   chip("Preview payment box: text", "tw:zinc-900", "tw:zinc-50"),
   // The incomplete banner is the shared warnBox (a light island in Dark): "Notice: black on amber-50" above.
+  // Google Workspace page and the Drive archive chips.
+  text("Google Workspace: card text", "fg", "surface"),
+  text("Google Workspace: headings and labels", "fg-1", "surface"),
+  chip("Google Workspace: Connected chip", "tw:white", "tw:emerald-700"),
+  text("Google Workspace: Not connected chip", "fg", "surface"),
+  ui("Google Workspace: Not connected chip border", "input-border", "surface"),
+  chip("Google Workspace: Needs reconnect / Archiving failed chip", "tw:red-700", "tw:red-50"),
+  chip("Google Workspace: warning banner", "#000000", "tw:amber-50"),
+  chip("Google Workspace: Connect button", "tw:white", "tw:emerald-700"),
+  text("Google Workspace: Retry link and Open in Drive", "success-700", "surface"),
+  text("Archived to Drive chip", "fg", "surface"),
+  ui("Archived to Drive chip border", "input-border", "surface"),
+  ui("Google Workspace: switch (emerald accent) on surface", "tw:emerald-700", "surface"),
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

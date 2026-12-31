@@ -12,6 +12,7 @@ import { formatLongDate, formatMoney, formatPercent } from "@/lib/retail/format"
 import { editedSinceDownload, invoiceFilename } from "@/lib/retail/snapshots";
 import { consignmentTermsText, termsLabel } from "@/lib/retail/terms";
 import type { InvoiceWithLines } from "@/lib/retail/types";
+import { ArchiveChip } from "@/components/google/ArchiveChip";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
@@ -136,6 +137,7 @@ function InvoiceDetailInner() {
             {consignment && <Badge tone="blue">Consignment</Badge>}
             {!deleted && !inv.last_downloaded_at && <Badge>Not downloaded</Badge>}
             {!deleted && inv.last_downloaded_at && editedSinceDownload(inv) && <Badge tone="amber">Edited since last download</Badge>}
+            <ArchiveChip docType="invoice" docId={inv.id} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">

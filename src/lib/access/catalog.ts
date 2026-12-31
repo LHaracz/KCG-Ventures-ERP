@@ -122,6 +122,7 @@ export const PAGE_RULES: Record<string, Rule> = {
   "/employees": ADMIN,
   "/ops-metrics": ADMIN, // Ops Metrics: admin only, never assignable
   "/business-profiles": ADMIN, // Business Profiles: admin only, never assignable
+  "/google-workspace": ADMIN, // Google Workspace: admin only, never assignable
   "/settings/employees": ADMIN, // old roster page: redirects Admins to /employees
   "/settings/notifications": ADMIN,
   "/compliance/logs/settings": ADMIN, // log template builder
@@ -200,6 +201,7 @@ export const PAGE_RULES: Record<string, Rule> = {
 export const API_RULES: Record<string, Rule> = {
   "/api/cron/notifications": SYSTEM, // CRON_SECRET
   "/api/cron/team-digest": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
+  "/api/cron/drive-retry": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/webhooks/orders-create": SYSTEM, // Shopify HMAC
   "/api/webhooks/orders-create/status": SYSTEM, // public diagnostics (booleans only)
 
@@ -217,6 +219,13 @@ export const API_RULES: Record<string, Rule> = {
 
   "/api/admin/employees": ADMIN,
   "/api/team-alerts": ADMIN, // Team alert emails card (Notification Settings)
+  "/api/google/connect": ADMIN, // Google Workspace page
+  "/api/google/callback": ADMIN,
+  "/api/google/disconnect": ADMIN,
+  "/api/google/status": ADMIN,
+  "/api/google/archive/settings": ADMIN,
+  "/api/google/archive/retry": ADMIN,
+  "/api/google/archive/backfill": ADMIN,
   "/api/team-alerts/test": ADMIN,
   "/api/admin/employees/[accountId]/resend": ADMIN,
   "/api/admin/employees/[accountId]/revoke": ADMIN,
@@ -488,6 +497,7 @@ export type NavIconName =
   | "LayoutDashboard"
   | "BarChart3"
   | "Building2"
+  | "Cloud"
   | "CalendarDays"
   | "Bell"
   | "BellRing"
@@ -557,6 +567,7 @@ export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
   { href: "/employees", label: "Employees", icon: "Users", description: "Employee accounts, roles and access.", admin: true },
   { href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3", description: "Fulfillment and production performance, bottlenecks and trends.", admin: true },
   { href: "/business-profiles", label: "Business Profiles", icon: "Building2", description: "Each business's name, address, contacts and document details.", admin: true },
+  { href: "/google-workspace", label: "Google Workspace", icon: "Cloud", description: "The Google connection and the Drive archive of purchase orders, invoices and line sheets.", admin: true },
 ];
 
 /** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */

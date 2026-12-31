@@ -98,6 +98,10 @@ class Query implements PromiseLike<Result> {
     this.filters.push({ sql: `${ident(col)} >= $?`, value });
     return this;
   }
+  lt(col: string, value: unknown) {
+    this.filters.push({ sql: `${ident(col)} < $?`, value });
+    return this;
+  }
   is(col: string, value: null) {
     this.filters.push({ sql: `${ident(col)} is ${value === null ? "null" : "not null"}` });
     return this;
