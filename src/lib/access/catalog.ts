@@ -202,6 +202,7 @@ export const API_RULES: Record<string, Rule> = {
   "/api/cron/notifications": SYSTEM, // CRON_SECRET
   "/api/cron/team-digest": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/cron/drive-retry": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
+  "/api/cron/calendar-sync": SYSTEM, // CRON_SECRET (Vercel Cron), constant-time compare in the route
   "/api/webhooks/orders-create": SYSTEM, // Shopify HMAC
   "/api/webhooks/orders-create/status": SYSTEM, // public diagnostics (booleans only)
 
@@ -226,6 +227,11 @@ export const API_RULES: Record<string, Rule> = {
   "/api/google/archive/settings": ADMIN,
   "/api/google/archive/retry": ADMIN,
   "/api/google/archive/backfill": ADMIN,
+  "/api/google/archive/rename": ADMIN,
+  "/api/google/calendar": ADMIN,
+  "/api/google/calendar/sync-now": ADMIN,
+  // "Something was saved": anyone who can edit a synced record (no body, always 204).
+  "/api/google/calendar/sync": F("production.planner", "inventory.purchase_orders", "growth.launches", "growth.prospecting", "growth.marketing"),
   "/api/team-alerts/test": ADMIN,
   "/api/admin/employees/[accountId]/resend": ADMIN,
   "/api/admin/employees/[accountId]/revoke": ADMIN,

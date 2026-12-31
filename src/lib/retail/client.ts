@@ -8,6 +8,7 @@
 import { supabase } from "@/lib/supabaseClient";
 import type { OrderConflict, PriceChange, RetailBootstrap, RetailerDetail } from "./service";
 import type { InvoiceListRow, InvoiceSettings, InvoiceWithLines, Retailer, RetailerPriceRow, Invoice } from "./types";
+import { requestCalendarSync, retailPathSyncs } from "@/lib/google/calendarRequest";
 
 export type FieldErrors = Record<string, string>;
 
@@ -36,6 +37,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   });
   const json = (await res.json().catch(() => ({}))) as { error?: string; fields?: FieldErrors | null; conflict?: OrderConflict | null };
   if (!res.ok) throw new RetailApiError(json.error || `Request failed (${res.status}).`, res.status, json.fields ?? null, json.conflict ?? null);
+  if (body !== undefined && retailPathSyncs(path)) requestCalendarSync(); // after the save, fire-and-forget
   return json as T;
 }
 

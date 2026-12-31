@@ -22,6 +22,7 @@ import { useAccess } from "@/components/access/AccessProvider";
 import { YouName } from "@/components/access/People";
 import { computeReleaseCheck, type ReleaseWarning } from "@/lib/releaseWarnings";
 import { FeatureLink } from "@/components/access/FeatureLink";
+import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 type BusinessType = "MiniLeaf" | "BotanIQals";
 
@@ -252,6 +253,7 @@ export default function CyclesPage() {
         .from("production_cycles")
         .insert(payload);
       if (insertError) throw insertError;
+      requestCalendarSync();
       const { data: refreshed } = await supabase
         .from("production_cycles")
         .select("*")
@@ -305,6 +307,7 @@ export default function CyclesPage() {
 ;
 
       if (deleteCycleError) throw deleteCycleError;
+      requestCalendarSync();
 
       setCycles((prev) => prev.filter((c) => c.id !== id));
       setTargets((prev) => prev.filter((t) => t.production_cycle !== id));
@@ -518,6 +521,7 @@ export default function CyclesPage() {
         if (!response.ok) {
           throw new Error(payload.error || "Failed to complete production.");
         }
+        requestCalendarSync();
         const completedAt = payload.completedAt ?? new Date().toISOString();
         const { data: refreshedBatches, error: batchesErr } = await supabase
           .from("botaniqals_production_batches")
@@ -545,6 +549,7 @@ export default function CyclesPage() {
         .eq("id", cycle.id)
 ;
       if (cycleErr) throw cycleErr;
+      requestCalendarSync();
 
       setCycles((prev) =>
         prev.map((c) =>

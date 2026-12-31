@@ -148,3 +148,20 @@ export async function uploadPdf(token: string, u: UploadInput): Promise<Uploaded
   }
   throw lastErr instanceof Error ? lastErr : new Error("Upload failed.");
 }
+
+/** Renames a file the ERP created (name only: content, folder and links stay). */
+export async function renameFile(token: string, fileId: string, name: string): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await driveJson(token, `${DRIVE}/${encodeURIComponent(fileId)}?fields=id,name`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      return;
+    } catch (e) {
+      if (!(e instanceof GoogleHttpError) || !retryable(e.status) || attempt >= MAX_ATTEMPTS) throw e;
+      await sleep(500 * 2 ** (attempt - 1));
+    }
+  }
+}

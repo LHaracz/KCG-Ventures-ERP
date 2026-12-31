@@ -15,6 +15,7 @@ import {
 } from "@/lib/rawMaterialDeduction";
 import { useSupabase } from "@/components/InstantProvider";
 import { normalizeBusinessType } from "@/lib/businessType";
+import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 type TargetForm = {
   id?: string;
@@ -504,6 +505,7 @@ export default function CyclePlanPage() {
             );
           }
         }
+        requestCalendarSync();
         if (!minileafAggregate.every((a) => a.hasYield)) {
           setPlanWarning("Some microgreens have no yield data; tray estimates may be unreliable.");
         }
@@ -609,6 +611,7 @@ export default function CyclePlanPage() {
             );
           }
         }
+        requestCalendarSync();
       }
 
       const { data: refreshed } = await supabase

@@ -269,6 +269,15 @@ const PAIRS: Pair[] = [
   text("Archived to Drive chip", "fg", "surface"),
   ui("Archived to Drive chip border", "input-border", "surface"),
   ui("Google Workspace: switch (emerald accent) on surface", "tw:emerald-700", "surface"),
+  // Google Workspace › Calendar card and Fix file names.
+  text("Calendar card: text, counts and failures", "fg", "surface"),
+  text("Calendar card: headings and labels", "fg-1", "surface"),
+  chip("Calendar card: Sync now button", "tw:white", "tw:emerald-700"),
+  chip("Calendar card: needs-permission banner", "#000000", "tw:amber-50"),
+  chip("Calendar card: Reconnect link in the banner", "tw:emerald-800", "tw:amber-50"),
+  text("Calendar card: sync error text", "danger-600", "surface"),
+  chip("Fix file names: confirmation text", "#000000", "tw:amber-50"),
+  text("Fix file names: progress text", "fg", "surface"),
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

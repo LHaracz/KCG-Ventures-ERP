@@ -106,9 +106,9 @@ describe("state and PKCE", () => {
     expect(challenge).toBe(createHash("sha256").update(verifier).digest("base64url"));
     expect(challenge).not.toContain("=");
   });
-  it("asks for drive.file only, offline, with consent", () => {
+  it("asks for drive.file and calendar.app.created only, offline, with consent", () => {
     const u = new URL(authorizationUrl({ clientId: "c", redirectUri: "https://erp.example.test/api/google/callback" }, "st", "ch"));
-    expect(u.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/drive.file");
+    expect(u.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.app.created");
     expect(u.searchParams.get("access_type")).toBe("offline");
     expect(u.searchParams.get("prompt")).toBe("consent");
     expect(u.searchParams.get("include_granted_scopes")).toBe("true");

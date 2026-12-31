@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/team-digest", "schedule": "30 12 * * *" },
-    { "path": "/api/cron/drive-retry", "schedule": "15 9 * * *" }
+    { "path": "/api/cron/drive-retry", "schedule": "15 9 * * *" },
+    { "path": "/api/cron/calendar-sync", "schedule": "0 10 * * *" }
   ]
 }

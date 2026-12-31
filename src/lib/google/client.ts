@@ -2,6 +2,8 @@
 import type { PublicConnection } from "./connection";
 import type { ArchiveSummary } from "./archive";
 import type { DocType } from "./pure";
+import type { Category } from "./calendarPure";
+import type { SyncOutcome, SyncResult } from "./calendarSync";
 
 type SessionSource = { auth: { getSession: () => Promise<{ data: { session: { access_token?: string } | null } }> } };
 export type GoogleStatus = { configured: boolean; missing: string[]; redirectUri: string | null; connection: PublicConnection | null; archive: ArchiveSummary };
@@ -24,3 +26,18 @@ export const saveArchiveToggles = (sb: SessionSource, t: Toggles) => call<Toggle
 export const retryArchive = (sb: SessionSource, id?: string) => call<{ tried: number; uploaded: number; failed: number }>(sb, "/api/google/archive/retry", { method: "POST", body: JSON.stringify(id ? { id } : {}) });
 export const backfillCount = (sb: SessionSource) => call<{ byType: Record<DocType, number>; total: number }>(sb, "/api/google/archive/backfill");
 export const backfillNext = (sb: SessionSource) => call<{ processed: number; uploaded: number; failed: number; remaining: number }>(sb, "/api/google/archive/backfill", { method: "POST" });
+
+// --- Calendar ---------------------------------------------------------------------------------
+export type CalendarState = {
+  settings: ({ enabled: boolean; calendar_name: string; has_calendar: boolean; last_sync_at: string | null; last_result: SyncResult | null } & Record<Category, boolean>) | null;
+  connected: boolean;
+  permission: boolean;
+};
+export const loadCalendar = (sb: SessionSource) => call<CalendarState>(sb, "/api/google/calendar");
+export const saveCalendar = (sb: SessionSource, patch: Partial<Record<Category | "enabled", boolean>>) => call<CalendarState>(sb, "/api/google/calendar", { method: "PUT", body: JSON.stringify(patch) });
+export const syncCalendarNow = (sb: SessionSource) => call<SyncOutcome>(sb, "/api/google/calendar/sync-now", { method: "POST" });
+
+// --- Fix file names ---------------------------------------------------------------------------
+export const renamePreview = (sb: SessionSource) => call<{ total: number; examples: Array<{ from: string; to: string }> }>(sb, "/api/google/archive/rename");
+export const renameNext = (sb: SessionSource, skip: string[]) =>
+  call<{ processed: number; renamed: number; failed: number; remaining: number; failures: Array<{ id: string; name: string; error: string }> }>(sb, "/api/google/archive/rename", { method: "POST", body: JSON.stringify({ skip }) });

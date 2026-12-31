@@ -12,6 +12,7 @@ import type { Asset, Claim, ClaimEvent, Post, Profile, RiskyWord, Template } fro
 import type { AvoidPhrase, CaptionVersion, ClosingLine, IngredientTag, Pillar, PremadeRow, RhythmDb, Series, WindowRowDb } from "./libraryService";
 import type { ReletterPlan } from "./adLibrary";
 import type { AssetCategoryRow } from "./assetCategories";
+import { growthPathSyncs, requestCalendarSync } from "@/lib/google/calendarRequest";
 
 export class GrowthApiError extends Error {
   constructor(
@@ -37,6 +38,7 @@ export async function growthCall<T>(path: string, body?: unknown): Promise<T> {
   });
   const json = (await res.json().catch(() => ({}))) as { error?: string; fields?: Record<string, string> | null };
   if (!res.ok) throw new GrowthApiError(json.error || `Request failed (${res.status}).`, res.status, json.fields ?? null);
+  if (body !== undefined && growthPathSyncs(path)) requestCalendarSync(); // after the save, fire-and-forget
   return json as T;
 }
 

@@ -32,6 +32,7 @@ import { applyPrefillToDraft, type PoPrefill } from "@/lib/procurement/poPrefill
 import { RawMaterialPicker, type PickerMaterial } from "@/components/purchaseOrders/RawMaterialPicker";
 import { LINES_LOCKED_NOTE, allowedUnitsFor } from "@/lib/poTracking";
 import { convertQty } from "@/lib/ingredientCapacity";
+import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 const inputClassName =
   "w-full rounded-md border border-line-strong bg-surface px-2 py-1.5 text-xs text-fg placeholder:text-placeholder shadow-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600";
@@ -544,6 +545,7 @@ export function PurchaseOrderForm({
       const payload = draftToPayload(draft);
       const result =
         mode === "edit" && poId ? await updatePurchaseOrder(token, poId, payload) : await createPurchaseOrder(token, payload);
+      requestCalendarSync(); // after the save, fire-and-forget
 
       if (alsoDownload) {
         try {

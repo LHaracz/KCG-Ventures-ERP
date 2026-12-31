@@ -8,8 +8,13 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 // --- OAuth --------------------------------------------------------------------------------
-/** The only scope this update requests: files the ERP creates, nothing else in Drive. */
-export const GOOGLE_SCOPES = ["https://www.googleapis.com/auth/drive.file"] as const;
+/**
+ * The scopes the ERP asks for: Drive files the ERP creates (nothing else in
+ * Drive), and calendars the ERP creates with their events (no other
+ * calendar). Asked for together with include_granted_scopes, so adding one
+ * is a single Reconnect.
+ */
+export const GOOGLE_SCOPES = ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/calendar.app.created"] as const;
 export const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 export const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const GOOGLE_REVOKE_URL = "https://oauth2.googleapis.com/revoke";
@@ -138,13 +143,39 @@ export const sanitizeName = (s: string | null | undefined, max = 80) =>
     .slice(0, max)
     .trim();
 
-/** "{NUMBER} {short counterparty} {YYYY-MM-DD}[ vN][ regenerated YYYY-MM-DD].pdf" */
-export function archiveFileName(i: { docNumber: string; counterparty: string | null; date: string; version: number; regeneratedOn?: string | null }): string {
-  const parts = [sanitizeName(i.docNumber, 60) || "Document", sanitizeName(i.counterparty, 30), sanitizeName(i.date, 10)].filter(Boolean);
+/** Letters and digits only, lower case: "Good News, Natural-Foods" and "good news natural foods" compare equal. */
+const comparable = (s: string | null | undefined) => sanitizeName(s, 300).toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** The label used in place of a document number: line sheets have none (their name is usually the retailer's). */
+export const typeLabelFor = (docType: DocType): string | null => (docType === "line_sheet" ? "Line Sheet" : null);
+
+/**
+ * "{NUMBER} {short counterparty} {YYYY-MM-DD}[ vN][ regenerated YYYY-MM-DD].pdf".
+ * With a type label (line sheets): "{Label} {counterparty} {date}...". A
+ * number that is empty, or equals or contains the counterparty's name
+ * (any case, punctuation and spacing ignored), is left out, so the name is
+ * never repeated.
+ */
+export function archiveFileName(i: { docNumber: string; counterparty: string | null; date: string; version: number; regeneratedOn?: string | null; typeLabel?: string | null }): string {
+  const cp = sanitizeName(i.counterparty, 30);
+  let lead = i.typeLabel ? sanitizeName(i.typeLabel, 30) : sanitizeName(i.docNumber, 60);
+  if (!i.typeLabel && lead) {
+    const n = comparable(lead);
+    const c = comparable(i.counterparty);
+    if (!n || (c && n.includes(c))) lead = "";
+  }
+  const parts = [lead, cp, sanitizeName(i.date, 10)].filter(Boolean);
+  if (!lead && !cp) parts.unshift("Document");
   let name = parts.join(" ");
   if (i.version > 1) name += ` v${i.version}`;
   if (i.regeneratedOn) name += ` regenerated ${sanitizeName(i.regeneratedOn, 10)}`;
   return `${name}.pdf`;
+}
+
+/** The date and "regenerated" date in a stored archive file name (to rebuild it under the current rules), or null. */
+export function parseArchiveFileName(name: string): { date: string; regeneratedOn: string | null } | null {
+  const m = /^(?:.*? )?(\d{4}-\d{2}-\d{2})(?: v\d+)?(?: regenerated (\d{4}-\d{2}-\d{2}))?\.pdf$/.exec(name);
+  return m ? { date: m[1], regeneratedOn: m[2] ?? null } : null;
 }
 
 /** The folder names from the top: KCG ERP / {business} / {document type} / {year}. */

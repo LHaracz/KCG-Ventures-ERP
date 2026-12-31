@@ -15,6 +15,7 @@ import { ensureFolderPath, uploadPdf } from "./drive";
 import {
   DOC_TYPES,
   archiveFileName,
+  typeLabelFor,
   contentHash,
   folderSegments,
   nyDateKey,
@@ -175,7 +176,7 @@ export async function archiveDocument(db: Db, doc: ArchiveDoc): Promise<ArchiveO
     } else {
       const biz = await businessFor(db, doc.companyProfileId);
       const segments = folderSegments(biz.label, doc.docType, doc.docDate.slice(0, 4));
-      const file_name = archiveFileName({ docNumber: doc.docNumber, counterparty: doc.counterparty, date: doc.docDate, version, regeneratedOn: doc.regeneratedOn ?? null });
+      const file_name = archiveFileName({ docNumber: doc.docNumber, counterparty: doc.counterparty, date: doc.docDate, version, regeneratedOn: doc.regeneratedOn ?? null, typeLabel: typeLabelFor(doc.docType) });
       const { data: inserted, error: insErr } = await db
         .from("document_archives")
         .insert({

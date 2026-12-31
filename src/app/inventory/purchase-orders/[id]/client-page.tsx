@@ -26,6 +26,7 @@ import { poTitle } from "@/lib/pageTitle";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
+import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
@@ -95,6 +96,7 @@ export default function PurchaseOrderDetailPage() {
     setActionError(null);
     try {
       await softDeletePurchaseOrder(supabase, po.id);
+      requestCalendarSync();
       setConfirmDelete(false);
       await load();
     } catch (err: any) {
@@ -110,6 +112,7 @@ export default function PurchaseOrderDetailPage() {
     setActionError(null);
     try {
       await restorePurchaseOrder(supabase, po.id);
+      requestCalendarSync();
       await load();
     } catch (err: any) {
       setActionError(err.message || "Failed to restore this purchase order.");
@@ -392,6 +395,7 @@ export default function PurchaseOrderDetailPage() {
             },
             setStatus: async (status, note) => {
               await setPoStatus(supabase, po.id, status, note);
+              requestCalendarSync();
               await load();
             },
           }}

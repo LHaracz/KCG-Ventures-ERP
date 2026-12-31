@@ -21,6 +21,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { PageSizeSelect, RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
 import { pageSizeOptions } from "@/lib/persistedFilters";
+import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 const PAGE_SIZE = 20;
 const SIZE_OPTIONS = pageSizeOptions(PAGE_SIZE);
@@ -171,6 +172,7 @@ export default function PurchaseOrdersListPage() {
     setActionError(null);
     try {
       await softDeletePurchaseOrder(supabase, confirmDelete.id);
+      requestCalendarSync();
       setConfirmDelete(null);
       await load();
     } catch (err: any) {
@@ -185,6 +187,7 @@ export default function PurchaseOrdersListPage() {
     setActionError(null);
     try {
       await restorePurchaseOrder(supabase, po.id);
+      requestCalendarSync();
       await load();
     } catch (err: any) {
       setActionError(err.message || "Failed to restore this purchase order.");

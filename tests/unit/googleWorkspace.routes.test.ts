@@ -180,7 +180,7 @@ describe("connect and callback", () => {
     expect(res.status).toBe(303);
     const loc = new URL(res.headers.get("location")!);
     expect(loc.origin + loc.pathname).toBe("https://accounts.google.com/o/oauth2/v2/auth");
-    expect(loc.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/drive.file");
+    expect(loc.searchParams.get("scope")).toBe("https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/calendar.app.created");
     expect(loc.searchParams.get("redirect_uri")).toBe("https://erp.example.test/api/google/callback");
     expect(loc.searchParams.get("code_challenge_method")).toBe("S256");
     expect(loc.searchParams.get("access_type")).toBe("offline");

@@ -13,7 +13,8 @@ import { useSupabase } from "@/components/InstantProvider";
 import { toast } from "@/components/ui/Toast";
 import { formatNyDateTime } from "@/lib/nyTime";
 import { DOC_LABEL, DOC_TYPES, GOOGLE_SCOPES, type DocType } from "@/lib/google/pure";
-import { backfillCount, backfillNext, disconnectGoogle, loadGoogleStatus, retryArchive, saveArchiveToggles, type GoogleStatus, type Toggles } from "@/lib/google/client";
+import { backfillCount, backfillNext, disconnectGoogle, loadGoogleStatus, renameNext, renamePreview, retryArchive, saveArchiveToggles, type GoogleStatus, type Toggles } from "@/lib/google/client";
+import { CalendarCard } from "./CalendarCard";
 
 const card = "space-y-3 rounded-md border border-line bg-surface p-4 text-sm text-fg";
 const btn = "rounded-md bg-emerald-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-800 disabled:opacity-70";
@@ -41,6 +42,8 @@ export function GoogleWorkspacePage() {
   const [toggles, setToggles] = useState<Toggles>({ archive_purchase_orders: false, archive_invoices: false, archive_line_sheets: false });
   const [backfill, setBackfill] = useState<{ total: number; byType: Record<DocType, number> } | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number; failed: number } | null>(null);
+  const [rename, setRename] = useState<{ total: number; examples: Array<{ from: string; to: string }> } | null>(null);
+  const [renameProgress, setRenameProgress] = useState<{ renamed: number; failed: number; total: number; errors: string[] } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -101,6 +104,32 @@ export function GoogleWorkspacePage() {
       }
       setBackfill(null);
       toast.success(`Archived ${done} document${done === 1 ? "" : "s"}${failed ? `, ${failed} failed (see below)` : ""}.`);
+      await load();
+    });
+
+  const startRename = () =>
+    run("rename-count", async () => {
+      setRename(await renamePreview(supabase));
+    });
+  const confirmRename = () =>
+    run("rename", async () => {
+      const total = rename?.total ?? 0;
+      const failedIds: string[] = [];
+      const errors: string[] = [];
+      let renamed = 0;
+      setRenameProgress({ renamed, failed: 0, total, errors });
+      for (;;) {
+        const r = await renameNext(supabase, failedIds);
+        renamed += r.renamed;
+        for (const f of r.failures) {
+          failedIds.push(f.id);
+          if (errors.length < 10) errors.push(`${f.name}: ${f.error}`);
+        }
+        setRenameProgress({ renamed, failed: failedIds.length, total, errors: [...errors] });
+        if (r.remaining === 0 || r.processed === 0) break;
+      }
+      setRename(null);
+      toast.success(`Renamed ${renamed} file${renamed === 1 ? "" : "s"}${failedIds.length ? `, ${failedIds.length} failed` : ""}.`);
       await load();
     });
 
@@ -313,7 +342,63 @@ export function GoogleWorkspacePage() {
                 </div>
               ) : null}
             </div>
+            <div className="space-y-2 border-t border-line pt-3">
+              <h3 className="font-semibold text-fg-1">Fix file names</h3>
+              <p>Renames archived files in Drive to the current naming (line sheets: &quot;Line Sheet {"{retailer}"} {"{date}"}&quot;). Only the name changes; contents, folders and links stay. Safe to run again.</p>
+              {!rename && !renameProgress ? (
+                <button type="button" className={btnSecondary} disabled={busy !== null || !connected} onClick={() => void startRename()} data-testid="rename-start">
+                  Fix file names…
+                </button>
+              ) : null}
+              {rename && !renameProgress ? (
+                <div className={warn} data-testid="rename-confirm">
+                  <p>{rename.total === 0 ? "Every archived file already has the right name." : `${rename.total} file${rename.total === 1 ? "" : "s"} will be renamed in Drive, for example:`}</p>
+                  {rename.examples.length ? (
+                    <ul className="mt-1 list-disc pl-5">
+                      {rename.examples.map((x) => (
+                        <li key={x.from}>
+                          {x.from} → {x.to}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <div className="mt-2 flex gap-2">
+                    {rename.total > 0 ? (
+                      <button type="button" className={btn} disabled={busy !== null} onClick={() => void confirmRename()}>
+                        Rename {rename.total}
+                      </button>
+                    ) : null}
+                    <button type="button" className={btnSecondary} disabled={busy !== null} onClick={() => setRename(null)}>
+                      {rename.total > 0 ? "Cancel" : "Close"}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {renameProgress ? (
+                <div data-testid="rename-progress" aria-live="polite">
+                  <progress className="w-full accent-emerald-700" max={Math.max(1, renameProgress.total)} value={renameProgress.renamed + renameProgress.failed} />
+                  <p>
+                    {renameProgress.renamed} of {renameProgress.total} renamed{renameProgress.failed ? `, ${renameProgress.failed} failed` : ""}
+                    {busy === "rename" ? "…" : "."}
+                  </p>
+                  {renameProgress.errors.length ? (
+                    <ul className="list-disc pl-5 text-xs">
+                      {renameProgress.errors.map((e) => (
+                        <li key={e}>{e}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {busy !== "rename" ? (
+                    <button type="button" className={btnSecondary} onClick={() => setRenameProgress(null)}>
+                      Done
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           </section>
+
+          <CalendarCard connected={connected} />
         </>
       ) : null}
     </div>
