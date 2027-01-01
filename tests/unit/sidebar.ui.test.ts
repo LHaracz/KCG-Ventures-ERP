@@ -124,7 +124,7 @@ describe("sidebar structure", () => {
     await render();
     for (const key of ["production", "inventory", "compliance", "marketing_sales", "microgreens", "admin"]) await act(async () => groupButton(key).click());
     const links = [...aside().querySelectorAll<HTMLAnchorElement>("nav a")];
-    expect(links.length).toBe(31); // Dashboard + 30 group pages (Lot Traceability, Ops Metrics, Business Profiles and Google Workspace added)
+    expect(links.length).toBe(32); // Dashboard + 31 group pages (Lot Traceability, Ops Metrics, Business Profiles, Google Workspace and Activity Log added)
     for (const a of links) {
       const icon = a.querySelector("svg[data-icon]");
       expect(icon, a.href).not.toBeNull();
@@ -136,7 +136,7 @@ describe("sidebar structure", () => {
 });
 
 describe("Admin group", () => {
-  it("Dashboard is alone at the top; Schedule, Alerts, Notification Settings, Employees, Ops Metrics, Business Profiles and Google Workspace are in Admin, in that order", async () => {
+  it("Dashboard is alone at the top; Schedule, Alerts, Notification Settings, Employees, Ops Metrics, Business Profiles, Google Workspace and Activity Log are in Admin, in that order", async () => {
     env.pathname = "/schedule";
     await render();
     const nav = aside().querySelector("nav")!;
@@ -151,6 +151,7 @@ describe("Admin group", () => {
       ["Ops Metrics", "/ops-metrics"],
       ["Business Profiles", "/business-profiles"],
       ["Google Workspace", "/google-workspace"],
+      ["Activity Log", "/activity-log"],
     ]);
   });
 

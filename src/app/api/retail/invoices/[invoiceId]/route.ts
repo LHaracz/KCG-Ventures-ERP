@@ -10,7 +10,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ invo
   if (denied) return denied;
   try {
     const { invoiceId } = await params;
-    return NextResponse.json({ invoice: await getInvoice(retailDb(), invoiceId) });
+    return NextResponse.json({ invoice: await getInvoice(retailDb(request), invoiceId) });
   } catch (error) {
     return retailError(error);
   }
@@ -23,7 +23,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ inv
   try {
     const { invoiceId } = await params;
     const body = await readJson(request);
-    return NextResponse.json(await updateInvoice(retailDb(), invoiceId, body.invoice, actorName(request), () => documentProfilesFor(request)));
+    return NextResponse.json(await updateInvoice(retailDb(request), invoiceId, body.invoice, actorName(request), () => documentProfilesFor(request)));
   } catch (error) {
     return retailError(error);
   }

@@ -126,7 +126,7 @@ describe("admin-only visibility", () => {
   const admin = { active: true, isAdmin: true, features: new Set<string>() };
   it("sidebar (last in Admin), search pages, tab title and direct URL: admins only, even against an employee with every feature", () => {
     const adminGroup = buildSidebar(admin).groups.find((g) => g.key === "admin")!;
-    expect(adminGroup.items.at(-2)).toMatchObject({ href: "/business-profiles", label: "Business Profiles", icon: "Building2" }); // Google Workspace is last
+    expect(adminGroup.items.at(-3)).toMatchObject({ href: "/business-profiles", label: "Business Profiles", icon: "Building2" }); // then Google Workspace and Activity Log
     expect(buildSidebar(staff).groups.some((g) => g.items.some((i) => i.href === "/business-profiles"))).toBe(false);
     expect(pageEntries(admin).some((p) => p.href === "/business-profiles")).toBe(true);
     expect(pageEntries(staff).some((p) => p.href === "/business-profiles")).toBe(false);

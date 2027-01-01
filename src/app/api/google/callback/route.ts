@@ -1,5 +1,6 @@
 import { callerOf, guardApi } from "@/lib/access/api";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorIdFor, withActor } from "@/lib/activity/actorDb";
 import { exchangeCode } from "@/lib/google/api";
 import { saveConnected } from "@/lib/google/connection";
 import { GOOGLE_SCOPES, STATE_COOKIE, openState, safeError } from "@/lib/google/pure";
@@ -42,7 +43,7 @@ export async function GET(request: Request) {
     const t = await exchangeCode(cfg.config, code, sealed.verifier);
     if (!t.refreshToken) return finish("no_refresh_token");
     if (!t.scope.split(/\s+/).includes(GOOGLE_SCOPES[0])) return finish("scope_missing");
-    await saveConnected(supabaseAdmin, cfg.config, { refreshToken: t.refreshToken, accessToken: t.accessToken, expiresIn: t.expiresIn, scope: t.scope, by: user.id });
+    await saveConnected(withActor(supabaseAdmin, actorIdFor(request)), cfg.config, { refreshToken: t.refreshToken, accessToken: t.accessToken, expiresIn: t.expiresIn, scope: t.scope, by: user.id });
     return finish("connected");
   } catch (e) {
     console.error(`[google] callback: ${safeError(e)}`);

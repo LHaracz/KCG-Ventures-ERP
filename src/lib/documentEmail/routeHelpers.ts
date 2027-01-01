@@ -6,12 +6,14 @@
 import { NextResponse } from "next/server";
 import { accessErrorResponse } from "@/lib/access/api";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorIdFor, withActor } from "@/lib/activity/actorDb";
 import { DocumentEmailError } from "./server";
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- Supabase client */
-export function emailDb(): any {
+export function emailDb(request?: Request): any {
   if (!supabaseAdmin) throw new DocumentEmailError("The server isn't configured for email (missing service role key).", 500, "server_config");
-  return supabaseAdmin;
+  // With the request, template saves credit the signed-in admin in the activity log.
+  return withActor(supabaseAdmin, actorIdFor(request));
 }
 
 export function emailErrorResponse(e: unknown): NextResponse {

@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoryButton } from "@/components/activity/HistoryButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { RestoredFiltersLine, usePersistedFilters } from "@/components/ui/usePersistedFilters";
 import { useDirtySince, useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
@@ -1028,6 +1029,7 @@ function ProductsPageInner() {
                 <h2 className="mb-2 text-sm font-semibold text-fg-1">
                   {editing.id ? "Edit product" : "New product"}
                 </h2>
+                {editing.id && <HistoryButton kind="product" id={editing.id} title={editing.name} wrapClassName="-mt-1 mb-2" />}
                 <form onSubmit={handleProductSubmit} className="space-y-2">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div>

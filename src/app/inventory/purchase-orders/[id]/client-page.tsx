@@ -27,6 +27,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
 import { EmailDocumentButton, EmailedChip } from "@/components/documentEmail/EmailDocument";
+import { HistoryButton } from "@/components/activity/HistoryButton";
 import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
@@ -244,6 +245,12 @@ export default function PurchaseOrderDetailPage() {
               className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
               onPreviewPdf={() => void handlePreview()}
               onSent={() => setEmailedKey((k) => k + 1)}
+            />
+            <HistoryButton
+              kind="purchase_order"
+              id={po.id}
+              title={`PO ${po.po_number}`}
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted"
             />
             {!po.deleted_at && (
               <>

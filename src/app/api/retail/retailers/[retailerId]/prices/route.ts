@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ ret
   try {
     const { retailerId } = await params;
     const body = await readJson(request);
-    return NextResponse.json({ prices: await savePrices(retailDb(), retailerId, body.prices, actorName(request)) });
+    return NextResponse.json({ prices: await savePrices(retailDb(request), retailerId, body.prices, actorName(request)) });
   } catch (error) {
     return retailError(error);
   }

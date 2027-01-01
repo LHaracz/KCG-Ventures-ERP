@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { accessErrorResponse, callerOf } from "@/lib/access/api";
 import { requireAdmin, type Access } from "@/lib/access/access";
 import { OpError, type AuthApi } from "@/lib/access/adminOps";
+import { actorIdFor, withActor } from "@/lib/activity/actorDb";
 
 export type AdminCtx = { db: NonNullable<typeof supabaseAdmin>; auth: AuthApi; actor: string; actorName: string; access: Access; origin: string };
 
@@ -18,7 +19,8 @@ export async function runAdmin(request: Request, fn: (ctx: AdminCtx) => Promise<
     if (!access.accountId) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
     const origin = new URL(request.url).origin;
     const result = await fn({
-      db: supabaseAdmin,
+      // Writes credit this admin in the activity log (header on each query; the shared client is untouched).
+      db: withActor(supabaseAdmin, actorIdFor(request)),
       auth: supabaseAdmin.auth as unknown as AuthApi,
       actor: access.accountId,
       actorName: access.fullName ?? "Admin",

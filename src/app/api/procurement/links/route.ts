@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
   try {
     const body = await readJson(request);
-    return NextResponse.json({ link: await addLink(procurementDb(), body, actorName(request)) });
+    return NextResponse.json({ link: await addLink(procurementDb(request), body, actorName(request)) });
   } catch (error) {
     return procurementError(error);
   }

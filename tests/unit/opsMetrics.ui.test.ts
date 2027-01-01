@@ -180,7 +180,7 @@ describe("admin-only visibility", () => {
     expect(has(buildSidebar(admin))).toBe(true);
     expect(has(buildSidebar(staff))).toBe(false);
     const adminGroup = buildSidebar(admin).groups.find((g) => g.key === "admin")!;
-    expect(adminGroup.items.at(-3)).toMatchObject({ href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3" }); // then Business Profiles and Google Workspace
+    expect(adminGroup.items.at(-4)).toMatchObject({ href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3" }); // then Business Profiles, Google Workspace and Activity Log
     expect(pageEntries(admin).some((p) => p.href === "/ops-metrics")).toBe(true);
     expect(pageEntries(staff).some((p) => p.href === "/ops-metrics")).toBe(false);
     expect(allows(pageRule("/ops-metrics"), admin, true)).toBe(true);

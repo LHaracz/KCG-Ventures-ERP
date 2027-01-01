@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoryButton } from "@/components/activity/HistoryButton";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -30,8 +31,8 @@ export default function ViewProductionPage() {
         supabase.from("production_cycles").select("*").eq("id", id).maybeSingle(),
         supabase.from("production_targets").select("product, quantity_to_produce, target_units").eq("production_cycle", id),
         supabase.from("products").select("id, name, sale_price_per_unit"),
-        supabase.from("finished_goods_batches").select("batch_code, product_id, initial_qty, remaining_qty, status").eq("production_cycle_id", id),
-        supabase.from("botaniqals_production_batches").select("batch_id, product_id, quantity_produced, completed_at").eq("production_cycle_id", id),
+        supabase.from("finished_goods_batches").select("id, batch_code, product_id, initial_qty, remaining_qty, status").eq("production_cycle_id", id),
+        supabase.from("botaniqals_production_batches").select("id, batch_id, product_id, quantity_produced, completed_at").eq("production_cycle_id", id),
         supabase.from("cycle_completion_snapshots").select("*").eq("production_cycle_id", id).maybeSingle(),
         supabase.from("batch_compliance_reviews").select("*").eq("production_cycle_id", id).order("created_at", { ascending: false }).limit(1),
         supabase.from("bom_lines").select("product, inventory_item, qty_per_unit, unit_label"),
@@ -73,8 +74,8 @@ export default function ViewProductionPage() {
   const batchCodes = useMemo(() => {
     if (!data) return [];
     const fg = data.fgBatches as any[];
-    if (fg.length) return fg.map((b) => ({ code: b.batch_code, product: nameById.get(b.product_id) ?? "", qty: b.initial_qty }));
-    return (data.productionBatches as any[]).map((b) => ({ code: b.batch_id, product: nameById.get(b.product_id) ?? "", qty: Number(b.quantity_produced || 0) }));
+    if (fg.length) return fg.map((b) => ({ id: b.id as string, kind: "fg_batch" as const, code: b.batch_code, product: nameById.get(b.product_id) ?? "", qty: b.initial_qty }));
+    return (data.productionBatches as any[]).map((b) => ({ id: b.id as string, kind: "production_batch" as const, code: b.batch_id, product: nameById.get(b.product_id) ?? "", qty: Number(b.quantity_produced || 0) }));
   }, [data, nameById]);
 
   return (
@@ -136,6 +137,15 @@ export default function ViewProductionPage() {
                     {batchCodes.map((b) => (
                       <li key={b.code}>
                         <span className="font-semibold">Batch {b.code}</span>: {b.qty} {b.product}
+                        {b.id && (
+                          <HistoryButton
+                            kind={b.kind}
+                            id={b.id}
+                            label="History"
+                            title={`Batch ${b.code}`}
+                            className="ml-2 text-xs font-medium text-success-700 underline"
+                          />
+                        )}
                       </li>
                     ))}
                   </ul>

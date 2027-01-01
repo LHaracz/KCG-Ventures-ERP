@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ inv
   if (denied) return denied;
   try {
     const { invoiceId } = await params;
-    return NextResponse.json({ invoice: await setInvoiceDeleted(retailDb(), invoiceId, false) });
+    return NextResponse.json({ invoice: await setInvoiceDeleted(retailDb(request), invoiceId, false) });
   } catch (error) {
     return retailError(error);
   }

@@ -23,6 +23,7 @@ export const EXCLUDED_TABLES: readonly ExcludedTable[] = [
   { table: "google_connection", reason: "Google OAuth refresh token (encrypted) and connected account" },
   { table: "shopify_auth_tokens", reason: "Shopify API access token" },
   { table: "document_email_log", reason: "Document emails sent: recipient addresses (personal data)" },
+  { table: "activity_line_parks", reason: "Activity log: ingredient lines held for a few seconds while a formula save finishes (transient)" },
 ];
 
 export const EXCLUDED_COLUMNS: readonly ExcludedColumn[] = [
@@ -54,7 +55,7 @@ export const INCLUDED_TABLES: readonly string[] = [
   "access_audit_log", "employee_accounts", "employee_roles", "employees", "role_features", "roles",
   // Alerts and settings
   "alert_email_log", "team_alert_settings", "notification_config", "notifications", "stats_settings", "fulfillments_settings", "bundle_settings",
-  "google_calendar_settings", "calendar_event_links", "document_archives", "drive_folders", "asset_mirror_settings", "asset_drive_mirror", "document_email_templates",
+  "google_calendar_settings", "calendar_event_links", "document_archives", "drive_folders", "asset_mirror_settings", "asset_drive_mirror", "document_email_templates", "activity_log",
   "backup_settings", "backup_runs", "backup_document_copies",
   // Business profiles and company
   "business_profiles", "business_profile_history", "company_profiles",

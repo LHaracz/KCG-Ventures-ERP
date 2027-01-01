@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorDb } from "@/lib/activity/actorDb";
 import { removeLogEntryDocObject, verifyUploadedLogEntryDoc } from "@/lib/logEntryDocsStorage";
 import { DOCUMENT_TYPES, type LogEntryFile } from "@/lib/complianceLogs";
 import { callerOf, guardApi } from "@/lib/access/api";
@@ -281,7 +282,7 @@ export async function POST(request: Request) {
       ...(body.poLineId && !body.correctsEntryId ? { po_line_id: body.poLineId } : {}),
     };
 
-    const { data, error } = await supabaseAdmin.rpc("submit_receiving_entry", { payload });
+    const { data, error } = await actorDb(request).rpc("submit_receiving_entry", { payload });
     if (error) {
       await Promise.all(verifiedPaths.map((p) => removeLogEntryDocObject(p)));
       return NextResponse.json({ error: error.message || "Failed to save this receiving entry." }, { status: 500 });

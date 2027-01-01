@@ -14,6 +14,7 @@ import { consignmentTermsText, termsLabel } from "@/lib/retail/terms";
 import type { InvoiceWithLines } from "@/lib/retail/types";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
 import { EmailDocumentButton, EmailedChip } from "@/components/documentEmail/EmailDocument";
+import { HistoryButton } from "@/components/activity/HistoryButton";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
@@ -159,6 +160,7 @@ function InvoiceDetailInner() {
           <Link href={`/fulfillment/retail/invoices/new?from=${inv.id}`} className={btn}>
             Duplicate
           </Link>
+          <HistoryButton kind="invoice" id={inv.id} className={btn} title={`Invoice ${inv.invoice_number}`} />
           {deleted ? (
             <button type="button" className={btn} onClick={() => setConfirm("restore")}>
               Restore

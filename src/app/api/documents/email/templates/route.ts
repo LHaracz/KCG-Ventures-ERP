@@ -20,7 +20,7 @@ export async function GET(request: Request) {
   if (denied) return denied;
   try {
     requireAdmin(callerOf(request).access);
-    const db = emailDb();
+    const db = emailDb(request);
     const { data, error } = await db.from("business_profiles").select("business_key, brand_name, phone, website, email, invoice_email, purchase_order_email, line_sheet_email");
     if (error) throw new Error(error.message);
     const rows = new Map<string, Record<string, string | null>>((data ?? []).map((r: Record<string, string | null>) => [r.business_key as string, r]));
@@ -58,7 +58,7 @@ export async function PUT(request: Request) {
       bcc_addresses: Array.isArray(body.bcc_addresses) ? body.bcc_addresses.map((x) => String(x ?? "")) : [],
     });
     if (Object.keys(errors).length) return NextResponse.json({ error: "Check the highlighted fields.", errors }, { status: 400 });
-    const db = emailDb();
+    const db = emailDb(request);
     const { error } = await db
       .from("document_email_templates")
       .upsert({ business_key: body.business_key, doc_type: body.doc_type, ...value, updated_by: access.accountId }, { onConflict: "business_key,doc_type" });

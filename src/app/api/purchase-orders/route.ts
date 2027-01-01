@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorDb } from "@/lib/activity/actorDb";
 import type { PoFormPayload } from "@/lib/purchaseOrders";
 import { callerOf, guardApi } from "@/lib/access/api";
 
@@ -75,11 +76,11 @@ export async function POST(request: Request) {
       })),
     };
 
-    const { data, error } = await supabaseAdmin.rpc("create_purchase_order", { payload });
+    const { data, error } = await actorDb(request).rpc("create_purchase_order", { payload });
     if (error) return NextResponse.json({ error: error.message || "Failed to create this purchase order." }, { status: 400 });
     const newId = (data as { id?: string } | null)?.id;
     if (newId) {
-      await supabaseAdmin.from("purchase_orders").update({ prepared_by_account_id: callerOf(request).access.accountId }).eq("id", newId);
+      await actorDb(request).from("purchase_orders").update({ prepared_by_account_id: callerOf(request).access.accountId }).eq("id", newId);
     }
 
     return NextResponse.json(data);

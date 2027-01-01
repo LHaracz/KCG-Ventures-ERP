@@ -6,11 +6,13 @@ import { BusinessProfileIncompleteError } from "@/lib/businessProfiles/profile";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { callerOf } from "@/lib/access/api";
+import { actorIdFor, withActor } from "@/lib/activity/actorDb";
 import { RetailError, type Db } from "./service";
 
-export function retailDb(): Db {
+/** The service-role client; with the request, its writes credit the signed-in person in the activity log. */
+export function retailDb(request?: Request): Db {
   if (!supabaseAdmin) throw new Error("The server isn't configured for Retail (missing service role key).");
-  return supabaseAdmin as unknown as Db;
+  return withActor(supabaseAdmin, actorIdFor(request)) as unknown as Db;
 }
 
 /** "Updated by" / "Created by": the signed-in Admin, from the session (never from the browser). */

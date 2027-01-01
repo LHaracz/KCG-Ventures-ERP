@@ -316,6 +316,13 @@ const PAIRS: Pair[] = [
   text("Document emails: Preview PDF link", "success-800", "surface"),
   text("Emailed chip", "fg", "surface"),
   ui("Emailed chip border", "input-border", "surface"),
+  // Activity Log page and the History drawer.
+  text("Activity Log: table text and footer", "fg", "surface"),
+  text("Activity Log: headings, labels and record names", "fg-1", "surface"),
+  text("Activity Log: table header and filter labels", "fg-1", "surface-muted"),
+  text("Activity Log: expanded changes", "fg", "surface-muted"),
+  text("Activity Log: Show all / History links", "success-700", "surface"),
+  ui("Activity Log: filter and History button borders", "input-border", "surface"),
   // Sidebar indent and the description counter.
   ui("Sidebar: guide line beside a group's pages", "input-border", "surface"),
   chip("Sidebar: indented active item (white on emerald-700)", "tw:white", "tw:emerald-700"),

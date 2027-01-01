@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ lin
   try {
     const { linkId } = await params;
     const body = await readJson(request);
-    return NextResponse.json({ link: await updateLink(procurementDb(), linkId, body, actorName(request)) });
+    return NextResponse.json({ link: await updateLink(procurementDb(request), linkId, body, actorName(request)) });
   } catch (error) {
     return procurementError(error);
   }

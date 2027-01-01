@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ ret
   try {
     const { retailerId } = await params;
     const body = await readJson(request);
-    const changes = await runPriceTool(retailDb(), retailerId, body as unknown as PriceTool, body.apply === true, actorName(request));
+    const changes = await runPriceTool(retailDb(request), retailerId, body as unknown as PriceTool, body.apply === true, actorName(request));
     return NextResponse.json({ changes, applied: body.apply === true });
   } catch (error) {
     return retailError(error);

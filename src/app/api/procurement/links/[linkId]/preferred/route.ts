@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ lin
   if (denied) return denied;
   try {
     const { linkId } = await params;
-    return NextResponse.json({ link: await makePreferred(procurementDb(), linkId) });
+    return NextResponse.json({ link: await makePreferred(procurementDb(request), linkId) });
   } catch (error) {
     return procurementError(error);
   }

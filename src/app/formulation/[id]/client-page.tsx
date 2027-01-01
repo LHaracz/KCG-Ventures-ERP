@@ -1,5 +1,6 @@
 "use client";
 
+import { HistoryButton } from "@/components/activity/HistoryButton";
 import { isDirty } from "@/lib/dirty";
 import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import Link from "next/link";
@@ -619,6 +620,7 @@ export default function FormulationDetailPage() {
         <header className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="mb-1 text-2xl font-semibold text-fg-1">{fp.name}</h1>
+            <HistoryButton kind="formulation" id={fp.id} title={fp.name} wrapClassName="mb-1" />
             <p className="text-xs text-fg">
               {fp.status === "active" ? "Active in production" : "In development"}
               {fp.product_id && (

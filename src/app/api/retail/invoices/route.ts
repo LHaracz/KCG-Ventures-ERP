@@ -12,7 +12,7 @@ export async function GET(request: Request) {
     const sp = new URL(request.url).searchParams;
     const page = Number(sp.get("page") ?? "1");
     return NextResponse.json(
-      await listInvoices(retailDb(), {
+      await listInvoices(retailDb(request), {
         q: sp.get("q") ?? undefined,
         businessId: sp.get("business") ?? undefined,
         retailerId: sp.get("retailer") ?? undefined,
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   if (denied) return denied;
   try {
     const body = await readJson(request);
-    return NextResponse.json(await createInvoice(retailDb(), body.invoice, actorName(request), () => documentProfilesFor(request)));
+    return NextResponse.json(await createInvoice(retailDb(request), body.invoice, actorName(request), () => documentProfilesFor(request)));
   } catch (error) {
     return retailError(error);
   }

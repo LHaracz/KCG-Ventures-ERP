@@ -8,12 +8,14 @@ import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabaseConfig";
 import { callerOf } from "@/lib/access/api";
+import { actorIdFor, withActor } from "@/lib/activity/actorDb";
 import { AccessError, requireAdmin } from "@/lib/access/access";
 import { ProcurementError, type Db } from "./service";
 
-export function procurementDb(): Db {
+/** The service-role client; with the request, its writes credit the signed-in person in the activity log. */
+export function procurementDb(request?: Request): Db {
   if (!supabaseAdmin) throw new Error("The server isn't configured for Procurement (missing service role key).");
-  return supabaseAdmin as unknown as Db;
+  return withActor(supabaseAdmin, actorIdFor(request)) as unknown as Db;
 }
 
 /**

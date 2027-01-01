@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorDb } from "@/lib/activity/actorDb";
 import type { PoFormPayload } from "@/lib/purchaseOrders";
 import { callerOf, guardApi } from "@/lib/access/api";
 
@@ -77,9 +78,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       })),
     };
 
-    const { data, error } = await supabaseAdmin.rpc("update_purchase_order", { payload });
+    const { data, error } = await actorDb(request).rpc("update_purchase_order", { payload });
     if (error) return NextResponse.json({ error: error.message || "Failed to save changes to this purchase order." }, { status: 400 });
-    await supabaseAdmin.from("purchase_orders").update({ prepared_by_account_id: callerOf(request).access.accountId }).eq("id", id);
+    await actorDb(request).from("purchase_orders").update({ prepared_by_account_id: callerOf(request).access.accountId }).eq("id", id);
 
     return NextResponse.json(data);
   } catch (error) {

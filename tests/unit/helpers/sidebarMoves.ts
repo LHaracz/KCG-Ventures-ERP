@@ -49,7 +49,7 @@ export const plainLeaf = (item: NewLeaf | null): Leaf | null => (item ? { href: 
  * Ops Metrics (Admin, after Employees, admin only): tests/unit/opsMetrics.ui.test.ts.
  * Business Profiles (Admin, last, admin only): tests/unit/businessProfiles.ui.test.ts.
  */
-export const ADDED_LATER = new Set(["/compliance/lot-traceability", "/ops-metrics", "/business-profiles", "/google-workspace"]);
+export const ADDED_LATER = new Set(["/compliance/lot-traceability", "/ops-metrics", "/business-profiles", "/google-workspace", "/activity-log"]);
 
 export function legacySections(sb: { groups: readonly NewGroup[] }): Section[] {
   const out: Section[] = [];

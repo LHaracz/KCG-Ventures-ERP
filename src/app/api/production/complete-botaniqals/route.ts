@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { opsActorOf, recordOpsEvent } from "@/lib/opsEvents";
 import { requireApiUserFromBearerToken } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { actorDb } from "@/lib/activity/actorDb";
 import { normalizeBusinessType } from "@/lib/businessType";
 import {
   notifySheetsProductionIn,
@@ -241,7 +242,7 @@ export async function POST(request: Request) {
     // unchanged; with no lots it is exactly that call. Lot rows are validated in
     // the same transaction (any failure rolls back the batches too).
     const lotRows = Array.isArray(body.ingredientLots) ? body.ingredientLots.slice(0, 500) : [];
-    const { data: completion, error: completionError } = await supabaseAdmin.rpc("complete_botaniqals_production_with_lots", {
+    const { data: completion, error: completionError } = await actorDb(request).rpc("complete_botaniqals_production_with_lots", {
       p_cycle_id: cycleId,
       p_actuals: actuals,
       p_snapshot: snapshot,

@@ -103,7 +103,7 @@ describe("admin-only visibility", () => {
   const admin = { active: true, isAdmin: true, features: new Set<string>() };
   it("sidebar (last in Admin), search pages, tab title, direct URL and every route: admins only", () => {
     const adminGroup = buildSidebar(admin).groups.find((g) => g.key === "admin")!;
-    expect(adminGroup.items.at(-1)).toMatchObject({ href: "/google-workspace", label: "Google Workspace", icon: "Cloud" });
+    expect(adminGroup.items.at(-2)).toMatchObject({ href: "/google-workspace", label: "Google Workspace", icon: "Cloud" }); // Activity Log is last
     expect(buildSidebar(staff).groups.some((g) => g.items.some((i) => i.href === "/google-workspace"))).toBe(false);
     expect(pageEntries(admin).some((p) => p.href === "/google-workspace")).toBe(true);
     expect(pageEntries(staff).some((p) => p.href === "/google-workspace")).toBe(false);

@@ -125,6 +125,7 @@ export const PAGE_RULES: Record<string, Rule> = {
   "/ops-metrics": ADMIN, // Ops Metrics: admin only, never assignable
   "/business-profiles": ADMIN, // Business Profiles: admin only, never assignable
   "/google-workspace": ADMIN, // Google Workspace: admin only, never assignable
+  "/activity-log": ADMIN, // Activity Log: admin only, never assignable
   "/settings/employees": ADMIN, // old roster page: redirects Admins to /employees
   "/settings/notifications": ADMIN,
   "/compliance/logs/settings": ADMIN, // log template builder
@@ -276,6 +277,9 @@ export const API_RULES: Record<string, Rule> = {
   "/api/documents/email/send": F("documents.send_emails"),
   "/api/documents/email/templates": ADMIN,
   "/api/documents/email/log": ADMIN,
+  // Activity log: read only, admins only (the routes call requireAdmin too).
+  "/api/activity-log": ADMIN,
+  "/api/activity-log/history": ADMIN,
   // Procurement (suppliers, buy links, Create PO) shares the Purchase Orders feature.
   "/api/procurement": F("inventory.purchase_orders"),
   "/api/procurement/po-prefill": F("inventory.purchase_orders"),
@@ -596,6 +600,7 @@ export const ADMIN_GROUP_ITEMS: NavItemDef[] = [
   { href: "/ops-metrics", label: "Ops Metrics", icon: "BarChart3", description: "Fulfillment and production performance, bottlenecks and trends.", admin: true },
   { href: "/business-profiles", label: "Business Profiles", icon: "Building2", description: "Each business's name, address, contacts and document details.", admin: true },
   { href: "/google-workspace", label: "Google Workspace", icon: "Cloud", description: "The Google connection and the Drive archive of purchase orders, invoices and line sheets.", admin: true },
+  { href: "/activity-log", label: "Activity Log", icon: "ScrollText", description: "Who changed what, and when: prices, formulas, purchase orders, invoices, production, permissions and settings.", admin: true },
 ];
 
 /** Catalog group keys (stable ids for the sidebar groups; the title is what people see). */
