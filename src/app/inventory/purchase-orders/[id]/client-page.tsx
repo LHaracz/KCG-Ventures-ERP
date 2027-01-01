@@ -26,6 +26,7 @@ import { poTitle } from "@/lib/pageTitle";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
+import { EmailDocumentButton, EmailedChip } from "@/components/documentEmail/EmailDocument";
 import { requestCalendarSync } from "@/lib/google/calendarRequest";
 
 // pdfjs-dist touches browser-only globals (canvas, worker) — client-side only.
@@ -60,6 +61,7 @@ export default function PurchaseOrderDetailPage() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [pdfBusy, setPdfBusy] = useState<"preview" | "download" | null>(null);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [emailedKey, setEmailedKey] = useState(0);
   const [received, setReceived] = useState<Map<string, number>>(new Map());
 
   const load = async () => {
@@ -210,6 +212,9 @@ export default function PurchaseOrderDetailPage() {
               <span className="ml-2 align-middle">
                 <ArchiveChip docType="purchase_order" docId={po.id} />
               </span>
+              <span className="ml-2 align-middle">
+                <EmailedChip docType="purchase_order" docId={po.id} refreshKey={emailedKey} />
+              </span>
             </h1>
             <p className="text-sm text-fg">
               {snapshot.display_name} → {po.vendor_name}
@@ -232,6 +237,14 @@ export default function PurchaseOrderDetailPage() {
             >
               {pdfBusy === "download" ? "Generating…" : "Download PDF"}
             </button>
+            <EmailDocumentButton
+              docType="purchase_order"
+              docId={po.id}
+              deleted={!!po.deleted_at}
+              className="rounded-md border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-fg-2 shadow-sm hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
+              onPreviewPdf={() => void handlePreview()}
+              onSent={() => setEmailedKey((k) => k + 1)}
+            />
             {!po.deleted_at && (
               <>
                 <Link

@@ -13,6 +13,7 @@ import { editedSinceDownload, invoiceFilename } from "@/lib/retail/snapshots";
 import { consignmentTermsText, termsLabel } from "@/lib/retail/terms";
 import type { InvoiceWithLines } from "@/lib/retail/types";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
+import { EmailDocumentButton, EmailedChip } from "@/components/documentEmail/EmailDocument";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), {
   ssr: false,
@@ -41,6 +42,7 @@ function InvoiceDetailInner() {
   const [busy, setBusy] = useState<"download" | "print" | "delete" | null>(null);
   const [confirm, setConfirm] = useState<"delete" | "restore" | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
+  const [emailedKey, setEmailedKey] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -138,6 +140,7 @@ function InvoiceDetailInner() {
             {!deleted && !inv.last_downloaded_at && <Badge>Not downloaded</Badge>}
             {!deleted && inv.last_downloaded_at && editedSinceDownload(inv) && <Badge tone="amber">Edited since last download</Badge>}
             <ArchiveChip docType="invoice" docId={inv.id} />
+            <EmailedChip docType="invoice" docId={inv.id} refreshKey={emailedKey} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -147,6 +150,7 @@ function InvoiceDetailInner() {
           <button type="button" className={btn} onClick={print} disabled={busy !== null}>
             {busy === "print" ? "Opening…" : "Print"}
           </button>
+          <EmailDocumentButton docType="invoice" docId={inv.id} deleted={deleted} className={btn} onPreviewPdf={pdfUrl ? () => window.open(pdfUrl, "_blank", "noopener") : undefined} onSent={() => setEmailedKey((k) => k + 1)} />
           {!deleted && (
             <Link href={`/fulfillment/retail/invoices/${inv.id}/edit`} className={btn}>
               Edit

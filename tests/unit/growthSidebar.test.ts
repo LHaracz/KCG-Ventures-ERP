@@ -157,7 +157,8 @@ describe("sidebar regrouping", () => {
     for (const key of FEATURE_KEYS.filter((k) => !k.startsWith("growth."))) {
       const sb = buildSidebar({ active: true, isAdmin: false, features: new Set([key]) });
       const items = leaves(legacySections(sb));
-      expect(items, key).toHaveLength(key === "fulfillment.setup" ? 0 : 1);
+      // Fulfillment Setup and Send document emails add abilities, not a sidebar page.
+      expect(items, key).toHaveLength(["fulfillment.setup", "documents.send_emails"].includes(key) ? 0 : 1);
       if (items.length) expect(leaves(BEFORE), key).toContainEqual(items[0]);
     }
   });

@@ -12,6 +12,7 @@ import { toast } from "@/components/ui/Toast";
 import { useUnsavedChangesGuard } from "@/components/ui/useUnsavedChangesGuard";
 import { FieldError, Hint, btnPrimary, card, errorBox, infoBox, input, labelCls, warnBox } from "@/components/retail/RetailUi";
 import { DocumentPreviews } from "./DocumentPreviews";
+import { DocumentEmailsCard } from "@/components/documentEmail/DocumentEmailsCard";
 import type { CompanyProfile } from "@/lib/companyProfiles";
 import { formatNyDateTime } from "@/lib/nyTime";
 import {
@@ -422,6 +423,8 @@ export function BusinessProfilesPage() {
           </div>
         </>
       )}
+
+      {rows && <DocumentEmailsCard business={business} />}
 
       {rows && others.length > 0 && (
         <section className="space-y-3" aria-labelledby="other-profiles">

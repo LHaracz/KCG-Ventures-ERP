@@ -19,6 +19,7 @@ export type FeatureKey =
   | "inventory.finished_products"
   | "inventory.raw_materials"
   | "inventory.purchase_orders"
+  | "documents.send_emails"
   | "fulfillment.orders"
   | "fulfillment.pick_list"
   | "fulfillment.sales_data"
@@ -54,6 +55,7 @@ export const FEATURES: Feature[] = [
   { key: "inventory.finished_products", label: "Finished Products Inventory", description: "Active batches, box counts, manual batches and transaction history.", group: "Inventory", business: "botaniqals", assignable: true },
   { key: "inventory.raw_materials", label: "Raw Materials", description: "Raw materials, receiving stock and adjustments.", group: "Inventory", business: "botaniqals", assignable: true },
   { key: "inventory.purchase_orders", label: "Procurement (suppliers, buy links and Purchase Orders)", description: "Procurement (suppliers, buy links and Purchase Orders): stock alerts, suppliers and where to buy, and purchase orders with their company settings.", group: "Inventory", business: "botaniqals", assignable: true },
+  { key: "documents.send_emails", label: "Send document emails", description: "Can email invoices, purchase orders and line sheets to customers and vendors (they also need access to the document itself)", group: "Inventory", business: "general", assignable: true },
   { key: "fulfillment.orders", label: "Fulfillments", description: "Order list and pages, Shipping Assignments, labels (generate, print, void), Mark Fulfilled, flags and address edits.", group: "Fulfillment", business: "botaniqals", assignable: true },
   { key: "fulfillment.pick_list", label: "Pick List", description: "Picking orders into staging boxes, and staging box management.", group: "Fulfillment", business: "botaniqals", assignable: true },
   { key: "fulfillment.setup", label: "Fulfillment Setup", description: "Packaging Setup, Fulfillment settings and shipping methods.", group: "Fulfillment", business: "botaniqals", assignable: true },
@@ -269,6 +271,11 @@ export const API_RULES: Record<string, Rule> = {
   "/api/finished-goods/manual-batch": F("inventory.finished_products"),
 
   "/api/purchase-orders": F("inventory.purchase_orders"),
+  // Document emails: the routes also check access to the document type and the document itself.
+  "/api/documents/email/prepare": F("documents.send_emails"),
+  "/api/documents/email/send": F("documents.send_emails"),
+  "/api/documents/email/templates": ADMIN,
+  "/api/documents/email/log": ADMIN,
   // Procurement (suppliers, buy links, Create PO) shares the Purchase Orders feature.
   "/api/procurement": F("inventory.purchase_orders"),
   "/api/procurement/po-prefill": F("inventory.purchase_orders"),

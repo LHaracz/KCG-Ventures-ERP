@@ -14,6 +14,7 @@ import { lineSheetFilename, type LineSheetPreflight, type LineSheetWithLines } f
 import { formatLongDate } from "@/lib/retail/format";
 import { nyDateOf } from "@/lib/growth/dates";
 import { ArchiveChip } from "@/components/google/ArchiveChip";
+import { EmailDocumentButton, EmailedChip } from "@/components/documentEmail/EmailDocument";
 
 const PdfViewer = dynamic(() => import("@/components/PdfViewer").then((m) => m.PdfViewer), { ssr: false, loading: () => <p className="p-4 text-xs text-fg">Loading…</p> });
 
@@ -36,6 +37,7 @@ function Inner() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [check, setCheck] = useState<LineSheetPreflight | null>(null);
+  const [emailedKey, setEmailedKey] = useState(0);
   // Pre-flight: a warning only, never blocks the download.
   useEffect(() => {
     if (!user) return;
@@ -89,8 +91,9 @@ function Inner() {
                 {sheet.last_downloaded_at ? ` · Last downloaded ${formatLongDate(nyDateOf(sheet.last_downloaded_at))}` : ""}
               </p>
               {sheet.deleted_at && <Badge>Deleted</Badge>}
-              <div className="mt-1">
+              <div className="mt-1 flex flex-wrap gap-1">
                 <ArchiveChip docType="line_sheet" docId={sheet.id} />
+                <EmailedChip docType="line_sheet" docId={sheet.id} refreshKey={emailedKey} />
               </div>
             </div>
             {!sheet.deleted_at && (
@@ -98,6 +101,7 @@ function Inner() {
                 <Link href={`/fulfillment/retail/line-sheets/${sheet.id}/edit`} className={btn}>Edit</Link>
                 <button type="button" className={btn} disabled={busy} onClick={() => act(async () => router.push(`/fulfillment/retail/line-sheets/${(await duplicateLineSheetApi(sheet.id)).id}/edit`))}>Duplicate</button>
                 <button type="button" className={btnPrimary} disabled={busy} onClick={() => act(async () => saveBlob(await lineSheetPdfBlob(sheet.id, false), lineSheetFilename(sheet.name)))}>Download PDF</button>
+                <EmailDocumentButton docType="line_sheet" docId={sheet.id} className={btn} onPreviewPdf={pdfUrl ? () => window.open(pdfUrl, "_blank", "noopener") : undefined} onSent={() => setEmailedKey((k) => k + 1)} />
               </div>
             )}
           </div>
